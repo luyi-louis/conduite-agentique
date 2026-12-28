@@ -8,8 +8,8 @@ Un livre gratuit, en français, et son édition courte, faite pour être lue par
 
 | | Pour qui | |
 |---|---|---|
-| **Le livre** | une personne | [Conduite-agentique.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf) |
-| **L'édition courte** | un agent, ou quelqu'un de pressé | [Conduite-agentique-courte.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-courte.pdf), ou [`manuel-light.txt`](manuel-light.txt) |
+| **Le livre** | une personne | en PDF, bientôt ici : dernière relecture en cours |
+| **L'édition courte** | un agent, ou quelqu'un de pressé | [`manuel-light.txt`](manuel-light.txt) |
 
 ## Ce qu'il y a dedans
 
