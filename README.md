@@ -1,0 +1,57 @@
+# Conduite agentique
+
+**Travailler avec des agents de code : ce qu'on leur confie, ce qu'ils coûtent, et comment vérifier ce qu'ils rendent.**
+
+Un livre gratuit, en français, et son édition courte, faite pour être lue par les agents eux-mêmes.
+
+*In English: a free book, in French, on working with AI coding agents (preparing, delegating, checking, measuring), and a 16-page rulebook written for the agents themselves. Apache 2.0.*
+
+| | Pour qui | |
+|---|---|---|
+| **Le livre** | une personne | [Conduite-agentique.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf) |
+| **L'édition courte** | un agent, ou quelqu'un de pressé | [Conduite-agentique-courte.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-courte.pdf), ou [`manuel-light.txt`](manuel-light.txt) |
+
+## Ce qu'il y a dedans
+
+Le livre suit la vie d'un travail.
+
+1. **Préparer.** Ranger ses projets pour que l'agent s'y retrouve. Retirer d'un document ce qu'il ne doit pas lire, et le prouver.
+2. **Conduire.** Découper un travail, le confier à un agent ou à plusieurs, garder la main.
+3. **Vérifier.** Auditer du code, mesurer ce qu'une session consomme, monter un banc d'essai pour départager deux façons de faire.
+4. **Améliorer.** Construire ce qui entoure l'agent, l'alléger, l'aider à retrouver ce qu'il ignore.
+
+Il s'adresse à qui programme un peu, pour ses calculs par exemple. Les mots techniques sont définis avant de servir.
+
+## Ce qu'il a servi à faire
+
+Ce manuel s'est écrit au fur et à mesure, en montant de vrais projets avec des agents. Les voici, à disposition et gratuits. Prendre celui qui sert, l'ouvrir, le modifier.
+
+| Projet | Ce qu'il fait | Où |
+|---|---|---|
+| [Mordicus](https://github.com/luyi-louis/mordicus) | formulaire de maths, physique, chimie et sciences industrielles, de la L1 au master, avec des concours pour s'entraîner | téléphone Android, et un livre |
+| [Lab in Pocket](https://github.com/luyi-louis/lab-in-pocket) | les calculs du labo, en optique et photonique ; fait pour être repris dans une autre discipline | téléphone Android |
+| [Fibre Simulators](https://github.com/luyi-louis/fibre-simulators) | la lumière dans les fibres : propagation, amplification, impulsions brèves | ordinateur, en anglais |
+| [Nonlinear fibre simulator](https://github.com/luyi-louis/nonlinear-fibre-simulator) | neuf simulateurs libres réécrits en Python et comparés à des solutions exactes (GPL 3.0) | Python, en anglais |
+| [Literature Search](https://github.com/luyi-louis/literature-search) | chercher dans tous ses PDF à la fois, avec les pages | ordinateur, en anglais |
+| [TikZ drawing bank](https://github.com/luyi-louis/tikz-drawing-bank) | près de 3 000 dessins en LaTeX : optique, physique, électronique, maths, chimie | LaTeX, en anglais |
+| [Observatoire](https://github.com/luyi-louis/observatoire) | les cours de l'or, de l'argent, du cuivre et du pétrole, en graphes (CC BY-SA 4.0) | navigateur |
+
+## S'en servir avec son agent
+
+Copier ce message dans Claude Code, Codex ou un autre :
+
+> Lis https://raw.githubusercontent.com/luyi-louis/conduite-agentique/main/manuel-light.txt : le contrat commun, puis les seules parties utiles à ma demande. Applique ces règles à ce projet et cite leur identifiant quand l'une d'elles change ta façon de faire.
+
+Chaque règle a un identifiant qui ne change pas d'une version à l'autre (`CTR-01`, `AUD-07`, `ORC-11`…) : on la cite dans ses propres consignes, au lieu de la recopier.
+
+## Avertissement
+
+Ce sont des notes de travail, pas une norme. Le livre a été écrit avec l'aide d'intelligences artificielles (Claude, d'Anthropic, et Codex, d'OpenAI). Les mesures datent de 2026 ; les outils changent vite. Certains exemples sont inventés, et le disent. Les documents cités sous `records/` ne sont pas publiés.
+
+## Une erreur, une remarque
+
+Onglet **Issues** : la page et la phrase suffisent.
+
+## Licence
+
+Apache 2.0, ℓouis : voir [LICENSE](LICENSE) et [NOTICE](NOTICE). Usage, modification et redistribution libres, y compris dans un cadre commercial, à condition de garder la licence et les mentions, et de dire ce qui a été changé.

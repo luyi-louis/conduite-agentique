@@ -1,0 +1,12 @@
+# kept on the author's computer
+private/
+sandbox/
+AGENTS.md
+CLAUDE.md
+.claude/
+# the finished books go to Releases
+release/
+*.pdf
+# never published
+sources/
+*.tex
