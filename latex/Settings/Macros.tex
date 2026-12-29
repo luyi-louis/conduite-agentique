@@ -2,7 +2,7 @@
 \newcommand{\diviseur}[1]{\mbox{1:#1}}
 \newcommand{\appelnoteencadre}{\stepcounter{footnote}\textsuperscript{\thefootnote}}
 \newcommand{\serpentin}[1][encre]{\tikz{%
-  \draw[#1, decorate, decoration={snake, amplitude=1pt, segment length=7.5pt}]
+  \draw[#1, sharp corners, decorate, decoration={snake, amplitude=1pt, segment length=7.5pt}]
     (0pt,12pt) arc (90:420:12pt);
   \fill[#1, rotate around={150:(6pt,10.39pt)}] (6pt,10.39pt) ellipse (4pt and 2pt);}}
 \newcommand{\citationchapitre}[3]{\csgdef{citation@texte@#1}{#2}\csgdef{citation@auteur@#1}{#3}}

@@ -866,7 +866,7 @@ Rapport final : résultat utile en tête, puis changements, validation et limite
 leur méthode de mesure et leur couverture. Un contrôle non exécuté reste visible même si tous les autres passent.
 
 Correspondance et entretien
-Source éditoriale : Conduite agentique, version 2.01.2 du 2026.12.29. Les modules ci-dessous condensent ses règles.
+Source éditoriale : Conduite agentique, version 2.01.3 du 2026.12.29. Les modules ci-dessous condensent ses règles.
 Le livre porte les décisions ; l’édition courte en maintient une présentation autonome. Le tableau 1 dit où trouver chaque
 sujet dans le livre.
 
