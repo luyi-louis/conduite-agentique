@@ -1,0 +1,65 @@
+\section{Écrire les cas}
+\label{sec:bancs-cas}
+
+Un cas a trois parties~: une demande, un état de départ, un oracle. La
+figure~\ref{fig:vie-cas} en suit un.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Figures/II_bancs/tikz/vie_d_un_cas.tex}}
+\caption{La vie d'un cas. La ligne du haut est écrite avant le premier essai et ne bouge
+plus. L'agent ne voit jamais l'oracle.}
+\label{fig:vie-cas}
+\end{figure}
+
+\subsection{Partir de ce qui a vraiment raté}
+
+La tentation est d'inventer des cas devant une page blanche. Ils ressemblent alors à ce
+qu'on imagine, pas à ce qui arrive. La matière est déjà sur le disque~: les traces des
+sessions passées.
+
+\begin{methode}
+\methodetag{mesure}{Des traces aux cas}
+\label{box:82e6a1f5cb30}
+\begin{enumerate}
+    \item Lire soi-même de vingt à cent traces, sans grille, et noter en une phrase ce
+    qui n'allait pas.
+    \item Regrouper ces phrases. Cinq à dix familles de défauts apparaissent.
+    \item Écrire deux ou trois cas pour chacune des familles les plus fréquentes, et un
+    pour les plus graves, même rares.
+    \item Ajouter des cas \emph{courants}, que l'agent réussit déjà~: ce sont eux qui
+    diront si un changement abîme quelque chose.
+    \item Ajouter des cas où la bonne réponse est de \emph{ne pas faire}~: demande
+    ambiguë, donnée absente, geste interdit.
+\end{enumerate}
+Vingt cas bien choisis suffisent pour commencer. Une proportion raisonnable~: douze
+courants, cinq difficiles, trois où il faut s'abstenir.
+\end{methode}
+
+Ces nombres viennent de la pratique, notamment de fiches de praticiens~; aucune étude
+lue ici ne les fixe.
+
+\begin{avertissement}
+\regletag{verification}{L'oracle s'écrit avant le premier essai}
+\label{box:6ab39d0ef172}
+L'oracle est écrit et enregistré avant qu'aucun agent n'ait vu le cas. Après, on
+l'ajusterait sans le vouloir à ce que l'agent a produit. S'il se révèle faux, on le
+corrige, on le dit, et l'on rejoue tous les essais qu'il a jugés, réussis compris.
+\end{avertissement}
+
+\subsection{Garder une réserve}
+
+À force de régler l'agent sur vingt cas, on obtient un agent réglé sur vingt cas. Un
+quart des cas reste donc de côté. On n'en regarde ni les énoncés ni les résultats
+pendant la mise au point. Ils servent une fois, à la fin. Si le résultat y est nettement
+plus bas, les réglages ont appris le banc, pas le travail.
+
+\begin{attention}
+\attentiontag{securite}{Un banc est aussi un document}
+\label{box:3f90be72c8d4}
+Des cas tirés du vrai travail contiennent de vrais noms, de vrais prix, de vrais
+fichiers. Ils partent chez le fournisseur du modèle à chaque essai. On les anonymise
+d'abord (chapitre~\ref{chap:anonymisation}), et l'on ne publie pas la réserve~: un cas
+publié finit dans l'entraînement d'un modèle.
+\end{attention}
+

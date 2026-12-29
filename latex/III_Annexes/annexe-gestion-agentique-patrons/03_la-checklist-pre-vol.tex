@@ -1,0 +1,69 @@
+\section{La liste de vérification pré-vol}
+\label{sec:checklist-prevol}
+
+Le tableau~\ref{tab:checklist-prevol} se coche \emph{avant} de lancer le premier agent d'une campagne. Comme la
+table de traçabilité (annexe~\ref{chap:annexetracabilite}), c'est un
+livrable de la méthode, pas un aide-mémoire décoratif~: chaque ligne
+correspond à une défaillance observée dont le coût dépasse largement celui
+de la vérification.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{cp{6.2cm}p{7.2cm}}
+\toprule
+& \textbf{Point à vérifier} & \textbf{Ce que l'oubli coûte} \\
+\midrule
+$\square$ & Matrice de disjonction écrite (\S\ref{sec:matrice})~: un seul
+propriétaire par fichier écrit, zéro doublon. &
+Deux agents sur un même fichier~: corruption silencieuse. \\
+$\square$ & Dossiers partagés (notes, rapports) créés \emph{d'avance}. &
+Course à la création entre agents parallèles. \\
+$\square$ & Mode de permission réglé pour la campagne. &
+Un humain clique des centaines de fois~; un agent d'arrière-plan se
+\emph{bloque} sur une demande, sans erreur. \\
+$\square$ & Type d'agent sans exécution défini si la phase ne doit rien
+lancer (\S\ref{sec:architecture}). &
+Un agent « analyste » qui teste contre le matériel. \\
+$\square$ & Préambule commun figé, collé en tête de chaque mini-consigne
+(annexe~\ref{chap:annexeprompts}). &
+Des règles de sécurité inégalement transmises. \\
+$\square$ & Chaque mini-consigne autosuffisante (\S\ref{sec:prompts})~:
+chemins absolus, liste blanche de fichiers, pièges connus, interface de
+sortie. &
+Un agent sans contexte hérité improvise le manquant. \\
+$\square$ & Barrière ou chaîne de traitement décidée depuis la colonne « lu par » de la
+matrice. &
+Barrière par réflexe~: les agents courts attendent le plus long. \\
+$\square$ & Cible matérielle ou de production hors d'atteinte (débranchée,
+port de test dédié --- \S\ref{sec:securite}). &
+Un test « simulé » qui touche le réel. \\
+$\square$ & Ressources partagées \emph{non-fichiers} allouées par agent ---
+ports applicatifs et de pilotage, profils de navigateur, répertoire de
+téléchargement (\S\ref{sec:ressources-partagees}) --- et prouvées libres
+avant chaque exécution. &
+Un agent mesure l'arbre d'un autre et rend un \emph{vert}. \\
+$\square$ & Budget de disque et de processus déclaré~; le nettoyage est une
+phase, pas une politesse (annexe~\ref{chap:annexedefaillances}). &
+Écriture refusée en fin de campagne, ou un navigateur survivant qui fabrique
+un faux rouge à l'exécution suivante. \\
+$\square$ & Relevé de consommation prévu~: durée et jetons \emph{par agent}. &
+Une campagne qui ne peut rien apprendre sur son propre coût --- ni valider le
+palier de modèle qu'elle a choisi. \\
+$\square$ & Aucun commit ni push dans les consignes d'agents~; ces gestes
+restent à l'orchestrateur, sur demande humaine. &
+Un historique pollué par des demi-états, impossible à trier. \\
+$\square$ & \textbf{Les écritures de l'orchestrateur} --- instantanés,
+sauvegardes, contrôles négatifs --- portées dans la matrice comme celles
+d'un agent, et visant des chemins qu'aucun lot ne possède
+(\S\ref{sec:orchestrateur-dans-la-matrice}). &
+Un agent voit son fichier changer sous lui, invente une cause et l'écrit
+dans son rapport~; personne dans la flotte ne peut le détromper. \\
+\bottomrule
+\end{tabular}
+\caption{Liste de vérification pré-vol --- treize points, à cocher avant le premier
+agent. Table copiable telle quelle en tête d'un plan d'orchestration.}
+\label{tab:checklist-prevol}
+\end{table}
+

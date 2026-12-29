@@ -1,0 +1,57 @@
+\section{Deux histoires de listes de noms}
+\label{sec:listes-de-noms}
+
+Deux lignes de la table --- la garde qui ment et la liste d'inclusion
+figée --- méritent leur histoire, parce qu'elles sont survenues \emph{le
+même jour}, dans la même chaîne de compilation, et que la seconde n'a pas été
+reconnue comme une répétition de la première.
+
+Le matin, l'assemblage du livrable reposait sur une liste \emph{figée} de
+fichiers à inclure. Une restructuration du code avait déplacé des modules
+dans de nouveaux dossiers~; la liste, elle, n'avait pas suivi. Elle a
+ignoré ces dossiers \emph{en silence} --- et l'assemblage a réussi quand
+même. Rien n'a échoué~: un livrable amputé de pans entiers est sorti de la
+chaîne avec un code de retour vert. Le remède adopté~: une copie complète
+avec exclusions (caches, notes, données produites), qui autorise à
+restructurer librement --- ce qu'on inclut par erreur se voit dans le
+livrable, ce qu'on exclut par erreur ne se voyait nulle part.
+
+\begin{avertissement}
+\regletag{detection}{L'asymétrie des listes~: l'inclusion casse en silence}
+\label{box:da45c5e5f631}
+Une liste d'\emph{exclusions} qui prend du retard embarque du superflu ---
+visible, bénin, corrigeable. Une liste d'\emph{inclusions} qui prend du
+retard ampute le livrable --- invisible, et l'assemblage réussit quand
+même. Après toute restructuration, une liste de noms figée est présumée
+fausse~; la forme robuste est « tout, sauf », jamais « seulement ceci ».
+\end{avertissement}
+
+L'après-midi, trois heures plus tard, le \emph{même} mode de défaillance
+est revenu sous une autre forme --- et n'a pas été reconnu. Le contrôle
+avant-vol de la chaîne cherchait un motif de code dans un fichier
+\emph{désigné par son nom}~; or la fonction avait migré vers un autre
+fichier lors de la même restructuration. Le contrôle, ancré sur l'ancien
+nom, a signalé une régression qui n'existait pas, et ce faux positif a été
+propagé dans un rapport formel comme un fait constaté --- déclenchant chez
+la session partenaire l'examen d'un code déjà correct. La navette suivante
+a ouvert par « j'avais tort »~: le point a été formellement retiré, et les
+contrôles réécrits pour balayer tout l'arbre du livrable au lieu de
+chemins en dur.
+
+\begin{attention}
+\attentiontag{detection}{Un contrôle qui ment déclenche du travail chez autrui}
+\label{box:91b554accc4a}
+Le coût d'un faux positif ne s'arrête pas au poste qui l'émet~: propagé
+dans un rapport, il devient un fait pour tous ceux qui le lisent, et met
+d'autres acteurs au travail sur un problème inexistant. Un moniteur dont
+le voyant peut mentir coûte plus qu'il ne protège --- et la revue croisée
+(\S\ref{sec:navettes}) est ce qui l'a intercepté ici en un seul échange.
+\end{attention}
+
+Les deux incidents sont une seule et même défaillance~: \emph{une liste de
+noms qui ne suit pas une restructuration}. C'est pour cela que la table
+les tient en deux lignes voisines --- le symptôme diffère (livrable
+amputé, fausse alarme), le mécanisme est identique, et le remède aussi~:
+désancrer les outils des noms de fichiers, balayer l'arbre, préférer les
+exclusions aux inclusions.
+

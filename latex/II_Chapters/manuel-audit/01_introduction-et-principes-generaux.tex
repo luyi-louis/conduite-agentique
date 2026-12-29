@@ -1,0 +1,150 @@
+\section{Introduction et principes généraux}
+
+\subsection{Objet et principe}
+
+Ce manuel formalise une démarche générale pour vérifier l'architecture d'un
+code avant d'entrer dans l'audit détaillé de son implémentation. L'objectif est
+de produire une méthode réutilisable : comprendre la structure d'un système,
+identifier ses frontières de confiance, vérifier ses règles centrales et
+préparer la recherche de failles.
+
+Le cas \texttt{transporteurs.html} sert ici de premier exemple concret. Il ne
+définit pas la méthode à lui seul : il illustre comment appliquer la démarche à
+une application réelle, avec données générées, chaîne de traitement amont, calcul métier et
+interface hors ligne (\emph{offline}).
+
+Cette application compare les prix de deux transporteurs, nommés ici A et B. \textbf{Les
+noms sont masqués et les chiffres de l'exemple sont inventés}, tableaux compris~; ils
+restent cohérents entre eux, pour que chaque calcul se refasse. La démarche, les défauts
+trouvés et leurs corrections sont ceux de l'audit réel.
+
+La vérification d'architecture répond à une question précise : avant de chercher
+la moindre faille dans les lignes de code, sait-on où cette faille pourrait
+avoir un impact, quelle hypothèse elle casserait, et quelle partie du système
+serait responsable ?
+
+\paragraph{Principe général.}
+Une revue d'architecture ne cherche pas d'abord les erreurs syntaxiques ou les
+bogues locaux. Elle cherche les relations structurantes, et notamment quelles
+sont :
+
+\begin{itemize}
+    \item les entrées du système ;
+    \item les transformations appliquées ;
+    \item les règles métier ou techniques qui les gouvernent ;
+    \item les sorties produites ;
+    \item les données sensibles ;
+    \item les parties du système qui font autorité ;
+    \item les preuves que ces choix tiennent encore.
+\end{itemize}
+
+L'architecture est considérée comme saine lorsque ces relations sont explicites,
+testables et cohérentes. Elle devient fragile lorsque les responsabilités sont
+mélangées, lorsque les données sensibles suivent les mêmes chemins que le code,
+ou lorsque plusieurs modules appliquent la même règle sans preuve qu'ils restent
+synchronisés.
+
+La méthode va du périmètre au rapport, en quatre phases (figure~\ref{fig:audit-phases}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_audit/tikz/phases_audit.tex}
+\caption{La méthode d'audit en quatre phases. Chaque phase ne s'ouvre que sur
+ce que la précédente a laissé passer~; les dix étapes détaillées dans la suite
+du chapitre s'y répartissent dans l'ordre.}
+\label{fig:audit-phases}
+\end{figure}
+
+\subsection{Étape 1 -- Définir le périmètre}
+
+\begin{methode}
+\methodetag{perimetre}{Borner le système avant de l'examiner}
+\label{box:33b3150654cb}
+La première étape consiste à borner le système examiné. Il faut identifier :
+
+\begin{itemize}
+    \item le fichier ou module d'entrée utilisé par l'utilisateur ;
+    \item les dossiers de données ;
+    \item les scripts de génération ;
+    \item les tests ou scripts de vérification ;
+    \item les documents de migration, conventions ou décisions ;
+    \item les fichiers d'ignore ou de déploiement.
+\end{itemize}
+
+La question à poser est simple : \textit{si ce système se trompe ou fuit une
+donnée, quels fichiers ont pu participer à l'erreur ?}
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+Le périmètre\index{périmètre} principal a été le dossier de l'application~;
+les chemins cités dans ce chapitre partent de sa racine. Les éléments suivants
+ont été lus ou inspectés :
+
+\begin{itemize}
+    \item \texttt{transporteurs.html}, application hors ligne de consultation ;
+    \item \texttt{data\_extraite/}, fichiers générés consommés par la page ;
+    \item \texttt{scripts/extract\_a.py}, extraction du PDF du transporteur A ;
+    \item \texttt{scripts/extract\_b.py}, extraction des classeurs du transporteur B ;
+    \item \texttt{scripts/build\_correspondance.py}, rapprochement pays et zones ;
+    \item \texttt{scripts/build\_carte\_data.py}, génération des données carte ;
+    \item \texttt{scripts/comparer.py}, règles de comparaison tarifaire ;
+    \item \texttt{scripts/build\_tarifs\_data.py}, génération de \texttt{tarifs.js} ;
+    \item \texttt{scripts/verifier\_csv.py} et \texttt{scripts/verifier\_comparaison.py} ;
+    \item \texttt{sandbox/tester\_page.py}, test prévu pour rejouer le JavaScript ;
+    \item \texttt{MIGRATION.md}, cadrage des conventions et du risque de fuite ;
+    \item le \texttt{.gitignore} du dossier parent, règles de protection des
+    données générées.
+\end{itemize}
+
+\subsection{Étape 2 -- Cartographier les composants}
+
+\begin{methode}
+\methodetag{identite}{Attribuer un rôle à chaque composant}
+\label{box:cb51dd21cc5a}
+Après le périmètre, il faut attribuer un rôle à chaque composant\index{cartographie des composants}. Une
+architecture devient lisible lorsque chaque fichier peut être placé dans une
+catégorie :
+
+\begin{itemize}
+    \item source brute ;
+    \item extraction ;
+    \item normalisation ;
+    \item calcul ou décision ;
+    \item génération d'artefact ;
+    \item interface utilisateur ;
+    \item vérification ;
+    \item documentation ou migration.
+\end{itemize}
+
+Ce classement permet de détecter rapidement les mélanges dangereux : une
+interface qui contient une règle métier complète, un générateur qui incorpore
+des secrets, un test qui dépend d'un artefact déjà faux, ou une donnée sensible
+stockée sous une extension considérée comme du code.
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+La première étape a consisté à identifier les composants et leurs responsabilités.
+La page HTML a été lue comme l'interface finale, puis les scripts Python ont été
+lus comme chaîne de traitement amont. L'attention a porté sur la séparation entre :
+
+\begin{itemize}
+    \item les sources contractuelles PDF et XLSX ;
+    \item les CSV figés issus de l'extraction ;
+    \item les fichiers JavaScript générés et chargés par la page ;
+    \item le code de calcul et de rendu ;
+    \item les contrôles automatiques.
+\end{itemize}
+
+Cette lecture a permis de reconstruire le flux général :
+
+\begin{enumerate}
+    \item extraction des sources des deux transporteurs vers CSV ;
+    \item construction d'une correspondance entre transporteurs ;
+    \item génération des données carte et tarifs ;
+    \item chargement hors ligne par \texttt{<script src>} ;
+    \item rendu interactif carte/tableau/détail ;
+    \item validation croisée par scripts de contrôle.
+\end{enumerate}
+

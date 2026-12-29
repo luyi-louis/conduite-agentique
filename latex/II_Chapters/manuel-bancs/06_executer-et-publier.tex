@@ -1,0 +1,71 @@
+\section{Exécuter et publier}
+\label{sec:bancs-executer}
+
+\begin{methode}
+\methodetag{mesure}{Exécuter un essai qu'on pourra refaire}
+\label{box:d65c08e3a19b}
+\begin{enumerate}
+    \item \textbf{Un dossier neuf} à chaque essai, copié de l'état de départ. Aucun
+    souvenir de l'essai précédent, ni fichier, ni conversation.
+    \item \textbf{Un environnement fermé} (\textsection\,\ref{sec:environnement-controle})~:
+    un agent qui trouve la solution sur Internet n'a rien prouvé.
+    \item \textbf{Un seul changement à la fois} entre A et B~: le modèle, ou le harnais, ou
+    la consigne.
+    \item \textbf{Un ordre mélangé}~: alterner A et B, au lieu de faire tout A puis tout B.
+    Le service du fournisseur varie dans la journée.
+    \item \textbf{Un plafond} de durée et de jetons par essai, fixé d'avance. Un essai qui
+    l'atteint est un échec, pas une donnée manquante.
+    \item \textbf{Tout garder}~: la trace, le résultat, le verdict, la version de chaque
+    pièce.
+\end{enumerate}
+\end{methode}
+
+\begin{attention}
+\attentiontag{verification}{Une panne n'est pas un échec de l'agent}
+\label{box:e47f2ab80d95}
+Réseau coupé, quota atteint, oracle qui plante~: ces essais n'ont rien mesuré. On les
+marque « non jugés », on les refait, et l'on dit combien il y en a eu. Les compter comme
+des échecs punit l'agent~; les retirer en silence embellit le banc.
+\end{attention}
+
+Le taux de réussite ne suffit pas à choisir. Une équipe qui a rejoué neuf modèles sur neuf
+bancs, 21\,730~exécutions, publie côte à côte la réussite, le prix et les
+traces~\cite{kapoor2025hal}. À l'échelle d'un poste, un rapport de banc tient en une fiche
+(tableau~\ref{tab:fiche-banc}), que l'on remplit même pour soi.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Rubrique} & \textbf{Ce qu'on y écrit} \\
+\midrule
+Question & ce qu'on compare, ce qui reste fixe, la décision attendue \\
+Cas & combien, de quelle origine, combien en réserve \\
+Versions & modèle, harnais, consignes, oracle, date \\
+Essais & combien par cas, combien de non jugés, quel plafond \\
+Réussite & taux par cas avec son intervalle~; part des cas toujours réussis \\
+Témoin & l'écart de A avec lui-même \\
+Coût & jetons, prix et durée par résultat \emph{accepté}, échecs compris \\
+Réserves & ce que le banc ne mesure pas \\
+\bottomrule
+\end{tabularx}
+\caption{La fiche d'un banc. Une rubrique vide est une réserve à écrire, pas une ligne à
+retirer.}
+\label{tab:fiche-banc}
+\end{table}
+
+Le coût se rapporte aux résultats acceptés, parce que les échecs aussi se paient. Un agent
+à 0,20~\$ l'essai qui réussit une fois sur deux coûte 0,40~\$ par résultat~; un agent à
+0,30~\$ qui réussit neuf fois sur dix coûte 0,33~\$. Le moins cher à l'essai est le plus
+cher à l'usage.
+
+\begin{avertissement}
+\regletag{perimetre}{Un banc ne conclut que sur ce qu'il contient}
+\label{box:b3a9074ec5d2}
+« A est meilleur que B » ne s'écrit jamais seul. On écrit~: sur ces cas, avec ces
+versions, à cette date, A réussit tant de cas de plus que B, le bruit étant de tant. Un
+changement de modèle, de harnais ou de consigne périme le résultat.
+\end{avertissement}
+

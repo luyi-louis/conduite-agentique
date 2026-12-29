@@ -1,0 +1,99 @@
+\section{Correspondances}
+
+Une même notion porte le même terme d'un bout à l'autre du livre. Trois
+exceptions, voulues~: les \textbf{citations} (textes réels des consignes,
+messages, sorties d'outils, entrées d'origine du TO-DO) gardent leurs mots~;
+les \textbf{noms} de fichiers, de dossiers, de commandes et d'outils gardent
+leur forme (\texttt{sandbox-disposable/}, \texttt{git worktree}, l'outil
+\texttt{Workflow} de Claude Code)~; et quelques termes \textbf{sans équivalent
+en usage} sont conservés, signalés dans la colonne des remarques. La liste occupe les
+tableaux~\ref{tab:anglicismes-1} et~\ref{tab:anglicismes-2}.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Anglicisme courant} & \textbf{Usage retenu dans ce livre} & \textbf{Remarque} \\
+\midrule
+\emph{abort}                 & commande d'interruption            & \\
+\emph{benchmark}             & banc d'essai                       & \\
+\emph{bug}                   & bogue                              & \\
+\emph{bump}, \emph{bumper}   & incrément, incrémenter (la version) & \\
+\emph{build} (chaîne de)     & chaîne de compilation              & \\
+\emph{bytecode}              & code compilé                       & les fichiers \texttt{.pyc} de Python \\
+\emph{changelog}             & journal des modifications          & le fichier garde son nom, \texttt{CHANGELOG} \\
+\emph{check}, \emph{checker}, \emph{checking} & contrôle, vérificateur, vérification & \\
+\emph{checklist}             & liste de vérification              & mot courant, signalé à la première occurrence \\
+\emph{chunk}                 & fragment                           & unité de récupération d'un RAG \\
+\emph{cloud}                 & nuage, session distante            & \\
+\emph{commit}, \emph{committer} & commit~; enregistrer dans un commit & le nom, terme de Git, est conservé~; le verbe est remplacé \\
+\emph{derivation}            & calcul, démonstration              & « dérivation » écarté~: en français, une dérivation donne une dérivée \\
+\emph{diff}                  & modifications, changement apporté  & \\
+\emph{embedding}             & plongement vectoriel               & \\
+\emph{fake}                  & factice (classe factice)           & \\
+\emph{fan-out}, \emph{map}   & répartition en éventail            & patron de structure (annexe~\ref{chap:annexepatrons}) \\
+\emph{fixture}               & jeu d'essai                        & \\
+\emph{framework}             & cadre applicatif                   & \\
+\emph{front matter}          & en-tête YAML                       & \\
+\emph{headless}              & mode non interactif                & \texttt{claude -p} \\
+\emph{helper}                & fonction utilitaire                & \\
+\emph{hook}                  & crochet                            & \\
+\emph{inline} (gestionnaire) & intégré au HTML                    & « en ligne » écarté~: il traduit \emph{online} \\
+\emph{item}                  & entrée (d'une liste), point (d'un plan) & \\
+\emph{label}                 & étiquette                          & la commande \LaTeX{} \texttt{\textbackslash label} garde son nom \\
+\emph{light} (version)       & version allégée                    & les fichiers gardent le nom \texttt{manuel-light} \\
+\emph{mapping}               & correspondance, règle de correspondance & \\
+\emph{markup}                & balisage HTML                      & \\
+\emph{matcher}               & reconnaître (une cible)            & \\
+\bottomrule
+\end{tabularx}
+\caption{Anglicismes courants et usages retenus (de \emph{abort} à
+\emph{matcher}).}
+\label{tab:anglicismes-1}
+\end{table}
+
+\begin{table}[p]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Anglicisme courant} & \textbf{Usage retenu dans ce livre} & \textbf{Remarque} \\
+\midrule
+\emph{metadata}              & métadonnées                        & \\
+\emph{mini-app}              & mini-application                   & \\
+\emph{monitoring}            & surveillance                       & \\
+\emph{offline}               & hors ligne                         & la citation « 100~\% offline » reste telle quelle \\
+\emph{opt-in}                & activation explicite               & \\
+\emph{parser}, \emph{parsable} & extracteur, analyseur~; analysable par programme & \\
+\emph{pathspec}              & chemin témoin passé à Git          & \\
+\emph{pipeline}, \emph{pipeliner} & chaîne de traitement~; monter une chaîne de traitement & mot courant, signalé à la première occurrence \\
+\emph{prompt}, \emph{mini-prompt} & consigne, mini-consigne       & mot courant, signalé à la première occurrence~; \emph{indirect prompt injection}~: injection indirecte de consignes \\
+\emph{proxy}                 & substitut                          & \\
+\emph{refactoring}           & refonte du code                    & « refactorisation » reste là où le livre cite un jargon à définir \\
+\emph{reranking}             & reclassement                       & \\
+\emph{reviewer}              & relecteur                          & \\
+\emph{router}                & confier à, réorienter              & \\
+\emph{run}                   & exécution                          & \\
+\emph{sandbox}               & bac à sable                        & mot courant~; les dossiers \texttt{sandbox-\dots/} gardent leur nom \\
+\emph{scan}, \emph{re-scanner} & analyse, balayer à nouveau       & \\
+\emph{scaffold}, \emph{scaffolding} & échafaudage                 & pièce du harnais qui aide le modèle à réussir \\
+\emph{scatter-gather}        & dispersion-collecte                & patron de structure (annexe~\ref{chap:annexepatrons}) \\
+\emph{shell}                 & terminal                           & \\
+\emph{socket}                & \emph{socket}                      & conservé, faute d'équivalent en usage \\
+\emph{spawn}                 & lancement (d'un agent)             & \\
+\emph{spec}                  & spécification                      & \\
+\emph{token}                 & jeton                              & mot courant, signalé à la première occurrence \\
+\emph{transcript}            & transcription                      & \\
+\emph{vendor}, \emph{vendorisé} & code tiers recopié dans le dépôt & \\
+\emph{watcher}               & surveillance de fichiers           & \\
+\emph{workflow}              & enchaînement de tâches~; circuit (de propositions) & mot courant~; l'outil \texttt{Workflow} de Claude Code garde son nom \\
+\emph{worktree}              & arbre de travail Git               & créé par \texttt{git worktree} \\
+\bottomrule
+\end{tabularx}
+\caption{Anglicismes courants et usages retenus (de \emph{metadata} à
+\emph{worktree}).}
+\label{tab:anglicismes-2}
+\end{table}

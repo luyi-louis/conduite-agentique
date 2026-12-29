@@ -1,0 +1,39 @@
+\subsection{Publier un rapport interprétable}
+\label{light:sec:audit-rapport}
+
+\paragraph{AUD-09 — Donner une identité aux constats.}
+Publier identifiant stable, règle, applicabilité, gravité, preuve localisée,
+conséquence et correction proposée. Le consommateur utilise un identifiant
+comme \path{security.eval}, jamais la phrase traduite. Grouper les occurrences,
+conserver leur compte exact et déclarer les occurrences masquées. Distinguer
+socle vérifié, fragilité assumée et priorité d'audit ; toute fragilité n'est
+pas une faille.
+
+
+Ne pas recopier les valeurs confidentielles dans le rapport. Masquer les valeurs avant sérialisation, vérifier ensuite le résultat ; réduire aussi les formes et chemins si leur structure suffit à identifier une donnée.
+
+\paragraph{AUD-10 — Porter les réserves jusqu'au verdict.}
+Le verdict indique ce qu'il couvre. Tirer synthèse et détail des mêmes
+constats. Publier séparément \path{not_covered}, \path{not_understood} et
+\path{not_proven}, avec des limitations identifiées et catégorisées. Si une
+condition change la gravité, l'encoder dans le classement ou dans une clé
+consultée avant celui-ci. Une réserve générale en prose ne corrige pas un
+niveau local trompeur.
+
+
+Confronter les affirmations du résumé au détail. Retirer une preuve obligatoire doit faire perdre le verdict favorable ; publier séparément les refus à raison, les faux positifs et les défauts connus passés sans refus.
+
+\paragraph{AUD-11 — Publier le contrat de lecture.}
+Exporter versions, types, vocabulaires, ordre des statuts, correspondance entre
+niveaux et statuts, politique d'inconnus et règle d'agrégation. Contrôler types,
+complétude, unicité et fermeture des tables avant de produire un rapport.
+Refuser un jeton interne non déclaré sans repli plausible. Un lecteur peut
+afficher un jeton externe inconnu sans l'interpréter ; il refuse de classer
+un majeur inconnu avant de lire les autres champs.
+
+\paragraph{AUD-12 — Versionner le sens.}
+Changer le majeur lorsqu'une valeur change de sens, d'unité ou de portée ;
+réserver le mineur aux ajouts compatibles. Publier la version lorsque le
+contrat existe. Versionner séparément format de données et interface rendue.
+Tester que chemins documentés, lanceurs et points d'entrée désignent les
+objets annoncés : une exécution réussie ne prouve pas leur identité.

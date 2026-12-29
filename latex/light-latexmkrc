@@ -1,0 +1,5 @@
+$pdf_mode = 1;
+$out_dir = 'aux/light';
+$max_repeat = 8;
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error %O %S';
+$success_cmd = 'mkdir -p pdf && cp aux/light/manuel-light.pdf pdf/manuel-light.pdf';

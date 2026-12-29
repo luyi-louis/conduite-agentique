@@ -1,0 +1,54 @@
+\section{Ce que le protocole ajoute}
+
+Trois dispositifs, réutilisables hors de ce projet.
+
+\subsection{Le verdict à cinq axes}
+
+Un mot unique --- « vérifié » --- écrase quatre questions distinctes~: est-ce
+vrai, l'instrument qui l'a dit valait-il quelque chose, la source
+suffisait-elle, et le résultat tient-il à la répétition~?
+
+\begin{avertissement}
+\regletag{identite}{Un verdict d'audit porte cinq champs, jamais un mot}
+\label{box:3a5358fd9872}
+Chaque sous-affirmation reçoit cinq valeurs indépendantes~: \textbf{vérité}
+(confirmée / contredite / indéterminée), \textbf{harnais} (valide / invalide /
+non exécuté), \textbf{provenance} (suffisante / insuffisante),
+\textbf{portée} (dans le périmètre / hors périmètre / décision requise),
+\textbf{répétition} (stable / non reproductible / non répétée).
+
+La règle d'agrégation est impérative et \emph{asymétrique}~: « confirmée »
+exige harnais valide \textbf{et} provenance suffisante \textbf{et} répétition
+stable --- sinon le verdict retombe à « indéterminée », \emph{en nommant le
+champ qui dégrade}. Et « harnais invalide » qualifie le \textbf{test}, jamais
+le produit~: c'est la distinction que la fatigue écrase en premier, et c'est
+elle qui empêche de « réparer » un test qui avait raison.
+\end{avertissement}
+
+\subsection{La fiche pré-enregistrée}
+
+\begin{methode}
+\methodetag{verification}{Pré-enregistrer la règle de verdict, pas seulement l'attente}
+\label{box:110f2c280b12}
+Avant toute mesure, chaque sous-affirmation reçoit une fiche de douze champs~:
+énoncé atomique, source normative citée \texttt{fichier:ligne}, base et cible,
+préconditions (dont~: \emph{l'objet est réellement mis en page}), oracle
+\textbf{et son degré d'indépendance}, contrôle négatif qui doit le faire
+échouer, tolérance numérique, répétitions prévues, preuve attendue, arrêt de
+sûreté, \textbf{règle de verdict} --- quel résultat donne quelle valeur sur
+les cinq axes --- et le relecteur, qui n'est jamais le concepteur de l'oracle.
+\textbf{Une fiche modifiée après le début de la mesure invalide la mesure.}
+
+Le champ qui fait le travail est la règle de verdict~: écrite après coup, elle
+épouse le résultat sans que personne ne le remarque. L'échantillon de
+contre-lecture est tiré de la même façon --- \emph{avant} les mesures, par un
+tirage ancré sur l'empreinte du protocole lui-même, pour qu'il ne puisse pas
+être choisi.
+\end{methode}
+
+\subsection{Le guichet}
+
+Décrit au \textsection\,\ref{sec:guichet}~: aucun lot n'exécute, tous
+soumettent. Trois guichets ont porté environ soixante-dix exécutions
+attestées, chacune avec son manifeste.
+

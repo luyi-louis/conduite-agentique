@@ -1,0 +1,26 @@
+\section{Quand compacter le contexte~?}
+\label{sec:compact}
+
+La mesure réseau rend concrète une question jusque-là traitée par règle du
+pouce : faut-il compacter\index{compactage (du contexte)} tôt pour limiter le trafic, ou tard pour préserver le
+contexte de travail~? Soit $C_0$ le contexte juste après compactage, $g$ la
+croissance médiane par tour, $b$ le nombre d'octets émis par jeton d'entrée et
+$n$ le nombre de tours avant le compactage suivant. Le trafic moyen par tour
+est modélisé par
+
+\begin{equation}
+T(n) = b\left[
+  C_0 + \frac{g(n-1)}{2} + \frac{C_0}{n} + g
+\right],
+\qquad
+n^\star = \sqrt{\frac{2 C_0}{g}}.
+\end{equation}
+
+Sur les mesures disponibles, \texttt{advise} observe une croissance médiane de
+$1\,257$ jetons par tour et $1{,}45$ octet par jeton. Le minimum mathématique
+tombe vers $39\,000$ jetons, soit un compactage tous les sept tours environ :
+c'est une borne, pas une consigne, car le modèle ne compte pas le travail perdu
+après une perte de contexte. La conclusion utile est que le trafic est presque
+proportionnel au seuil ; le bon moment est une frontière de tâche, pas un nombre
+magique.
+

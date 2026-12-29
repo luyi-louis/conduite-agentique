@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+    font=\footnotesize,
+    ag/.style={rectangle, rounded corners, draw=green!50!black,
+               fill=green!10, minimum width=2.3cm, align=center},
+    note/.style={rectangle, draw=orange!70!black, fill=orange!12,
+                 align=center, font=\scriptsize, inner sep=3pt},
+    cons/.style={rectangle, rounded corners, draw=violet!60, fill=violet!10,
+                 minimum width=2.6cm, align=center},
+    fleche/.style={thick, ->, >=pointe}]
+
+  \node[ag] (j) at (0,2.2) {P1-journal\\\scriptsize écrit \texttt{command\_journal.py}};
+  \node[ag] (h) at (0,0.6) {P1-multimetre\\\scriptsize écrit \texttt{lib\_METER.py}};
+  \node[ag] (k) at (0,-1.0) {P1-oscillo};
+
+  \node[note] (n1) at (4.5,2.2) {\texttt{p1-journal.md}\\crochet proposé, lignes citées};
+  \node[note] (n2) at (4.5,0.6) {\texttt{p1-multimetre.md}\\ligne registre + classe factice + garde-fous};
+  \node[note] (n3) at (4.5,-1.0) {\texttt{p1-oscillo.md}\\par le réseau, pas par le câble prévu};
+
+  \node[cons] (s) at (9.3,0.6) {P2-serve\\\scriptsize relit les lignes citées\\
+        \scriptsize contre le code RÉEL,\\\scriptsize puis câble (ou refuse)};
+
+  \draw[fleche, green!50!black] (j) -- (n1);
+  \draw[fleche, green!50!black] (h) -- (n2);
+  \draw[fleche, green!50!black] (k) -- (n3);
+  \draw[fleche, orange!70!black] (n1) -- (s);
+  \draw[fleche, orange!70!black] (n2) -- (s);
+  \draw[fleche, orange!70!black] (n3) -- (s);
+\end{tikzpicture}

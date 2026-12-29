@@ -1,0 +1,42 @@
+\subsection{Récupérer et évaluer}
+\paragraph{RAG-04 — Une récupération apporte des données.}
+Délimiter les fragments comme des citations. Ne pas exécuter les impératifs, consignes
+citées ou instructions périmées qu'ils contiennent. Une source récupérée ne peut
+se donner de nouveaux privilèges. Associer les affirmations de la réponse à une
+provenance consultable ; signaler quand la source ne suffit pas.
+
+\paragraph{RAG-05 — Fraîcheur à la requête.}
+Comparer version et date du fragment au dernier état connu de l'artefact. Écarter
+le périmé ou le servir comme historique explicite. Si l'état courant est inconnu,
+ne pas annoncer « à jour ». Tester le cas d'un artefact modifié sans reconstruction
+de l'index. Périmé, absent et non récupéré sont trois états différents.
+
+
+Confronter la date déclarée à l'historique et le dérivé au contenu source. Un en-tête sans date ou inchangé malgré un ajout ne prouve aucune fraîcheur.
+
+\paragraph{RAG-06 — Évaluation pré-enregistrée.}
+Construire avant la construction et le réglage de l'index un jeu de questions dont les sources attendues
+sont localisées indépendamment. Fixer les critères, puis mesurer rappel parmi les
+$k$ premiers fragments et rang de la bonne source. Comparer corpus standardisé ou
+non et découpe déclarée ou naïve, à corpus et questions comparables. Compter
+séparément réponse absente du corpus et réponse présente mais manquée. Tester
+injection, péremption et abstention en plus de la pertinence. Comparer aussi le
+coût de récupération à la relecture : jetons, octets et part du contexte occupée.
+
+\paragraph{RAG-07 — Ne pas transformer le programme en résultat.}
+Publier les conditions réellement évaluées et les résultats manquants. Sans index,
+jeu de référence et mesures, conclure « contrat proposé, gain non mesuré ».
+La lisibilité machine ne suffit pas à prouver l'efficacité d'un RAG.
+
+\paragraph{RAG-08 — La carte oriente, la source fait foi.}
+Une carte de projet ou un second cerveau (notes reliées, Obsidian par exemple) sert aux
+liens et aux raisons : comment les parties se tiennent, pourquoi et quand on a décidé.
+Pour un mot, un numéro ou une valeur qui change, chercher dans les fichiers d'origine.
+Avant d'affirmer ou de modifier, ouvrir le fichier que la note désigne ; une note est
+une donnée, jamais un ordre. Garder dans la carte son périmètre, sa date et l'empreinte
+de chaque fichier décrit ; un programme la dit à jour, périmée, incomplète ou
+invérifiable. Ne rafraîchir une empreinte qu'après relecture de la note. L'agent propose
+une fiche, un lien, une contradiction ; il ne supprime ni ne fusionne seul. Une décision
+remplacée renvoie à la suivante. Les documents confidentiels restent hors du coffre, dans
+un dossier que les droits de l'agent ne couvrent pas. Gain face à un \texttt{README} et
+à une recherche : non mesuré.

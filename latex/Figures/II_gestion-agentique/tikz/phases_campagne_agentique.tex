@@ -1,0 +1,57 @@
+\begin{tikzpicture}[
+    font=\small,
+    ph/.style={rectangle, rounded corners, draw, minimum height=3.2cm,
+               align=center, inner sep=6pt},
+    ag/.style={rectangle, rounded corners, draw=green!50!black,
+               fill=green!10, font=\scriptsize, minimum width=2.15cm,
+               minimum height=5mm, inner sep=2pt, align=center},
+    agp/.style={ag, draw=violet!60, fill=violet!10},
+    agi/.style={ag, draw=orange!70!black, fill=orange!15},
+    fleche/.style={very thick, ->, >=pointe},
+    bar/.style={very thick, red!70!black}]
+
+  \node[ph, draw=green!50!black] (p1) at (0,0) {%
+    \begin{tikzpicture}[node distance=1.5mm]
+      \node[ag] (x1) {P1-multimetre};
+      \node[ag, below=of x1] (x2) {P1-oscillo};
+      \node[ag, below=of x2] (x3) {P1-balance};
+      \node[ag, below=of x3] (x4) {P1-analyseur};
+      \node[ag, right=1.5mm of x1] (x5) {P1-alimentation};
+      \node[ag, below=of x5] (x6) {P1-journal};
+      \node[ag, below=of x6] (x7) {P1-serve-analyse};
+      \node[ag, below=of x7] (x8) {P1-essai-spec};
+    \end{tikzpicture}};
+  \node[above=1mm of p1, font=\small\bfseries] {Phase 1 — fichiers neufs};
+  \node[below=1mm of p1, font=\scriptsize\itshape]
+    {8 agents, zéro conflit possible};
+
+  \draw[bar] (3.05,-2.1) -- (3.05,2.1)
+    node[midway, above right=3pt, font=\scriptsize, text=red!70!black,
+         align=left, fill=white, inner sep=1.5pt]
+    {barrière~:\\les notes P1\\sont lues};
+
+  \node[ph, draw=violet!60] (p2) at (6.4,0) {%
+    \begin{tikzpicture}[node distance=1.5mm]
+      \node[agp] (y1) {P2-analyseur};
+      \node[agp, below=of y1] (y2) {P2-overview};
+      \node[agp, below=of y2] (y3) {P2-serve};
+    \end{tikzpicture}};
+  \node[above=1mm of p2, font=\small\bfseries] {Phase 2 — propriétaires};
+  \node[below=1mm of p2, font=\scriptsize\itshape]
+    {1 agent = 1 groupe de fichiers};
+
+  \draw[bar] (9,-2.1) -- (9,2.1);
+
+  \node[ph, draw=orange!70!black] (p3) at (11.6,0) {%
+    \begin{tikzpicture}[node distance=1.5mm]
+      \node[agi] (z1) {intégration};
+      \node[agi, below=of z1] (z2) {TESTS};
+      \node[agi, below=of z2] (z3) {rapport};
+    \end{tikzpicture}};
+  \node[above=1mm of p3, font=\small\bfseries] {Phase 3 — séquentielle};
+  \node[below=1mm of p3, font=\scriptsize\itshape]
+    {le SEUL acteur qui teste};
+
+  \draw[fleche] (p1) -- (p2);
+  \draw[fleche] (p2) -- (p3);
+\end{tikzpicture}

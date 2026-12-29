@@ -1,0 +1,59 @@
+\section{Ce que fait un harnais}
+\label{sec:harnais-role}
+
+Le harnais est tout ce qui se trouve entre le modèle et la machine
+(figure~\ref{fig:autour-modele}). Il assemble le texte envoyé au modèle, lit sa réponse,
+exécute l'outil demandé si c'est permis, puis recommence avec le résultat.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Figures/II_harnais/tikz/autour_du_modele.tex}}
+\caption{Le modèle ne touche jamais la machine. Tout passe par le harnais, dans les deux
+sens, et tout ce que le modèle sait repart à chaque appel.}
+\label{fig:autour-modele}
+\end{figure}
+
+La boucle elle-même tient en quinze lignes~: c'est la fonction \texttt{agent} de l'extrait~\ref{lst:harnais-minuscule}. Le reste,
+dans un harnais du commerce, est fait de pièces ajoutées autour.
+
+\begin{lstlisting}[style=py, label={lst:harnais-minuscule}, caption={Un harnais complet et minuscule. \texttt{modele} est la fonction qui appelle le fournisseur~; elle rend un dictionnaire. L'agent peut lire, écrire et lancer les essais, rien d'autre.}]
+import json, subprocess
+from pathlib import Path
+
+DOSSIER = Path("travail").resolve()
+
+def dedans(chemin):                       # le périmètre
+    complet = (DOSSIER / chemin).resolve()
+    if not complet.is_relative_to(DOSSIER):
+        raise PermissionError("hors du dossier de travail")
+    return complet
+
+def essayer():
+    fin = subprocess.run(["python3", "-m", "unittest"], cwd=DOSSIER,
+                         capture_output=True, text=True, timeout=60)
+    return fin.stderr
+
+OUTILS = {"lire": lambda chemin: dedans(chemin).read_text(),
+          "ecrire": lambda chemin, texte: dedans(chemin).write_text(texte),
+          "essayer": essayer}
+
+def agent(demande, modele, tours=20, sortie=4000):
+    contexte = [demande]
+    for _ in range(tours):                # le plafond
+        reponse = modele(contexte)        # tout le contexte repart
+        contexte.append(json.dumps(reponse))
+        if "fini" in reponse:
+            return reponse["fini"], contexte
+        try:
+            resultat = OUTILS[reponse["outil"]](**reponse["avec"])
+        except Exception as erreur:       # un refus est une information
+            resultat = f"refus ou erreur : {erreur}"
+        contexte.append(str(resultat)[-sortie:])
+    return "plafond atteint", contexte    # le contexte est aussi la trace
+\end{lstlisting}
+
+Tout y est déjà~: un périmètre, un plafond, des sorties d'outil coupées, un refus qui
+s'explique, une trace. Seule la fonction \texttt{essayer} exécute du code, et ce code a pu
+être écrit par l'agent~: ce harnais se lance donc dans un environnement contrôlé
+(\textsection\,\ref{sec:environnement-controle}).
+

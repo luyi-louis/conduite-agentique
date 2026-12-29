@@ -1,0 +1,85 @@
+\section{Cinq lignes ajoutées par deux campagnes}
+\label{sec:defaillances-audit}
+
+La table ci-dessus est un livrable vivant~: toute défaillance qui ne rentre
+dans aucune de ses lignes est une ligne à ajouter. La campagne d'audit de
+l'annexe~\ref{chap:annexeaudit} en a produit quatre, et elles sont tenues à
+part pour une raison de provenance --- elles viennent \emph{d'une seule}
+campagne, là où la table précédente agrège trois sources indépendantes. Les
+trois premières partagent d'ailleurs un mécanisme unique~: \textbf{un
+processus qu'on n'a pas identifié, ou qu'on n'a pas réapé.}
+
+La cinquième vient d'\emph{une autre} campagne --- une remise à jour
+d'en-têtes menée la même semaine, à six agents en lots disjoints --- et
+elle est signalée comme telle plutôt que fondue dans les quatre~: une table
+de défaillances qui brouille ses sources perd ce qui la rend utilisable.
+Avec la quatrième, elle porte le seul mécanisme du manuel qui ne vise pas
+la flotte mais \textbf{celui qui la dirige}. Les cinq sont au
+tableau~\ref{tab:defaillances-audit}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\lignesalternees
+\begin{tabular}{p{2.5cm}p{3.7cm}p{4.1cm}p{4.4cm}}
+\toprule
+\textbf{Défaillance} & \textbf{Symptôme} & \textbf{Comment la détecter} &
+\textbf{Remède / prévention} \\
+\midrule
+\textbf{Harnais attaché au mauvais processus} &
+Deux symptômes opposés~: un \emph{faux rouge} (« le navigateur n'a pas
+démarré ») ou, bien pire, un \emph{faux vert} obtenu contre le processus d'un
+autre agent. &
+Lire la fonction de démarrage~: rend-elle le premier serveur qui répond sur
+le port, ou celui qu'elle a lancé~? Mesuré~: 49 scripts sur 49, aucun
+contre-exemple. &
+Attester l'identité avant la première requête utile (\S\ref{sec:guichet})~:
+PID propriétaire du socket, création, parenté, ligne de commande, profil de
+\emph{cette} exécution. Sérialiser ne protège pas. \\
+\textbf{Processus survivant} &
+Une exécution meurt sur « n'a pas démarré » et se lit comme une panne du produit~;
+observé trois fois de suite sur le même script. &
+Le survivant tient encore son profil ou son port~: lister les processus
+portant le marqueur de la campagne. &
+Entre deux scripts, ne tuer que les processus dont la ligne de commande porte
+le marqueur \emph{et} un profil de cette campagne --- jamais le navigateur de
+l'opérateur. Filtrer, puis tuer par PID. \\
+\textbf{Épuisement d'une ressource partagée} &
+Une écriture échoue, un script meurt~; le symptôme ressemble à un bogue du
+produit. &
+Relever l'espace libre avant la campagne et à chaque frontière de phase --- un
+budget non relevé est un budget dépassé sans témoin. &
+Mesuré~: disque tombé à zéro octet libre en pleine campagne, chaque script
+laissant derrière lui un profil de navigateur~; une seule passe d'auto-test
+en avait accumulé 331~Mo. Le nettoyage est une \emph{phase}. \\
+\textbf{Prémisse tacite de l'orchestrateur} &
+Toute une zone est déclarée non mesurable --- et \emph{aucun lot ne proteste}. &
+Les lots héritent du découpage~: ils ne peuvent pas voir la prémisse qui l'a
+produit. Refaire le raisonnement qui fonde la prémisse de chaque « impossible » \textbf{avant} de la
+publier. &
+La prémisse d'une non-mesure est une affirmation~: elle reçoit une fiche comme
+les autres. Cas réel~: « bloqué par construction » reposait sur un implicite
+qu'un arbre détaché lève~; la correction a rouvert deux affirmations, dont la
+seule pleinement confirmée de son groupe. \\
+\textbf{Écriture de l'orchestrateur dans un lot} &
+Un agent voit un fichier de son lot changer sous lui, sans auteur~: il
+invente une cause plausible, et son rapport la consigne comme un fait. &
+Elle ne se détecte pas depuis le lot --- ni \texttt{git status} ni les dates
+de modification n'attribuent une écriture pendant une campagne parallèle.
+Elle se \emph{prévient} en portant l'orchestrateur dans la matrice. &
+Un contrôle négatif vise une ressource qu'aucun agent ne possède
+(\textsection\,\ref{sec:orchestrateur-dans-la-matrice}). Cas réel~: une
+règle CSS plantée pour prouver qu'une attestation mord, dans une feuille
+appartenant à un lot en cours~; l'agent l'a imputée à un crochet du
+harnais et l'a retirée. Fin heureuse, cause fausse au rapport. \\
+\bottomrule
+\end{tabular}
+\caption{Cinq défaillances, quatre venues de la campagne d'audit
+(annexe~\ref{chap:annexeaudit}) et une de la campagne d'en-têtes qui a suivi. Les trois premières
+ont un mécanisme commun --- un processus non identifié ou non réapé --- et
+les deux dernières sont les seules du manuel qui visent l'orchestrateur
+plutôt que la flotte~: l'une pour ce qu'il a supposé sans le dire, l'autre
+pour ce qu'il a écrit sans se compter.}
+\label{tab:defaillances-audit}
+\end{table}
+

@@ -1,0 +1,15 @@
+\begin{tikzpicture}[
+    font=\footnotesize, >={Stealth[length=5pt]},
+    case/.style={draw=black!55, rounded corners=3pt, align=center, text width=3.1cm, minimum height=1.35cm, inner sep=4pt},
+    titre/.style={font=\footnotesize\bfseries, anchor=west}]
+  \node[titre] at (-1.75,1.25) {L'interdit est écrit dans la consigne};
+  \node[case] (a1) at (0,0) {L'agent bute sur un problème};
+  \node[case, fill=red!7, draw=red!50] (a2) at (4.3,0) {Il se souvient, ou non, de l'interdit};
+  \node[case, fill=red!7, draw=red!50] (a3) at (8.6,0) {La commande interdite part};
+  \draw[->] (a1) -- (a2); \draw[->] (a2) -- (a3);
+  \node[titre] at (-1.75,-1.75) {L'interdit est tenu par l'environnement};
+  \node[case] (b1) at (0,-3) {L'agent bute sur un problème};
+  \node[case, fill=green!8, draw=green!45!black] (b2) at (4.3,-3) {Le système refuse la commande et dit pourquoi};
+  \node[case, fill=green!8, draw=green!45!black] (b3) at (8.6,-3) {L'agent prend le chemin permis, ou rend la main};
+  \draw[->] (b1) -- (b2); \draw[->] (b2) -- (b3);
+\end{tikzpicture}

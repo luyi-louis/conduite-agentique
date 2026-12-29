@@ -1,0 +1,37 @@
+\begin{tikzpicture}[
+    font=\small,
+    bloc/.style={rectangle, rounded corners, draw, minimum width=10.6cm,
+                 align=left, inner sep=6pt, text width=10.2cm},
+    lab/.style={font=\scriptsize\bfseries, text=black!60, anchor=east,
+                align=right}]
+
+  \node[bloc, fill=blue!8, draw=blue!50]    (b1) at (0,0)
+    {\scriptsize\ttfamily Tu travailles dans <répertoire>. Lis d'abord CLAUDE.md.\\
+     Règles absolues : périmètre strict / aucune exécution matérielle /\\
+     aucun test / pas de git / headers+changelog / UNVERIFIED.};
+  \node[lab] at (-5.7,0) {préambule\\commun};
+
+  \node[bloc, fill=green!8, draw=green!50!black, below=2mm of b1] (b2)
+    {\scriptsize\ttfamily --- TA TÂCHE : P1-multimetre ---\\
+     Livrables (tous nouveaux) : lib\_METER.py, meter\_0\_test\_comm.py,\\
+     meter\_1\_probe\_commands.py, integration-notes/p1-multimetre.md.};
+  \node[lab] at ($(b2.west)+(-0.9,0)$) {livrables\\nommés};
+
+  \node[bloc, fill=orange!10, draw=orange!60, below=2mm of b2] (b3)
+    {\scriptsize\ttfamily Lis Multimeter\_Manual.pdf (chapitres de\\
+     programmation à distance). Détermine D'ABORD le transport ---\\
+     le connecteur ne dit pas la pile (CLAUDE.md). Modèles : lib\_USB\\
+     (si USB) ou lib\_SERIAL (si série).};
+  \node[lab] at ($(b3.west)+(-0.9,0)$) {sources +\\pièges};
+
+  \node[bloc, fill=red!8, draw=red!50, below=2mm of b3] (b4)
+    {\scriptsize\ttfamily meter\_1 = requêtes en LECTURE SEULE. Aucun setter\\
+     exécutable sans confirmation explicite. N'exécute rien.};
+  \node[lab] at ($(b4.west)+(-0.9,0)$) {interdits\\spécifiques};
+
+  \node[bloc, fill=violet!8, draw=violet!50, below=2mm of b4] (b5)
+    {\scriptsize\ttfamily Ton rapport final : fichiers créés, transport identifié\\
+     (avec la preuve : page/section du manuel), points UNVERIFIED,\\
+     points d'attention pour l'intégration.};
+  \node[lab] at ($(b5.west)+(-0.9,0)$) {contrat de\\rapport};
+\end{tikzpicture}

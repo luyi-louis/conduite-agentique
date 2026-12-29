@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  src/.style   = {draw=gray!60, fill=gray!8,  rounded corners, minimum height=8mm, text width=30mm, align=center},
+  coll/.style  = {draw=blue!60, fill=blue!8,  rounded corners, minimum height=9mm, text width=30mm, align=center},
+  store/.style = {draw=blue!70, fill=blue!15, rounded corners, minimum height=10mm, text width=34mm, align=center, font=\sffamily\small\bfseries},
+  sortie/.style= {draw=green!45!black, fill=green!8, rounded corners, minimum height=7mm, text width=26mm, align=center},
+  fl/.style    = {-{Stealth[length=2mm]}, draw=gray!70, thick},
+]
+\node[src] (cc)  {Claude Code\\[-1pt]\ttfamily\tiny \textasciitilde/.claude/projects};
+\node[src, below=3mm of cc] (cx) {Codex CLI\\[-1pt]\ttfamily\tiny \textasciitilde/.codex/sessions};
+\node[src, below=8mm of cx] (kn) {Noyau Linux\\[-1pt]\ttfamily\tiny ss -tinp};
+\node[coll, right=14mm of cc] (pc) {lecteur Claude\\[-1pt]\tiny déduplication};
+\node[coll, right=14mm of cx] (px) {lecteur Codex\\[-1pt]\tiny différence de cumuls};
+\node[coll, right=14mm of kn] (pn) {collecteur réseau\\[-1pt]\tiny sondage à 1\,Hz};
+\node[store, right=14mm of px] (db) {SQLite\\[2pt]\tiny\mdseries turns · tool\_calls\\[-2pt]\tiny\mdseries net\_samples · usage\_snapshots};
+\node[sortie, right=13mm of db, yshift=13mm] (o1) {\ttfamily summary};
+\node[sortie, below=2.5mm of o1]             (o2) {\ttfamily network};
+\node[sortie, below=2.5mm of o2]             (o3) {\ttfamily timeline};
+\node[sortie, below=2.5mm of o3]             (o4) {\ttfamily verify};
+\node[sortie, below=2.5mm of o4]             (o5) {\ttfamily advise};
+\draw[fl] (cc) -- (pc);   \draw[fl] (cx) -- (px);   \draw[fl] (kn) -- (pn);
+\draw[fl] (pc) -| ($(db.west)+(-6mm,0)$) -- (db.west);
+\draw[fl] (px) -- (db);
+\draw[fl] (pn) -| ($(db.west)+(-6mm,0)$) -- (db.west);
+\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o1.west);
+\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o2.west);
+\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o3.west);
+\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o4.west);
+\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o5.west);
+\end{tikzpicture}

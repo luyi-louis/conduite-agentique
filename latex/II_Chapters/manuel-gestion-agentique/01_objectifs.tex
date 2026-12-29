@@ -1,0 +1,241 @@
+\section{Objectifs}
+\label{sec:objectifs}
+
+\subsection{Le problème que l'on résout}
+
+Un assistant IA unique travaille dans \textbf{une seule fenêtre de
+contexte}\index{fenêtre de contexte}~: tout ce qu'il lit (manuels PDF, code source, notes) et tout ce
+qu'il écrit s'y accumule. Sur une liste de tâches hétérogènes ---
+« écrire trois pilotes d'appareils depuis trois manuels de 100 pages,
+ajouter une métrique d'analyse, brancher un journal » --- ce modèle atteint
+trois limites~:
+
+\begin{itemize}
+    \item \textbf{saturation}\index{saturation}~: les trois manuels ne tiennent pas ensemble
+          dans le contexte, et chaque lecture pousse dehors ce qui précède~;
+    \item \textbf{sérialisation}\index{sérialisation}~: les tâches indépendantes s'exécutent
+          l'une après l'autre alors que rien ne les ordonne~;
+    \item \textbf{contamination}\index{contamination}~: une hypothèse fausse prise au début
+          (une adresse périmée, un transport supposé) colore tout ce qui
+          suit, car tout partage le même fil de raisonnement.
+\end{itemize}
+
+La gestion agentique répond aux trois d'un coup~: chaque tâche reçoit
+\textbf{son propre agent}, donc son propre contexte, vierge et dédié (figure~\ref{fig:funnel}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/delegation_contextes_isoles.tex}
+\caption{Pourquoi déléguer~: trois manuels dans un seul contexte le
+saturent~; trois agents lisent chacun le leur, en parallèle, sans se
+contaminer.}
+\label{fig:funnel}
+\end{figure}
+
+\subsection{Les quatre objectifs}
+
+\subsubsection{Parallélisme réel}
+
+Les tâches indépendantes s'exécutent en même temps. Dans la campagne
+illustrée, les huit agents de la phase~1 ont tourné simultanément~; le plus
+long (lecture du manuel d'un multimètre, plus de cent pages) a duré près de neuf minutes --- c'est aussi,
+à peu près, la durée totale de la phase. En séquentiel, la somme aurait
+dépassé 45~minutes de temps machine, et surtout autant de temps d'attente
+humaine.
+
+\subsubsection{Économie et hygiène de contexte}
+
+L'orchestrateur ne voit \textbf{jamais} le détail du travail des agents~:
+il ne reçoit que leur rapport final\index{rapport final} (quelques kilo-octets), les livrables
+étant écrits sur disque. Son contexte reste disponible pour ce qui est
+réellement son travail~: décider, recoudre, vérifier. Corollaire important
+pour l'audit~: ce que l'orchestrateur sait du travail d'un agent est
+exactement ce que le rapport et les fichiers disent --- ni plus, ni moins.
+
+Un diagnostic réel de consommation, mené sur une session ayant cumulé
+près de 1\,400~tours pour 350~\$ sans jamais déléguer à un sous-agent
+(aucun appel à l'outil \texttt{Agent} sur près de 4\,900~messages), donne la mesure de ce que coûte
+de s'en passer~: contexte par tour de médiane 286~k, p90 572~k, jusqu'à
+926~k jetons sur la session la plus longue --- et, dans cette même
+session de près de 500~tours, les derniers tours coûtaient environ \textbf{6 fois}
+les premiers pour un travail identique. Un geste isolé le rend palpable~:
+un \texttt{grep} sur trente fichiers coûtant 0,14~\$ de relecture et 40~k
+jetons de contexte permanent tombe à 0,01~\$ et 500~jetons dès qu'il est
+confié à un sous-agent, dont seule la synthèse remonte.
+
+\begin{attention}
+\attentiontag{mesure}{L'ordre des leviers de coût compte autant que leur choix}
+\label{box:53a51e9e2a75}
+Les leviers de coût ne sont pas interchangeables et ne se cumulent pas dans
+n'importe quel ordre. La délégation à des sous-agents concentre l'essentiel
+du gain (de l'ordre de 90~\% dans le diagnostic cité) parce qu'elle agit sur
+les deux causes à la fois~: un contexte plus petit par agent, et un fil
+principal qui cesse de grossir. L'hygiène de session (un \texttt{CLAUDE.md}
+correct~: une heure de mise en place) vient ensuite --- c'est elle qui rend
+le découpage indolore. Le routage vers un modèle moins cher ne devient
+rentable qu'\emph{après}~: confier à un modèle bon marché un contexte resté
+massif ne fait que payer moins cher une relecture toujours obèse --- les
+deux leviers se multiplient, ils ne se substituent pas. Seul le compactage
+sort de cet ordre~: c'est un arbitrage contre le travail refait, pas une
+optimisation.
+\end{attention}
+
+\begin{methode}
+\methodetag{mesure}{Rejouer la mesure avant de croire un diagnostic de coût}
+\label{box:9437088e305e}
+Un diagnostic de consommation est un conseil, pas une preuve, tant qu'il n'a
+pas été rejoué~: appliquer le correctif proposé, puis mesurer à nouveau sur
+une fenêtre comparable (une semaine d'usage, par exemple) et confronter le
+nouveau chiffre à celui de départ. C'est le seul geste qui distingue un
+conseil qui tient d'une intuition plausible --- et il suppose de disposer,
+en amont, de l'instrument qui a produit le premier chiffre.
+\end{methode}
+
+\subsubsection{Cloisonnement des erreurs}
+
+Une hypothèse fausse prise par l'agent du multimètre ne peut pas contaminer\index{cloisonnement des erreurs} l'agent
+de l'oscilloscope~: ils ne partagent rien. Le cas s'est produit~: les trois manuels
+ont chacun réservé une surprise (une liaison par le réseau au lieu du câble prévu, l'absence
+totale de protocole texte, un mode de compatibilité qui survit à l'arrêt de l'appareil) et chaque
+surprise est restée locale à son agent, documentée dans sa note.
+
+\subsubsection{Vérifiabilité}
+
+Chaque agent laisse une trace auditable\index{vérifiabilité}~: ses livrables fichiers, sa note
+d'intégration, son rapport. La campagne entière se relit après coup ---
+c'est ce qui permet au présent document d'exister, et c'est ce qui permet
+à un relecteur de contester\index{contestation} un choix précis sans tout refaire.
+
+\subsection{Quand ne PAS orchestrer}
+
+\begin{attention}
+\attentiontag{decoupage}{L'orchestration a un coût fixe}
+\label{box:6a92e8fe9e18}
+Découper, rédiger les consignes, lire les rapports, recoudre~: sur une tâche
+unique et courte, ce coût dépasse le gain. Une correction de bogue localisée,
+une question, une modification d'un seul fichier se traitent en direct,
+sans agent.
+\end{attention}
+
+Trois contre-indications franches~:
+
+\begin{itemize}
+    \item \textbf{tâche séquentielle par nature}~: si chaque étape dépend
+          du résultat de la précédente, le parallélisme n'existe pas et
+          les agents n'apportent que de la friction~;
+    \item \textbf{périmètre non découpable}~: si toutes les tâches
+          convergent sur le même fichier central, la disjonction
+          (\textsection\,\ref{sec:decoupage}) est impossible --- il faut d'abord
+          restructurer, ou accepter le travail en direct~;
+    \item \textbf{exploration ouverte}~: tant qu'on ne sait pas ce qu'on
+          cherche, on ne peut pas écrire d'ordre de mission autosuffisant.
+          L'exploration se fait d'abord (éventuellement avec UN agent de
+          recherche), l'orchestration ensuite.
+\end{itemize}
+
+\begin{exemple}
+\exempletag{decoupage}{Le déclencheur de la campagne}
+\label{box:b1e05b2c37b3}
+Le point de départ n'était pas « utilisons des agents » mais un fichier
+\texttt{TO-DO.md} de dix-huit entrées accumulées~: majoritairement
+indépendants, portant sur des fichiers différents, dont quatre exigeaient
+la lecture de gros manuels PDF. C'est ce profil --- beaucoup de tâches
+disjointes, chacune gourmande en lecture --- qui rend l'orchestration
+rentable.
+\end{exemple}
+
+\subsection{Énoncer l'objectif avant de découper}
+\label{sec:objectif-enonce}
+
+Tout ce qui précède suppose un objectif connu. Il arrive qu'il ne le soit
+pas~: l'opérateur l'a en tête, ne l'a jamais écrit, et l'agent sert alors le
+cas particulier qu'il a sous les yeux.
+
+\textbf{Cas possible.} Une application compare des tarifs de transport. Elle est construite en
+quelques semaines pour une seule entreprise, avec ses contrats, ses numéros de compte et ses
+tarifs négociés. L'opérateur écrit alors à un second agent qu'il la voyait comme une coquille, à
+remplir ensuite pour d'autres entreprises, et reconnaît ne pas l'avoir dit au début. Ce n'est pas
+un changement d'avis, c'est une intention qui existait sans avoir été énoncée. Deux étages restent
+distincts~: la phrase de l'opérateur établit une intention de réemploi~; l'inférence
+d'architecture --- l'entreprise cliente devient un profil de données, séparé
+du moteur --- vient de l'agent, et l'opérateur la confirme ensuite. Le
+chemin par lequel cette intention atteint l'agent qui code fait l'objet
+du \textsection\,\ref{sec:instruction-rapportee}.
+
+\begin{avertissement}
+\regletag{communication}{Publier son objectif}
+\label{box:92f5b9ef0887}
+Un objectif qui n'a pas été énoncé n'est pas un objectif que l'agent peut
+servir. La symétrie avec l'audit est exacte~: un audit ne confond jamais
+« non lu » et « conforme »~; un opérateur ne compte jamais sur ce qu'il n'a
+pas dit. L'intention non énoncée ne produit pas un travail neutre~: elle
+produit un travail orienté, par défaut, vers le cas particulier qu'on a sous
+les yeux.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{mesure}{Soixante occurrences, un seul mécanisme}
+\label{box:898f7e91c361}
+\textbf{Cas possible, suite.} Combien coûte de séparer ce qui appartient à l'entreprise de ce qui
+appartient au moteur~? La mesure se fige avant tout correctif, par un
+script en lecture seule. Supposons qu'il trouve, dans une quarantaine de fichiers de code,
+60~occurrences de faits propres au client~: numéros de compte et de proposition, nom de
+l'entreprise, chemins vers ses documents. Classées jeton par
+jeton, 50 tombent dans des chaînes, 9 dans des commentaires, et \textbf{une
+seule} dans le code~: un extracteur qui reconnaît le pied de page d'un
+contrat au numéro de proposition du client. Sur le document d'une autre
+entreprise, la condition ne se déclencherait jamais, et les pieds de page
+seraient lus comme des lignes de prix, en silence. L'unique mécanisme est
+donc aussi le seul endroit qui casserait sans le dire~; les 59 autres
+occurrences sont des valeurs, qui se déplacent dans une table. Une valeur
+dans une table se déplace sans changer le sens du programme~; une valeur dans
+une branche décide du comportement, et se reconçoit.
+
+Un compte aussi bas suppose une discipline antérieure, adoptée pour la
+justesse~: \emph{la page n'a pas le droit de nommer un transporteur}, et un
+harnais le vérifie en injectant un transporteur fictif. Elle produit, par
+effet de bord, un moteur qui ne sait rien de ses clients. Sans elle, les
+mêmes occurrences seraient autant de branches conditionnelles, et la
+part de mécanisme passerait de 1,7~\% à près de 100~\%. Le coût d'une
+intention tardive n'est pas fixé par la taille du changement, mais par les
+disciplines qu'on avait déjà~; celles qui rendent un code vérifiable sont
+les mêmes qui le rendent réutilisable.
+\end{exemple}
+
+\begin{attention}
+\attentiontag{mesure}{Le compte grossier au bon endroit}
+\label{box:3dd0bc73040c}
+Même cas. Un premier classement --- « la ligne commence-t-elle par \texttt{\#}~? » ---
+rend 51~occurrences sur 60 hors commentaire, soit 85~\%. Le chiffre est
+exact~: le comptage jeton par jeton retrouve les mêmes neuf commentaires.
+C'est sa lecture qui est fausse~: « hors commentaire » lu comme « du code,
+donc cher », alors que 50 de ces 51 occurrences sont des chaînes, que le
+test ne distingue pas. Produit par un script, exprimé en pourcentage,
+cohérent avec l'intuition, il a toutes les apparences d'une mesure, et
+mène à la conclusion inverse de la bonne. Un compte grossier placé au bon
+endroit ment mieux qu'une absence de compte.
+\end{attention}
+
+\begin{methode}
+\methodetag{mesure}{Figer la mesure, publier sa frontière et sa portée}
+\label{box:002add56c994}
+Trois gestes rendent un tel chiffre utilisable~:
+\begin{itemize}
+    \item \textbf{figer avant de corriger}~: la mesure est un instantané, qui
+          bougera au premier chantier~; prise après, elle mesure le
+          correctif~;
+    \item \textbf{publier la frontière avec le chiffre}~: compter
+          le nom d'un transporteur comme moteur et un numéro de compte comme profil est un
+          choix, lié au produit actuel, qui décide du résultat~; le
+          périmètre se publie avec ses exclusions (HTML généré, données JSON,
+          sources privées, journaux et navettes, fichiers non suivis), faute
+          de quoi « 60 occurrences » se relira comme un nombre absolu~;
+    \item \textbf{dire ce que la mesure ne dit pas}~: elle établit que la
+          dette de mélange client/moteur, dans le code déjà écrit, est faible
+          et localisée~; elle ne dit pas que le produit multi-entreprises est
+          bon marché --- interface de profil, migration, tests
+          multi-profils et documentation restent hors mesure, et le cas
+          n'est complet qu'avec la mesure faite \emph{après} la séparation.
+\end{itemize}
+\end{methode}
+

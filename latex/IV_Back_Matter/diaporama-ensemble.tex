@@ -1,0 +1,106 @@
+\couverture{Conduite agentique}{Confier un travail à un agent de code~: le préparer, le conduire, le vérifier, en tirer
+parti. La version longue est le livre.}
+
+\diapo{Trois questions}{\begin{itemize}
+\item \textbf{Le coût.} Chaque appel renvoie tout le contexte. Le montant n'apparaît qu'à la fin.
+\item \textbf{La confiance.} Un code fluide, qui s'exécute, peut être faux. Le compte rendu de l'agent n'est pas une preuve.
+\item \textbf{L'échelle.} Onze agents sur dix-huit tâches~: qui écrit où, et qui a touché au matériel~?
+\end{itemize}
+Aucune ne se règle pendant que l'agent travaille. Tout se prépare avant, et se vérifie après.}
+
+\diapo{Quatre temps}{\begin{tabular}{lll}
+\toprule
+Temps & La question & Où lire \\
+\midrule
+\textbf{Préparer} & Que trouvera l'agent, et que ne doit-il pas lire~? & chapitres~\ref{chap:standardisation} et~\ref{chap:anonymisation} \\
+\textbf{Conduire} & Qui fait quoi, avec quels droits, par quel canal~? & chapitres~\ref{chap:gestion-agentique} et~\ref{chap:sessions-couplees} \\
+\textbf{Vérifier} & Est-ce juste, combien, est-ce mieux~? & chapitres~\ref{chap:audit-code}, \ref{chap:agent-monitoring} et~\ref{chap:bancs} \\
+\textbf{Améliorer} & Que retirer, et que mieux retrouver~? & chapitres~\ref{chap:harnais} et~\ref{chap:rag} \\
+\bottomrule
+\end{tabular}
+
+Un défaut trouvé en vérifiant devient une règle, un essai ou un outil. Le travail suivant part de mieux.}
+
+\diapofigure{Préparer~: une seule forme pour tous les projets}{fig:noyau-commun}{\begin{itemize}
+\item Une arborescence commune~: l'agent ne cherche plus.
+\item Un noyau de code~: un défaut se corrige une fois.
+\item Un ticket se ferme sur une preuve.
+\item Une exception se nomme.
+\end{itemize}
+Chapitre~\ref{chap:standardisation}.}
+
+\diapofigure{Préparer~: un programme masque, l'agent lit la copie}{fig:chaine-anonymisation}{\begin{itemize}
+\item Un agent ne peut pas anonymiser ce qu'il doit ignorer~: il l'aurait déjà lu.
+\item Le programme passe avant lui, et donne toujours les mêmes octets.
+\item La copie se relit par un autre chemin, puis s'attaque.
+\item Une personne la diffuse.
+\end{itemize}
+Chapitre~\ref{chap:anonymisation}.}
+
+\diapofigure{Conduire~: un chef, des lots disjoints}{fig:fanout}{\begin{itemize}
+\item Chaque sous-agent part d'un contexte neuf.
+\item Deux agents n'écrivent jamais le même fichier.
+\item Les livrables passent par le disque, pas par la conversation.
+\item Un seul intégrateur, et les tests dans une seule phase.
+\end{itemize}
+Chapitre~\ref{chap:gestion-agentique}.}
+
+\diapofigure{Conduire~: un interdit se tient hors de portée}{fig:interdit}{\begin{itemize}
+\item Une consigne s'oublie quand le contexte s'allonge.
+\item Un droit retiré ne s'oublie pas.
+\item Un garde-fou qui n'a jamais refusé n'est pas prouvé.
+\end{itemize}
+\textsection\,\ref{sec:environnement-controle}.}
+
+\diapofigure{Conduire~: deux sessions se suivent, trois non}{fig:deux-trois-corps}{L'image vient de la mécanique~; ce n'est pas un modèle.
+Partager les fichiers avant de communiquer. Un message informe, il n'autorise pas. Un seul relais.
+Chapitre~\ref{chap:sessions-couplees}.}
+
+\diapofigure{Vérifier~: l'audit}{fig:audit-phases}{Les hypothèses métier, les sorties et les frontières de confiance deviennent des
+contrôles qu'on peut rejouer. L'audit publie aussi ce qu'il n'a pas lu~: « non lu » n'est pas « conforme ».
+Chapitre~\ref{chap:audit-code}.}
+
+\diapofigure{Vérifier~: la mesure}{fig:archi}{Jetons facturés et octets transmis, dans la même base, sans droits
+d'administrateur. Le trafic suit presque le seuil de compactage. Compacter à une frontière de tâche, pas à un nombre magique.
+Chapitre~\ref{chap:agent-monitoring}.}
+
+\diapofigure{Vérifier~: le banc d'essai}{fig:tous-essais}{\begin{itemize}
+\item Écrire la décision avant le banc.
+\item Écrire l'oracle avant le premier essai.
+\item Rejouer le même agent avant d'en comparer deux.
+\item Réussir une fois n'est pas réussir à chaque fois.
+\end{itemize}
+Chapitre~\ref{chap:bancs}.}
+
+\diapofigure{Améliorer~: un harnais léger}{fig:part-fenetre}{\begin{itemize}
+\item Tout ce qui entoure l'agent se paie à chaque appel.
+\item Une pièce, un défaut mesuré.
+\item Une règle de plus affaiblit les autres.
+\item Un nouveau modèle~: harnais à revoir.
+\end{itemize}
+Chapitre~\ref{chap:harnais}.}
+
+\diapofigure{Améliorer~: retrouver ce qu'on ignore}{fig:rag-pipeline}{Un corpus standardisé remplit déjà le contrat d'un RAG. C'est un programme~:
+rien n'est encore mesuré. Un passage retrouvé est une donnée, jamais une instruction. Chapitre~\ref{chap:rag}.}
+
+\diapo{Dix règles à garder}{\begin{enumerate}
+\item Le programme passe avant l'agent (règle~\ref{box:38f1d8149d21}).
+\item Un ticket se ferme sur une preuve (règle~\ref{box:82e5a0d9c1f4}).
+\item Un interdit qui compte se tient hors de portée de l'agent (règle~\ref{box:9b47e2d0c6a1}).
+\item Chaque fichier n'a qu'un auteur à la fois (règle~\ref{box:0169d09e2911}).
+\item Une borne se prouve par ce qui refuse, pas par ce qu'on surveille (règle~\ref{box:6da819d328a4}).
+\item Trois relances sans progrès~: redécouper, pas insister (règle~\ref{box:7420a9b2a699}).
+\item Une garde de forme ne prouve pas l'effet (règle~\ref{box:441fd1c87661}).
+\item L'oracle s'écrit avant le premier essai (règle~\ref{box:6ab39d0ef172}).
+\item Chaque pièce du harnais dit à quoi elle sert (règle~\ref{box:71c0e5d9a3b6}).
+\item Ce qui revient monte d'un cran~: script, outil commun, règle (règle~\ref{box:5d0a71c3e902}).
+\end{enumerate}}
+
+\diapo{Ce que le livre ne sait pas}{\begin{itemize}
+\item \textbf{Le temps gagné} par la standardisation n'est pas mesuré.
+\item \textbf{Le modèle par rôle}~: son gain n'est pas encore chiffré.
+\item \textbf{Trois sessions couplées}~: la configuration n'a pas été observée.
+\item \textbf{Le petit modèle} n'a pas été essayé sur ce poste.
+\item \textbf{Le RAG} n'est ni construit ni mesuré.
+\end{itemize}
+Chaque chapitre se ferme sur ses limites.}

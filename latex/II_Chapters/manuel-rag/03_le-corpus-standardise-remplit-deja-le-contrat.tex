@@ -1,0 +1,136 @@
+\section{Le corpus standardisé remplit déjà le contrat}
+\label{sec:rag-standard}
+\index{standardisation}
+
+\subsection{L'en-tête analysable, relu comme contrat d'indexation}
+
+Le standard d'en-tête des mini-applications du corpus
+(\nolinkurl{records/book-sources/HEADER-STANDARD.md}, gabarit
+\nolinkurl{HEADER-TEMPLATE.txt}) a été écrit pour un objectif énoncé dès son
+chapeau : un en-tête « uniforme et parsable (par un humain et par
+\nolinkurl{build_catalog.py}) ». Relisons ses règles (extrait~\ref{lst:gabarit-entete}) avec la liste de la section
+précédente en main.
+
+\begin{lstlisting}[style=sh, label={lst:gabarit-entete}, caption={Le gabarit d'en-tête, abrégé
+(\nolinkurl{HEADER-TEMPLATE.txt}). L'ordre des sections est imposé.}]
+METADATA     Author / Version / Date / License
+SUMMARY      but de l'app (un paragraphe)
+REFERENCES   sources scientifiques / données (optionnelle)
+UPCOMING     fonctions prévues / trous connus  (ou: "- (none)")
+CHANGELOG    du plus recent au plus ancien
+TABLE OF CONTENTS   les [TAGS] pour naviguer
+\end{lstlisting}
+
+L'\textbf{ordre des sections est imposé} : un découpage en fragments peut
+suivre ces frontières au lieu de couper à taille fixe, et la table des matières
+en \texttt{[TAGS]} prolonge ce plan déclaré jusque dans le corps du fichier.
+Les \textbf{clés sont fixes, à l'orthographe exacte} --- \texttt{Author},
+\texttt{Version}, \texttt{Date}, \texttt{License}, variantes explicitement
+interdites : ce sont des métadonnées d'indexation prêtes à l'emploi, sans
+heuristique de lecture. La \textbf{date est ISO} et le \textbf{journal des modifications
+(\texttt{CHANGELOG}) va du plus récent au plus ancien, préservé mot pour mot} : la fraîcheur se lit dans
+l'artefact. Le \texttt{<title>} est le \textbf{nom au catalogue}, unique : une
+identité citable. Cinq exigences, cinq réponses --- et pas une de ces règles
+n'a été écrite en pensant au RAG.
+
+Une règle mérite un arrêt particulier : la section \texttt{UPCOMING} est
+obligatoire même vide, avec la mention \texttt{- (none)}, parce qu'« un trou =
+ambiguïté \og oublié ou vide~?\fg ». C'est, mot pour mot, le geste des trois
+aveux du rapport d'audit : rendre l'absence distinguable de l'omission. Un
+corpus qui pratique cette discipline permet à la génération de répondre « rien
+n'est prévu » au lieu de « je n'ai rien trouvé » --- deux réponses que tout
+sépare.
+
+\begin{avertissement}
+\regletag{decoupage}{Un en-tête analysable est un contrat d'indexation}
+\label{box:cd2c9d0c2157}
+Un en-tête à clés fixes, sections ordonnées et date normalisée n'est pas de la
+paperasse : c'est le contrat\index{contrat d'indexation} que l'indexeur exécutera. Chaque champ déclaré est
+une métadonnée de filtrage gratuite ; chaque frontière de section déclarée est
+une frontière de découpe gratuite. Ce qui n'est pas déclaré devra être deviné,
+et une heuristique de lecture est un défaut de récupération en attente.
+\end{avertissement}
+
+\subsection{Le standard a déjà des consommateurs machines}
+
+L'argument décisif n'est pas que ces en-têtes \emph{pourraient} être lus par un
+programme :
+c'est qu'ils le \textbf{sont}, par deux programmes indépendants, écrits à des
+mois d'écart et pour des besoins différents.
+
+Le premier est \nolinkurl{build_catalog.py} : le catalogue de la suite
+d'applications est une page \emph{générée}, qui liste chaque application avec sa
+version et sa date en lisant le champ \texttt{Version:} des en-têtes
+(\nolinkurl{HEADER-STANDARD.md}, note finale). Un proto-indexeur existe donc déjà
+dans cet écosystème ; il ne calcule pas de plongements, mais il exécute le même
+contrat qu'un RAG : extraire des métadonnées déclarées sans lire le corps.
+
+Le second est l'outil d'audit du chapitre~\ref{chap:audit-code}, et la preuve
+est dans un rapport réel.
+
+\begin{exemple}
+\exempletag{identite}{Un en-tête, deux lecteurs machines}
+\label{box:16de3c669c5b}
+Le rapport d'audit de \nolinkurl{transporteurs.html}
+(\nolinkurl{format_version} 7.0, non publié~: il porte des données privées)
+publie sous \nolinkurl{metrics.docs.dialecte_reconnu} ce qu'il a su lire de
+l'en-tête du fichier audité : \nolinkurl{role: "SUMMARY"}, \nolinkurl{contents:
+"TABLE OF CONTENTS"}, \nolinkurl{changelog: "Version :"}, \nolinkurl{execution:
+"Single-file"}, \nolinkurl{reseau: "offline"}. L'auditeur reconnaît, champ par
+champ, la structure imposée par le standard d'en-tête --- et déclare le
+dialecte reconnu\index{dialecte reconnu}, pour que ce jugement soit contredisable. Le même en-tête
+nourrit donc déjà le catalogue et l'audit ; l'indexeur d'un RAG en serait le
+troisième consommateur, sans qu'une ligne du standard change.
+\end{exemple}
+
+\subsection{Le contre-exemple : ce que coûte l'hétérogénéité}
+
+Le plan de mise en conformité du même corpus
+(\nolinkurl{records/book-sources/CONFORMANCE-PLAN.md}, \S1--2, et
+\nolinkurl{HEADER-STANDARD.md}, « Cas particuliers repérés ») documente l'état
+antérieur : un bloc d'en-tête placé après \texttt{<head>} au lieu de la
+ligne~1, un fichier sans en-tête du tout, cinq variantes de l'étiquette
+d'auteur, des dates en toutes lettres, deux applications partageant le même
+\texttt{<title>}. Aucun de ces écarts ne casse l'application --- elles
+s'ouvrent toutes dans un navigateur. Chacun casserait un consommateur
+automatique : le doublon de titre rend deux artefacts indiscernables à la
+citation, la date libre rend le tri chronologique heuristique, l'en-tête
+déplacé échappe à l'analyseur qui le cherche là où le standard le met.
+
+C'est la leçon générale : \textbf{un humain tolère l'hétérogénéité\index{hétérogénéité (corpus)}, une
+machine la paie}. Et la facture n'arrive pas à l'écriture de l'artefact, mais
+des mois plus tard, chez un consommateur que l'auteur n'imaginait pas.
+
+\subsection{Sur-architecturer l'interface, pas les briques}
+
+Ce corpus obéit à un principe cardinal, formulé dans
+\nolinkurl{records/book-sources/ARCHITECTURE-PRINCIPLES.md} (\S1) :
+sur-architecturer les \emph{interfaces} entre les briques, jamais les briques
+elles-mêmes --- et le même document désigne le format de données commun comme
+« la brique d'interface la plus importante » (\S3), avec un enregistrement
+type qui porte valeur, unité, incertitude, métadonnées, \textbf{provenance} et
+\textbf{date}. Un RAG est très exactement une interface entre les briques : il
+ne demande rien au contenu des applications, il demande tout à leurs bords
+déclarés. Investir dans les en-têtes, les formats et les vocabulaires plutôt
+que dans un moteur de recherche sophistiqué, c'est appliquer ce principe à la
+connaissance elle-même.
+
+\begin{methode}
+\methodetag{decoupage}{Découper selon les sections déclarées}
+\label{box:6b6483f9a255}
+Pour construire les fragments d'un corpus standardisé :
+\begin{enumerate}
+    \item découper aux frontières que l'artefact déclare --- sections
+    d'en-tête, \texttt{[TAGS]} de la table des contenus, entrées du journal des modifications,
+    familles d'un rapport --- et seulement à défaut retomber sur une découpe à
+    taille fixe, en le notant ;
+    \item attacher à chaque fragment les métadonnées héritées de son artefact
+    (titre-catalogue, version, date, rôle) : elles se filtrent avant la
+    recherche et se citent après ;
+    \item donner au fragment un identifiant dérivé de ces déclarations
+    (artefact + section + version), jamais de son texte ;
+    \item ne jamais fusionner deux artefacts dans un fragment : la provenance
+    doit rester une, sinon la citation ment.
+\end{enumerate}
+\end{methode}
+

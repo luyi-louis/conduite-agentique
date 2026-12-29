@@ -1,0 +1,56 @@
+\section{Une mesure fausse qui avait l'air juste}
+\label{sec:bug-fuseau}
+
+Le contrôle d'étalonnage décrit au \S\ref{sec:etalonnage} n'a pas été ajouté
+pour prouver que la mesure était bonne. Il a été ajouté par principe --- et il a
+immédiatement trouvé une erreur.
+
+Un relevé de la commande \texttt{/usage} était enregistré en heure locale, puis
+relu comme s'il était en temps universel. Sur un fuseau à $+2$~heures, le début
+du bloc de quota se retrouvait décalé de deux heures. Le total calculé sur la
+fenêtre « session » tombait à \textbf{60~tours au lieu des 146 observés}.
+
+Le point intéressant n'est pas le bogue, qui est banal. C'est que
+\emph{60~tours est un nombre parfaitement plausible}. Rien dans la sortie ne
+signalait l'anomalie : pas d'exception, pas de valeur aberrante, pas de total
+négatif. Une session de 60~tours est une session ordinaire. Sans recoupement
+externe, cette valeur serait passée en production, aurait alimenté les
+statistiques, et aurait servi de base au modèle de compactage de
+la section~\ref{sec:compact} --- avec un facteur $2{,}4$ d'erreur (tableau~\ref{tab:bug-fuseau}).
+
+\begin{table}[htbp]\centering\sffamily\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \textbf{Mesuré} & \textbf{Réel} \\
+\midrule
+Tours dans la fenêtre        & 60    & 146 \\
+Rapport $r = M/\pi$          & faux d'un facteur $2{,}4$ & --- \\
+Signal d'erreur émis         & aucun & --- \\
+\bottomrule
+\end{tabular}
+\caption{Ce que produit un décalage de fuseau de deux heures sur la fenêtre
+« session ».}
+\label{tab:bug-fuseau}
+\end{table}
+
+Les dates sont désormais stockées avec leur fuseau explicite. Mais la leçon
+porte au-delà du correctif : une grandeur calculée en interne n'a aucun moyen
+de se déclarer fausse. C'est le rôle d'une source \emph{indépendante} --- ici,
+un compteur du fournisseur, exprimé dans une autre unité et obtenu par un autre
+chemin.
+
+\begin{avertissement}
+\regletag{verification}{Recouper contre une source indépendante}
+\label{box:d82a6d645481}
+Toute grandeur mesurée doit être recoupée contre une source
+qui ne partage aucun code avec elle. Un contrôle interne ne détecte que les
+erreurs qu'il a été écrit pour détecter ; un recoupement externe détecte celles
+auxquelles personne n'a pensé --- et ce sont les seules qui survivent à la
+relecture.
+\end{avertissement}
+
+Le rapport $r_j = M_j / \pi_j$ du \S\ref{sec:etalonnage} n'est donc pas une
+métrique de performance. C'est un \emph{invariant} : sa valeur importe peu, sa
+stabilité seule est informative. Un invariant qui dérive dénonce le code qui le
+calcule, sans qu'on ait à savoir laquelle des deux mesures a raison.
+

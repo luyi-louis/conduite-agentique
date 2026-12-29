@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+    font=\small,
+    partie/.style={rectangle, draw=black!50, fill=black!4, minimum width=3.5cm, minimum height=0.62cm, align=center},
+    vue/.style={partie, draw=green!50!black, fill=green!8},
+    cadre/.style={draw=black!60, thick},
+    note/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+  \foreach \x/\titre/\sous in {0/Octets/{9 cachettes sur 69}, 5.2/Texte visible/{18 sur 69}, 10.4/Parties ouvertes/{66 sur 69}}
+    { \draw[cadre] (\x-2.05,0.55) rectangle (\x+2.05,-5.0);
+      \node[font=\small\bfseries] at (\x,0.95) {\titre};
+      \node[note] at (\x,-5.35) {\sous}; }
+  \foreach \i/\nom in {0/texte des pages, 1/{en-tête, notes}, 2/{commentaires, révisions}, 3/{propriétés, auteur}, 4/{objet incorporé}, 5/{image (pixels)}}
+    { \node[partie, text=black!45] at (0,-\i*0.84) {\nom}; }
+  \node[vue] at (5.2,0) {texte des pages};
+  \foreach \i/\nom in {1/{en-tête, notes}, 2/{commentaires, révisions}, 3/{propriétés, auteur}, 4/{objet incorporé}, 5/{image (pixels)}}
+    { \node[partie, text=black!45] at (5.2,-\i*0.84) {\nom}; }
+  \foreach \i/\nom in {0/texte des pages, 1/{en-tête, notes}, 2/{commentaires, révisions}, 3/{propriétés, auteur}, 4/{objet incorporé}}
+    { \node[vue] at (10.4,-\i*0.84) {\nom}; }
+  \node[partie, draw=orange!80!black, fill=orange!10] at (10.4,-5*0.84) {image~: \emph{non jugé}};
+\end{tikzpicture}

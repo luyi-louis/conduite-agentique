@@ -1,0 +1,225 @@
+\section{Publier un chiffre}
+\label{sec:anon-chiffre}
+
+\subsection{Quand un chiffre d'ensemble suffit}
+
+Une base de données peut rester entière sur le poste, et ne livrer que des chiffres agrégés~: un effectif, une
+moyenne, un minimum, un maximum. Cela convient quand le lecteur décide sur un \textbf{ensemble}~: comparer deux
+fournisseurs, suivre une tendance, écrire une fiche technique ou un article. Cela ne convient pas
+quand il décide sur \textbf{une} chose~: réparer un appareil, comprendre une mesure aberrante, refaire un calcul.
+
+\begin{exemple}
+\exempletag{perimetre}{L'autonomie d'un vélo électrique}
+\label{box:e95d2c08b7a1}
+\textbf{La situation.} Un fabricant de vélos électriques suit l'autonomie de 5\,000~vélos en circulation (chiffres inventés). Sa base dit, pour chacun,
+qui le possède, où il roule et combien de kilomètres il tient. Un acheteur veut savoir ce que vaut le modèle.
+
+\textbf{Ce qu'on lui donne.} Une ligne~: « autonomie~: 82~km en moyenne, 70~km au moins, sur 5\,000~vélos ». Elle ne dit
+rien d'aucun propriétaire, et elle répond à sa question. Le chiffre qui compte pour lui est d'ailleurs le second~: il
+n'achète pas la moyenne, il achète un vélo.
+
+\textbf{Quand la même ligne devient bavarde.} La même moyenne, calculée pour un village où deux personnes seulement
+ont ce vélo, livre tout. Chacune connaît le sien, et trouve celui de l'autre par une soustraction. Ce n'est pas la moyenne qui
+protège, c'est le nombre de lignes derrière elle.
+\end{exemple}
+
+Un chiffre agrégé se donne donc avec son effectif et sa dispersion. La moyenne seule protège les lignes, mais elle cache
+aussi l'étalement. Protéger une donnée et taire un défaut sont deux choses différentes~: la première est l'objet de ce
+chapitre, la seconde n'en relève pas.
+
+\subsection{Trois façons de remonter aux lignes}
+
+Un total, une moyenne, un graphique ne montrent aucune ligne~: ils passent pour sûrs. Trois attaques disent le contraire.
+
+\begin{itemize}
+    \item \textbf{Le petit groupe.} La moyenne d'un groupe d'une personne est la valeur de cette
+          personne~\cite[p.~11]{nearabuah2026}. Et chaque statistique de plus aggrave le cas. La moyenne~$\mu$ de deux personnes ne livre pas
+          leurs valeurs~; ajoutez l'écart-type~$\sigma$, et les voici toutes les deux~: $\mu - \sigma$ et $\mu + \sigma$. Plus
+          généralement, les $n$~premiers moments (moyenne, variance, asymétrie\dots) déterminent les $n$~valeurs du groupe. Pour trois personnes, la moyenne, le minimum et
+          le maximum suffisent.
+    \item \textbf{La différence}\index{attaque par différence}. « 417~salariés entrés avant le~10 ont cette maladie »,
+          puis « 418 avant le~11 »~: deux grands nombres, et leur écart désigne quelqu'un. Un compteur mis à jour chaque
+          semaine produit cette attaque sans que personne la cherche~\cite[p.~2]{ullmansmith2021}.
+    \item \textbf{La reconstruction}\index{attaque par reconstruction}. Chaque chiffre publié est une équation sur les
+          données~; assez d'équations donnent la solution. Trois hommes habitent un immeuble~: leurs âges forment
+          317\,750~triplets possibles\footnote{On compte les âges de 0 à 122~ans, soit 123~valeurs. L'ordre des trois hommes ne compte pas, et deux
+          d'entre eux peuvent avoir le même âge~: ce sont des combinaisons avec répétition, au nombre de
+          $\frac{123 \times 124 \times 125}{6} = 317\,750$. Si l'âge médian est 30~ans et l'âge moyen 44, la somme vaut $3 \times 44 = 132$~; les deux
+          autres se partagent $132 - 30 = 102$~ans. Le plus jeune a de 0 à 30~ans, ce qui fixe le plus âgé~: 31~cas.}. Leur âge médian et leur âge moyen n'en laissent que~31~\cite[p.~3]{ullmansmith2021}. À l'échelle d'un
+          pays, les tableaux du recensement américain de~2010 ont permis de retrouver exactement les données de 46~\% de la
+          population~\cite[p.~3]{kamath2020deux}.
+\end{itemize}
+
+La figure~\ref{fig:difference-et-laplace} montre la deuxième attaque, et la parade que la suite de cette section explique~: ajouter un peu de hasard à la
+réponse.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/difference_et_laplace.tex}
+\caption{La même question, posée la veille et le lendemain. À gauche, l'écart des totaux désigne une personne. À droite, on a
+ajouté un bruit avant de répondre~: chaque courbe donne les réponses possibles. Elles se confondent presque, et une réponse lue
+sur l'axe ne dit pas de laquelle elle vient.}
+\label{fig:difference-et-laplace}
+\end{figure}
+
+\subsection{Répondre à peu près ne suffit pas}
+
+Une idée vient aussitôt~: donner des chiffres un peu faux. Si chaque réponse se trompe de quelques personnes, les équations ne tombent
+plus juste. Combien faut-il se tromper~?
+
+Prenons une base de mille personnes, avec un secret par personne~: a-t-elle telle maladie, oui ou non. On accepte des questions de
+comptage~: « combien de malades parmi les personnes de tel groupe~? », pour n'importe quel groupe. Chaque réponse est fausse, d'au plus dix
+personnes. Un théorème dit ce qu'il advient si l'on répond à toutes ces questions~: le lecteur retrouve le secret de toutes les
+personnes, sauf au plus quarante~\cite[th.~3.5]{ullmansmith2021}. Plus généralement, une erreur d'au plus $E$~personnes par réponse n'en
+protège pas plus de~$4E$, quel que soit le procédé qui a brouillé les réponses. L'exemple~\ref{box:2f9c61e7ab05} dit pourquoi.
+
+\begin{exemple}
+\exempletag{verification}{Pourquoi quarante erreurs au plus}
+\label{box:2f9c61e7ab05}
+\textbf{Ce que fait le lecteur.} Il cherche une liste de mille oui ou non qui s'accorde avec tout ce qu'on lui a dit, à dix personnes
+près. Il en existe au moins une, la vraie. S'il en trouve une autre, il la garde~: il ne sait pas les distinguer.
+
+\textbf{Supposons qu'elle soit fausse pour 41~personnes.} Parmi ces 41~erreurs, au moins 21 vont dans le même sens. Disons que 21~personnes sont
+malades dans sa liste, et ne le sont pas en vérité. L'une des questions portait sur ce groupe précis de 21~personnes~: « combien de malades~? »
+
+\textbf{La réponse publiée est impossible.} La vérité est~0, et la réponse s'en écarte d'au plus dix~: la réponse vaut donc 10 ou moins. La liste
+du lecteur donne~21, et s'en écarte aussi d'au plus dix~: la réponse vaut donc 11 ou plus. Aucun nombre n'est les deux à la fois. La
+liste a donc au plus 40~erreurs, sur mille personnes~: 96~\% des secrets sont tombés.
+\end{exemple}
+
+Personne ne répond à toutes les questions possibles, mais il n'en faut pas tant. La figure~\ref{fig:reconstruction} simule un lecteur
+qui pose des questions tirées au hasard. Avec cent personnes et des réponses fausses d'au plus cinq, mille questions livrent 99~\% des
+secrets. Se tromper davantage retarde l'échéance~; seul un nombre limité de réponses l'évite.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/reconstruction.tex}
+\caption{Part des secrets retrouvés, selon le nombre de questions. Simulation~: cent personnes, un secret oui ou non chacune, une
+question par groupe tiré au hasard, chaque réponse fausse d'au plus 1, 5 ou 15~personnes. Le lecteur résout par moindres carrés. Répondre à
+pile ou face en trouverait 50~\%.}
+\label{fig:reconstruction}
+\end{figure}
+
+Trop de réponses trop justes livrent donc la base. La protection est une ressource qui s'épuise, un peu à chaque réponse. D'où la règle.
+
+\begin{avertissement}
+\regletag{perimetre}{Un chiffre se publie une fois, et se compte}
+\label{box:e4720d9ab6f1}
+\begin{enumerate}
+    \item \textbf{Un registre} note chaque chiffre tiré de données privées~: la question, l'empreinte des données, la date, le
+          lecteur. Avant d'en publier un nouveau, on le compare aux précédents. Deux chiffres dont l'écart porte sur moins de
+          personnes que le seuil ne sortent pas tous les deux.
+    \item \textbf{Un petit groupe se tait}~: au-dessous du seuil, ni sa moyenne, ni son minimum, ni son maximum. S'il manque seul
+          dans un tableau avec total, une soustraction le rend~: en masquer un second.
+    \item \textbf{Un bruit ne s'écrit pas à la main}, mais avec une bibliothèque éprouvée~: les arrondis des nombres à virgule
+          suffisent à défaire la garantie~\cite[p.~26]{dworkroth2014}.
+\end{enumerate}
+\end{avertissement}
+
+\subsection{La confidentialité différentielle, pas à pas}
+
+\paragraph{Un sondage où personne ne s'expose.} On veut savoir quelle part d'un lycée a déjà triché à un examen. Personne ne le dira. On
+demande alors à chacun de lancer une pièce, sans la montrer. Pile~: il répond la vérité. Face~: il relance la pièce, et répond « oui » sur
+pile, « non » sur face.
+
+Un élève qui a triché répond « oui » trois fois sur quatre~; un élève honnête, une fois sur quatre. Un « oui » ne prouve donc rien contre
+personne~: c'était peut-être la pièce. L'ensemble, lui, parle encore. Sur mille élèves dont 200 ont triché, on attend
+$200 \times \frac{3}{4} + 800 \times \frac{1}{4} = 350$~« oui ». Celui qui lit 35~\% de « oui » retire les 25~\% dus aux pièces, double le
+reste, et trouve~20~\%, à 2,7~points près (un écart-type).
+
+Chaque élève est protégé, et le lycée est connu. C'est toute l'idée de la confidentialité
+différentielle\index{confidentialité différentielle}~: \emph{la réponse publiée serait presque aussi probable si une personne, n'importe laquelle, avait un
+autre secret, ou n'était pas dans la base}.
+
+\paragraph{Le nombre $\varepsilon$.} Il chiffre ce « presque ». Dans le sondage, un « oui » est trois fois plus probable d'un tricheur que d'un
+honnête, puisque $\frac{3}{4} = 3 \times \frac{1}{4}$. Ce rapport se note $e^{\varepsilon}$~: ici $e^{\varepsilon} = 3$, donc
+$\varepsilon = \ln 3 \approx 1{,}1$~\cite[p.~29--30]{dworkroth2014}. L'exponentielle n'est là que pour la commodité~: quand
+deux réponses se suivent, les rapports se multiplient, et les~$\varepsilon$ s'additionnent.
+
+Le cas général s'écrit de même. On prend deux bases $X$ et $X'$ qui ne diffèrent que d'une personne, et un procédé $M$ qui répond avec une part de
+hasard. Il est $\varepsilon$-confidentiel si, pour tout ensemble de réponses~$T$~\cite[p.~3]{kamath2020trois},
+\[
+  \mathbb{P}[M(X) \in T] \;\le\; e^{\varepsilon}\, \mathbb{P}[M(X') \in T].
+\]
+À gauche, la probabilité d'une réponse avec la personne~; à droite, sans elle. Aucune réponse ne doit être plus de $e^{\varepsilon}$~fois
+plus probable d'un côté que de l'autre. Les deux bases jouent le même rôle, et la garantie ne suppose rien de ce que le lecteur sait déjà.
+
+\paragraph{Comment on l'obtient.} Pour un comptage, on n'a pas besoin de pièces~: on ajoute au total un nombre tiré au hasard, selon la loi de
+Laplace\index{loi de Laplace}. L'\emph{échelle} de cette loi dit de combien on se trompe d'ordinaire~: elle vaut $1/\varepsilon$. Pour un autre calcul, elle vaut
+$\Delta/\varepsilon$, où $\Delta$ est le plus grand effet qu'une seule personne puisse avoir sur le
+résultat~\cite[p.~32]{dworkroth2014}. La figure~\ref{fig:difference-et-laplace} montrait une échelle de~10, donc $\varepsilon = 0{,}1$. Le
+tableau~\ref{tab:anon-epsilon} donne d'autres valeurs.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$\varepsilon$ & \textbf{Rapport $e^{\varepsilon}$} & \textbf{Échelle du bruit} & \textbf{Ce que cela veut dire, pour un comptage} \\
+\midrule
+0,1 & 1,1 & 10 & les deux bases se distinguent à peine~; le total est faux d'une dizaine \\
+1 & 2,7 & 1 & un doute raisonnable demeure~; le total est faux d'une unité ou deux \\
+10 & 22\,000 & 0,1 & la réponse trahit presque sûrement la personne~; le total est juste \\
+\bottomrule
+\end{tabular}
+\caption{Trois valeurs de $\varepsilon$. Plus il est petit, mieux on protège, et plus on se trompe.}
+\label{tab:anon-epsilon}
+\end{table}
+
+L'usage tient pour raisonnable une valeur autour de~1 ou au-dessous, et
+pour presque sans effet une valeur au-delà de~10~\cite[p.~21]{nearabuah2026}. Personne ne sait dire laquelle convient. Deux propriétés servent
+tous les jours~:
+
+\begin{itemize}
+    \item les $\varepsilon$ \textbf{s'additionnent}~: deux réponses coûtent
+          $\varepsilon_1 + \varepsilon_2$~\cite[p.~26]{nearabuah2026}. D'où un budget, et un registre~;
+    \item ce qu'on calcule \textbf{ensuite} à partir d'une réponse protégée ne coûte rien de plus~\cite[p.~19]{dworkroth2014}.
+\end{itemize}
+
+À l'échelle d'un poste, elle sert rarement telle quelle~: sur trente lignes, un bruit d'échelle~10 noie le résultat. Elle sert de
+\emph{mesure}. Elle dit ce qu'il faudrait payer pour publier, et donc quand s'abstenir.
+
+\subsection{Un hasard qui se rejoue}
+
+Deux exigences de ce chapitre semblent se contredire. La confidentialité différentielle veut du hasard~: sans lui, elle est
+impossible dès que la réponse dit quelque chose des données~\cite[p.~4]{kamath2020trois}. La
+règle~\ref{box:144a39c6abee} veut le contraire~: mêmes entrées, mêmes octets, sans quoi personne ne peut vérifier la copie.
+
+Le hasard d'un ordinateur les réconcilie. Un programme qui « tire au hasard » déroule en fait une longue suite de nombres, calculée à partir d'un nombre de
+départ, la \emph{graine}\index{graine (tirage)}. Même graine, même suite. Pour qui ignore la graine, la suite a toutes les apparences du
+hasard~; pour qui la connaît, elle se rejoue. Il suffit donc de garder la graine secrète, et de la calculer à partir de la clé.
+
+Reste à choisir ce qu'on y met d'autre, et c'est là qu'on se trompe. Reprenons les deux totaux de la
+figure~\ref{fig:difference-et-laplace}, 417 puis~418 le lendemain, avec un bruit d'échelle~10. Le tableau~\ref{tab:anon-bruit}
+compare trois choix.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{La graine est faite de} & \textbf{Ce que fait le lecteur} & \textbf{Résultat (mesuré)} \\
+\midrule
+rien~: un bruit neuf à chaque demande & il pose 500~fois la même question et prend la moyenne~: les bruits se compensent & son erreur médiane passe de 7 à~0,4 \\
+la clé et la question & il pose la question la veille et le lendemain, et soustrait~: le même bruit s'annule & l'écart vaut exactement~1, à tout coup \\
+la clé, la question et l'empreinte des données & il refait les deux essais~; la même demande rend la même réponse, et des données changées changent le bruit & l'écart ne tombe sur~1 que par hasard, 3~fois sur cent \\
+\bottomrule
+\end{tabularx}
+\caption{Trois façons de tirer un bruit. Les deux premières ont l'air de marcher.}
+\label{tab:anon-bruit}
+\end{table}
+
+La figure~\ref{fig:bruit-repete} suit la première attaque~: chaque demande de plus rend un bruit neuf moins utile. Un bruit rejoué, lui,
+n'apprend rien à qui insiste.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/bruit_repete.tex}
+\caption{Erreur médiane d'un lecteur qui répète sa question et prend la moyenne des réponses. Simulation~: un comptage, bruit de Laplace
+d'échelle~10.}
+\label{fig:bruit-repete}
+\end{figure}
+
+La troisième façon ne vaut que tant que la clé reste secrète. Sa garantie n'est plus celle du théorème, valable contre tout lecteur,
+mais celle de l'empreinte à clé. C'est un prix à dire, pas à cacher.
+

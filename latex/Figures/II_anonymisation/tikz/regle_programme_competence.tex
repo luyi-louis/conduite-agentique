@@ -1,0 +1,18 @@
+\begin{tikzpicture}[
+    font=\small,
+    bloc/.style={rectangle, draw=black!50, fill=black!4, minimum width=3.1cm, minimum height=1.05cm, align=center},
+    prog/.style={bloc, draw=blue!60, fill=blue!8},
+    fleche/.style={thick, ->, >=pointe},
+    note/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+  \node[bloc] (regle) at (0,0) {Personne\\\scriptsize règle, seuils, clé};
+  \node[prog] (prog) at (4.6,0) {Programme\\\scriptsize calcule et tranche};
+  \node[bloc] (agent) at (4.6,-2.4) {Agent\\\scriptsize suit la compétence};
+  \node[bloc, draw=green!50!black, fill=green!8] (zero) at (9.9,0) {0~: seuil tenu\\\scriptsize remettre à la personne};
+  \node[bloc, draw=red!60, fill=red!8] (un) at (9.9,-1.4) {1~: refus\\\scriptsize s'arrêter, rapporter};
+  \node[bloc, draw=orange!80!black, fill=orange!10] (deux) at (9.9,-2.8) {2~: non jugé\\\scriptsize dire ce qui manque};
+  \draw[fleche] (regle) -- (prog);
+  \draw[fleche] (agent) -- node[note, left] {lance} (prog);
+  \draw[fleche] (prog.east) -- (zero.west);
+  \draw[fleche] (prog.east) -- (un.west);
+  \draw[fleche] (prog.east) -- (deux.west);
+\end{tikzpicture}

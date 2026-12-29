@@ -7,6 +7,6 @@ CLAUDE.md
 # the finished books go to Releases
 release/
 *.pdf
-# never published
-sources/
-*.tex
+# what LaTeX leaves behind
+latex/aux/
+latex/pdf/

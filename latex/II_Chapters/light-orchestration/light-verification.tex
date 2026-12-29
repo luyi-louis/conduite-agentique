@@ -1,0 +1,34 @@
+\subsection{Vérifier les résultats et les interfaces}
+\label{light:sec:verification-orchestration}
+
+\paragraph{ORC-05 --- Choisir une preuve discriminante.}
+Préférer un test mécanique pertinent à plusieurs avis concordants. Pour une
+affirmation ambiguë sans test décisif, demander une tentative indépendante de
+réfutation ; répartir les angles utiles : correction, sécurité, performance,
+reproductibilité. Un consensus ne remplace pas une preuve. Sur une recherche
+ouverte, ajouter une critique de complétude et dédupliquer contre tout ce qui
+a été vu, y compris les rejets. Sur une liste fermée, contrôler directement
+la couverture. N'ajouter un palier de vérification que pour une incertitude
+ou un risque identifié.
+
+\paragraph{ORC-06 --- Geler le verdict avant les essais.}
+Appliquer AUD-06 et AUD-07 (section~\ref{light:chap:audit}) pour fixer la
+mesure et éprouver le contrôle. Une boucle de correction exige un oracle fiable
+et un plafond de tours ; elle ne doit pas assouplir les critères pour obtenir du
+vert. Si un critère change, documenter la nouvelle règle et refaire la mesure.
+Distinguer défaut du produit, défaut du test et condition préalable absente.
+L'exécutant ne fournit pas l'oracle qui le juge : les tests d'acceptation désignés
+au cadrage sont figés ; les modifier, ou en faire tourner moins, arrête le tour.
+L'accord écrit du relecteur peut autoriser un protocole révisé : la mesure
+repart alors de zéro, anciens et nouveaux résultats séparés. Le juge qui est un
+modèle : \mbox{MES-08}.
+
+\paragraph{ORC-07 --- Vérifier l'assemblage et ses limites.}
+L'intégrateur confronte les contrats des lots et teste les raccords : états
+absent ou inconnu, erreurs, formats, unités, chargement et comportement visible.
+Contrôler également les conventions documentées et la transformation entre
+environnement de développement et livrable. Citer commandes, cible, état testé
+et journaux réellement lus ; vérifier la sonde si son résultat paraît suspect.
+Déclarer séparément les vérifications statiques, simulées et réelles.
+Un résultat simulé ne valide pas le comportement du matériel. Ne pas corriger
+un comportement préexistant découvert hors périmètre sans en examiner le rôle.

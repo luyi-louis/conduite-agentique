@@ -1,0 +1,16 @@
+\begin{tikzpicture}[
+    font=\footnotesize,
+    etape/.style={rectangle, rounded corners=2pt, draw=black!55, fill=black!4,
+                  text width=2.45cm, minimum height=1.75cm, align=center, inner sep=3pt},
+    soi/.style={etape, draw=blue!55, fill=blue!7},
+    public/.style={etape, draw=orange!70!black, fill=orange!10},
+    mesure/.style={etape, draw=green!45!black, fill=green!8},
+    fleche/.style={thick, ->, >=pointe, black!70}]
+  \node[soi]    (a) at (0,0)    {\textbf{Ses garanties}\\données à taire, gestes interdits, plafonds};
+  \node[public] (b) at (3.3,0)  {\textbf{Le cadre public}\\installé tel quel, version notée};
+  \node[etape]  (c) at (6.6,0)  {\textbf{Une fonction}\\petite, bornée, relue};
+  \node[soi]    (d) at (9.9,0)  {\textbf{Un défaut vu}\\une règle à soi, aux endroits prévus};
+  \node[mesure] (e) at (13.2,0) {\textbf{Le banc}\\sans le cadre, avec, avec ses règles};
+  \draw[fleche] (a) -- (b); \draw[fleche] (b) -- (c); \draw[fleche] (c) -- (d); \draw[fleche] (d) -- (e);
+  \draw[fleche, dashed] (e.south) -- ++(0,-0.6) -| node[pos=0.25, below]{fonction suivante} (c.south);
+\end{tikzpicture}

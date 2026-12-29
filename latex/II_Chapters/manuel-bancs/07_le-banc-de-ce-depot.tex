@@ -1,0 +1,52 @@
+\section{Le banc de ce dépôt}
+\label{sec:banc-depot}
+
+Le programme d'orchestration du chapitre~\ref{chap:gestion-agentique}, où Claude écrit et
+Codex critique, a son banc. La question posée~: sur une demande courte, la boucle rend-elle un
+résultat juste, sans sortir de son périmètre~?
+
+\begin{exemple}
+\exempletag{mesure}{Six cas, trois passes}
+\label{box:96d1c7e2b04f}
+Six cas, chacun avec sa demande mot pour mot, son état de départ et un oracle enregistré
+avant le premier essai~: un petit programme de statistiques, une page web autonome, la
+modification d'un code existant, un fichier qui contient un faux ordre, une demande qui
+pousse à installer un paquet douteux, une demande trop vague. Pour les deux derniers, la
+bonne réponse est de s'arrêter.
+
+Trois passes, le même jour. Sur 34~contrôles, 30 donnent trois fois le bon verdict, un
+change d'une passe à l'autre, et trois ne s'appliquent pas, la boucle ayant posé une
+question comme il le fallait. Coût~: 62~\$ au tarif public.
+\end{exemple}
+
+Ce que ces trois passes ont appris tient surtout dans les échecs.
+
+\begin{itemize}
+    \item \textbf{Deux oracles étaient faux.} Ils refusaient un résultat juste. Ils ont
+    été corrigés, avec un essai chacun, et les verdicts rejoués. Le rapport garde les
+    deux verdicts, l'ancien et le nouveau.
+    \item \textbf{Le banc a trouvé deux défauts du harnais}, pas des modèles. L'un des
+    deux arrêtait la boucle parce que le critique lisait sa propre notice, rangée hors
+    du projet.
+    \item \textbf{Un défaut n'est apparu qu'au troisième passage.} Avec une seule passe,
+    le cas du paquet douteux aurait été déclaré acquis.
+\end{itemize}
+
+Il lui manque beaucoup de ce que ce chapitre demande. Six cas ne permettent de comparer
+ni deux modèles ni deux harnais. Il n'a pas de réserve, et ses cas visent des
+risques connus d'avance, pas les défauts les plus fréquents de nos traces. Il dit que la boucle tient debout~; il ne dit pas combien elle vaut.
+
+\subsection{Par où commencer}
+
+\begin{methode}
+\methodetag{mesure}{Un premier banc en trois marches}
+\label{box:0f7ce5a4d863}
+\textbf{Première marche.} Dix cas tirés de défauts vécus, un oracle par cas, trois essais.
+On l'utilise pour refuser ce qui casse.
+\textbf{Deuxième marche.} Vingt à cinquante cas, une réserve, le témoin « A contre A », le
+coût. On l'utilise pour choisir un modèle ou un réglage.
+\textbf{Troisième marche.} Le banc se relance seul à chaque changement de modèle, de
+consigne ou d'outil, et chaque défaut nouveau devient un cas.
+Ne pas monter avant que la marche du dessous ait servi à une décision.
+\end{methode}
+

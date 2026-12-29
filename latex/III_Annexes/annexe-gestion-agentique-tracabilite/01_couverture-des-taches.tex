@@ -1,0 +1,59 @@
+\section{Couverture des tâches}
+
+Le tableau~\ref{tab:tracabilite} reprend une à une les entrées de la liste de départ, et dit qui les a
+traitées.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{7.6cm}p{6.4cm}}
+\toprule
+\textbf{Entrée du TO-DO (vrac, quelques mots changés)} & \textbf{Traité par} \\
+\midrule
+deux réglages mal nommés & P2-analyseur (étiquetage) + banc n°1 \\
+précision réelle, pas celle annoncée & banc n°1 (script déjà écrit) \\
+modes d'affichage & P1-analyseur $\to$ banc n°1 \\
+tableau récap au-dessus du graphe & P2-analyseur \\
+capture d'écran bitmap & P1-analyseur $\to$ banc n°1 \\
+log horodaté de toutes les commandes & P1-journal + P2-serve (crochet) \\
+rapport signal sur bruit & P2-analyseur (Python et JS ensemble) \\
+repère trompeur dans un des modes & P2-analyseur (avertissement) \\
+coefficients d'étalonnage & P2-serve + champ UI (phase 3) \\
+metadata~: tous les paramètres d'équipement & P2-serve \\
+commandes passives à la connexion de l'alimentation & P1-alimentation $\to$ banc n°1 \\
+surveillance d'un essai & P1-essai-spec (spécification) $\to$ après banc \\
+adresses croisées (analyseur $\neq$ oscilloscope) & P2-analyseur (identité) + P2-serve (câblage) \\
+port utilisé retiré des menus des autres & P2-overview (désactivé + motif) \\
+détection des appareils au lancement & P2-serve (\texttt{/detect}) + P2-overview \\
+raccorder les trois nouveaux appareils & P1-multimetre / P1-oscillo / P1-balance $\to$ banc n°2 \\
+bug~: reconnexion de l'analyseur instable après arrêt & banc n°3 (hypothèse consignée) \\
+un seul \texttt{serve}~? & P1-serve-analyse (rapport~; décision utilisateur) \\
+\bottomrule
+\end{tabular}
+\caption{Dix-huit entrées, aucune orpheline. Trois issues possibles et
+honnêtes par entrée~: livré, reporté-banc avec son outil déjà écrit, ou
+transformé en décision documentée qui revient à l'humain.}
+\label{tab:tracabilite}
+\end{table}
+
+\begin{avertissement}
+\regletag{communication}{Une campagne n'est close que si la table de traçabilité est complète}
+\label{box:7f2e3f8b10a0}
+Une campagne ne se déclare finie que lorsque cette table existe et que
+chaque ligne porte l'une des trois issues. « On a fait beaucoup de
+choses » n'est pas une issue. Une tâche abandonnée se clôt comme une
+décision documentée~: sa ligne porte « abandonné », la cause de l'abandon
+et ce qui rouvrirait la tâche\appelnoteencadre.
+
+La table ne s'arrête pas aux entrées d'origine~: un défaut découvert en route,
+s'il ne peut pas être corrigé sur-le-champ, y entre aussi, et chaque
+passation le reprend jusqu'à ce qu'il porte l'une des trois issues.
+Dans un cas réel, une étape a laissé trois défauts de son outil pour plus
+tard~; deux ont été repris et corrigés, mais le troisième --- une commande
+passée à travers la liste des commandes autorisées --- n'a plus reparu, ni
+dans les passations ni dans les listes « non vérifié ».
+\end{avertissement}
+\footnotetext{Analogie~: dans la cellule, une protéine mal repliée est
+repliée de nouveau par des chaperons ou dégradée, et celle qui n'obtient ni
+l'un ni l'autre s'agrège~\cite{hartl2011,glick2010}.}

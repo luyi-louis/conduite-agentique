@@ -1,0 +1,40 @@
+\subsection{Périmètre, applicabilité et flux}
+\label{light:sec:audit-perimetre}
+
+\paragraph{AUD-01 — Déclarer la lecture.}
+Fixer la révision, les fichiers et les dépendances examinés. Identifier entrées,
+sources brutes, transformations, règles centrales, générateurs, interface et
+contrôles. Publier les volumes lus et exclus en octets, avec la raison des
+exclusions. Exclure une dépendance identifiée, jamais une ligne parce qu'elle
+est longue. Une troncature ou un filtre d'affichage ne doit masquer ni le compte
+réel ni la portée du résultat.
+
+
+Un verdict « déjà couvert » cite un passage existant et vérifié sur le fond. L'existence mécanique de la citation ne prouve pas sa pertinence.
+
+\paragraph{AUD-02 — Séparer les états.}
+Décider si chaque famille de contrôles est générique ou spécifique ; dans ce
+dernier cas, publier les identifiants qui établissent son applicabilité.
+\emph{Non lu}, \emph{non compris}, \emph{non prouvé}, \emph{non conforme} et
+\emph{non applicable} répondent à des questions distinctes. L'absence de signal
+ne prouve aucune conformité. Une non-applicabilité doit être justifiée et
+rester hors de l'échelle de gravité.
+
+\paragraph{AUD-03 — Suivre la donnée jusqu'à sa sortie.}
+Pour chaque règle centrale, relever sa source d'autorité, ses duplications,
+ses consommateurs, ses tests et les conséquences d'une erreur. Examiner les
+frontières externe/interne, donnée/code, entrée/rendu et local/partagé.
+Contrôler les flux réseau effectivement exécutables, en distinguant appels,
+chaînes et commentaires. Une extension de code ne rend pas une donnée
+publique ; vérifier aussi les artefacts générés, exports et chemins de diffusion.
+
+\paragraph{AUD-04 — Vérifier le contexte réel.}
+Encoder au dernier moment selon le contexte de sortie : HTML, attribut ou
+JavaScript ; paramétrer les requêtes qui le permettent. Corriger le générateur puis régénérer. Vérifier unités, bornes,
+arrondis, valeurs absentes, validité temporelle et hypothèses métier. Distinguer
+paramètre confirmé, provisoire et inconnu ; une donnée périmée reste distincte
+d'une donnée absente. Ne pas comparer des résultats calculés sous des hypothèses
+asymétriques sans rendre cette différence explicite.
+
+Pour qualifier un livrable portable, relever l'origine des ressources chargées et éprouver le refus d'une ressource empruntée au poste. Pour une norme de forme implicite, mesurer ses éléments dans le corpus désigné avant d'en faire une exigence.
+

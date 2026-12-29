@@ -1,0 +1,163 @@
+\section{Deux corps se calculent, trois ne se calculent plus}
+\label{sec:n-corps}
+\index{problème à N corps}
+
+La mécanique céleste offre une image utile pour comprendre pourquoi un
+système d'agents dont chaque paire est maîtrisée devient imprévisible dès
+qu'on relie les paires. L'image n'est pas un modèle~: elle ne prédit rien
+de chiffré. Elle dit où regarder.
+
+\subsection{Le problème à deux corps}
+
+Deux masses qui s'attirent se ramènent à un seul corps dans un champ
+central~; le problème a une solution exacte, les orbites de Kepler. L'énergie et le
+moment cinétique se conservent. Pour un mouvement lié et régulier --- une
+orbite elliptique, sans collision ---, une petite erreur sur l'état initial
+croît au plus comme le temps, par un écart de période qui s'accumule~: elle
+finit par compter, mais lentement et de façon prévisible. On peut prédire la
+position d'une planète seule autour de son étoile aussi loin que la précision
+de l'état initial le permet (figure~\ref{fig:deux-trois-corps}, a).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_sessions-couplees/tikz/deux_trois_corps.tex}
+\caption{Deux corps, trois corps. (a)~Deux corps~: l'orbite de Kepler est
+connue exactement~; une petite erreur sur l'état initial donne une orbite
+voisine, et la planète prend un retard qui croît comme le temps. (b)~Trois
+corps~: deux trajectoires presque confondues au départ suivent la même boucle,
+puis se séparent. (c)~En échelle logarithmique, l'écart des trois corps croît
+en ligne droite --- exponentiellement --- et franchit la tolérance à l'horizon
+de prévisibilité~; celui des deux corps reste en dessous. Schéma qualitatif,
+sans échelle.}
+\label{fig:deux-trois-corps}
+\end{figure}
+
+\subsection{Le problème à trois corps}
+
+Ajouter un troisième corps change la nature du problème. Poincaré montre en
+1890 que, sous des hypothèses précises (des intégrales analytiques en un
+petit paramètre de masse), le problème des trois corps n'admet pas d'autres
+quantités conservées que les intégrales classiques~: il ne se résout pas
+comme le précédent. Il y décrit des solutions doublement asymptotiques,
+premières traces de ce qu'on appellera le chaos~\cite{poincare1890}. Dans
+les régions chaotiques --- pas pour toutes les trajectoires ---, des
+trajectoires voisines au départ s'écartent de façon exponentielle~: c'est la
+\emph{dépendance sensible aux conditions initiales} (figure~\ref{fig:deux-trois-corps}, b), que Lorenz rendra
+célèbre en météorologie~\cite{lorenz1963}. Le système reste déterministe et
+se calcule pas à pas~; mais l'incertitude peut y croître exponentiellement
+en moyenne, et au-delà d'un \emph{horizon de prévisibilité} (figure~\ref{fig:deux-trois-corps}, c), la simulation ne dit plus la
+trajectoire précise du système réel --- elle peut encore en dire des
+propriétés statistiques ou de stabilité. Même le système solaire, dominé par une masse unique, est
+chaotique à l'échelle de quelques dizaines de millions
+d'années~\cite{laskar1989}.
+
+\subsection{La correspondance}
+
+Le tableau~\ref{tab:n-corps} met les deux vocabulaires en regard. La ligne
+qui compte est celle des quantités conservées.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{4.2cm}p{9.6cm}}
+\toprule
+\textbf{Mécanique} & \textbf{Sessions couplées} \\
+\midrule
+corps & une session~: chef de boucle, ou session qui travaille \\
+\addlinespace
+paire liée (binaire) & une orchestration~: le rédacteur Claude et le
+critique Codex, autour du programme \\
+\addlinespace
+interaction & messages directs, fichiers communs, noms communs, budget
+commun \\
+\addlinespace
+quantités conservées & ce que le programme vérifie avant d'écrire~: un seul
+écrivain par tour, l'empreinte de la navette et du journal, la position de
+\texttt{HEAD}, chaque changement relu \\
+\addlinespace
+conditions initiales & l'ordre d'arrivée des messages, le moment où une
+session les lit, la formulation d'une consigne \\
+\addlinespace
+horizon de prévisibilité & la durée pendant laquelle une session peut tenir
+pour vrai ce qu'elle croit de l'autre \\
+\bottomrule
+\end{tabular}
+\caption{Le problème à $N$~corps et les sessions couplées.}
+\label{tab:n-corps}
+\end{table}
+
+Une orchestration du programme est un problème à deux corps, et c'est
+voulu. À chaque instant, un seul acteur agit~; le programme lit, vérifie,
+écrit et versionne~; l'état accepté du projet est entièrement contenu dans la
+navette et dans l'historique du projet, d'où il se relit. La poursuite d'une
+boucle dépend en plus de l'enregistrement que le programme tient dans son
+propre dossier d'exécution (\texttt{loop.json}). Le programme joue le rôle du
+centre de masse~: tout passe par lui. Ses arrêts de sûreté sont des contrôles
+de conservation --- \texttt{HEAD} a bougé, l'empreinte de la navette a changé,
+l'arbre n'est plus celui qui a été vu~: il s'arrête. Un troisième corps qui
+perturbe la paire est détecté là où ces quantités sont mesurées, s'il y est
+encore~: le programme compare deux empreintes, autour du tour du critique et
+autour de la suite, puis l'état juste avant l'écriture de la navette~; un
+changement défait entre deux empreintes lui échappe.
+Pendant le tour du rédacteur, il ne l'est pas~: le programme n'y mesure
+qu'une différence d'empreintes, qu'il attribue au rédacteur (F7,
+\textsection\,\ref{sec:fragilites}). Là, la conservation est supposée, pas
+vérifiée.
+
+Le message direct casse cette réduction de trois façons. Il arrive à un
+instant qui n'est lié à aucun tour, et son effet dépend du moment où il est
+lu~: sensibilité aux conditions initiales. Il passe par l'interprétation
+d'un modèle, qui n'est pas déterministe~: le même message, lu deux fois, peut
+produire deux actions --- le partage des rôles de la matinée étudiée en
+est l'exemple, résolu à l'envers par une session et à l'endroit par l'autre.
+Et il ne laisse aucune trace conservée~: l'état du système devient la somme
+de deux conversations, du disque et des messages en vol, dont aucun acteur
+ne voit le tout.
+
+\subsection{Ce qui rend un système à plusieurs corps stable}
+
+La mécanique connaît pourtant des configurations à plusieurs corps qui
+durent. Chacune a son équivalent.
+
+\begin{itemize}
+    \item \textbf{Le problème restreint.} Quand le troisième corps a une
+    masse négligeable, il ne perturbe pas les deux autres~: sa trajectoire
+    peut être chaotique, celle du couple ne l'est pas. L'équivalent est une
+    session qui lit et informe sans rien écrire de commun, et dont les
+    messages sont des informations, non des demandes. L'autre session se
+    déclarait telle dans son premier message~; elle a cessé de l'être cinq
+    minutes plus tard, quand l'utilisateur lui a confié le nettoyage.
+    \item \textbf{La hiérarchie des échelles.} Un couple serré autour duquel
+    tourne, de loin, un troisième corps peut vivre longtemps quand, entre
+    autres conditions, la période extérieure est très longue devant la
+    période intérieure~; sa stabilité dépend aussi des rapports de masse, des
+    excentricités, de l'inclinaison et des résonances. L'équivalent~:
+    des paires fortement couplées en interne --- des tours de quelques
+    minutes, chaque changement relu --- et faiblement entre elles~: des
+    messages rares, échangés aux frontières des tours ou entre deux boucles.
+    La matinée étudiée était l'inverse~: seize messages en 42~minutes,
+    plus vite qu'un tour d'orchestration.
+    \item \textbf{La masse dominante.} Les planètes interagissent surtout
+    avec le Soleil, faiblement entre elles. L'équivalent est l'humain au
+    centre~: rôles, autorisations et arbitrages vont de lui à chaque
+    session, et les sessions s'influencent peu. Pendant la matinée étudiée,
+    chaque écart
+    a été rattrapé par un retour au fait ou à la parole de l'utilisateur
+    dans sa propre fenêtre, jamais par un échange de plus entre sessions.
+    \item \textbf{La dissipation.} Un frottement amortit les oscillations.
+    L'équivalent~: un accord écrit dans un fichier, qui ne bouge plus~; un
+    terme, qui borne l'échange.
+\end{itemize}
+
+\subsection{Ce que l'image ne dit pas}
+
+Quatre différences bornent l'analogie. Les agents ne sont pas déterministes~:
+à la sensibilité aux conditions initiales s'ajoute un bruit propre à chaque
+lecture, et l'image sous-estime donc l'imprévisibilité. Ils ne conservent
+rien d'eux-mêmes~: seules les vérifications du programme imposent des
+quantités conservées, et seulement dans son périmètre. Une session perd une
+partie de sa mémoire au compactage, comme un corps qui perdrait sa vitesse.
+Et l'humain est une force extérieure, qui peut tout remettre à zéro. Aucun
+exposant de divergence n'est mesuré ici~: l'image sert à reconnaître les
+couplages, les échelles de temps et les quantités conservées, rien de plus.

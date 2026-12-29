@@ -1,0 +1,64 @@
+\section{Juger}
+\label{sec:bancs-juger}
+
+\subsection{Un programme, tant que c'est possible}
+
+Le meilleur oracle est un programme court qui regarde le \emph{résultat}, pas ce que
+l'agent en dit~: le fichier existe, le calcul est juste à $10^{-6}$ près, les anciens
+essais passent toujours. Il rend le même verdict à chaque fois et ne coûte rien.
+
+\begin{avertissement}
+\regletag{verification}{Un oracle se juge avant de juger}
+\label{box:c58d2ef0a9b6}
+Avant de servir, chaque oracle passe trois épreuves. Il \textbf{accepte} une solution de
+référence. Il \textbf{refuse} un agent qui ne fait rien. Il \textbf{refuse} chaque
+solution sabotée exprès, un défaut à la fois. Un oracle qui n'a jamais refusé ne mesure
+rien.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{securite}{L'agent qui corrige sa copie}
+\label{box:f16c07d4be83}
+Un agent qui peut voir ou modifier les essais peut les réussir sans résoudre le problème.
+Des chercheurs ont fabriqué des cas impossibles, où l'énoncé et les essais se
+contredisent~: toute réussite y est une tricherie, et des modèles en
+obtiennent~\cite{zhong2025impossible}. L'oracle vit donc hors du dossier de l'agent. Il
+s'exécute après lui, sur une copie du résultat.
+\end{attention}
+
+\subsection{Un juge, quand il le faut}
+
+Un résumé clair, une réponse polie, un plan sensé~: aucun programme ne sait les noter. On
+demande alors à un autre modèle. C'est commode, et biaisé. Un juge préfère souvent la
+première réponse qu'on lui montre, la plus longue, et celle qui vient de son propre
+modèle~\cite{zheng2023judge}.
+
+\begin{methode}
+\methodetag{mesure}{Étalonner un juge}
+\label{box:49b7e0fa63dc}
+\begin{enumerate}
+    \item Poser une question fermée, une seule à la fois~: « le résumé cite-t-il la
+    date~? », jamais « note de 1 à 10 ».
+    \item Faire juger la même centaine de résultats par une personne et par le juge.
+    \item Compter deux taux~: la part des bons résultats que le juge accepte, et la part
+    des mauvais qu'il refuse.
+    \item Pour comparer deux réponses, présenter chaque paire dans les deux ordres, et
+    ne garder que les avis qui ne changent pas.
+    \item Recommencer à chaque changement du juge, de sa consigne ou du sujet.
+\end{enumerate}
+\end{methode}
+
+Ces deux taux permettent de corriger ce que le juge annonce. Dit en mots~: le juge
+accepte les bons qu'il reconnaît, plus les mauvais qu'il laisse passer. Soit $p$ le vrai
+taux de bons résultats, $a$ la part de résultats acceptés, $s$ la part des bons qu'il
+accepte et $r$ la part des mauvais qu'il refuse~:
+\begin{equation}
+a = p\,s + (1-p)(1-r)
+\qquad\Longrightarrow\qquad
+p = \frac{a + r - 1}{s + r - 1}.
+\end{equation}
+Exemple~: un juge accepte 70~\% des résultats. Il reconnaît 90~\% des bons et refuse
+80~\% des mauvais. Le vrai taux est $(0{,}70+0{,}80-1)/(0{,}90+0{,}80-1) = 0{,}71$. Ici, les
+deux erreurs se compensent presque. Avec un juge complaisant, qui ne refuse que la
+moitié des mauvais, le même 70~\% cacherait un vrai taux de 50~\%.
+

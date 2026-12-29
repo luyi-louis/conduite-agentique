@@ -1,0 +1,68 @@
+\section{Le fabriquer, puis le dégraisser}
+\label{sec:harnais-fabriquer}
+
+\begin{methode}
+\methodetag{perimetre}{Une pièce, un défaut}
+\label{box:e30b7c5f9d42}
+\begin{enumerate}
+    \item \textbf{Commencer par les garanties}~: périmètre, plafonds, trace. Elles ne
+    demandent aucune preuve d'utilité.
+    \item \textbf{Ne rien ajouter d'autre.} Une boucle, trois ou quatre outils, dix lignes
+    de consignes.
+    \item \textbf{Faire passer le banc} (chapitre~\ref{chap:bancs}), et lire les échecs.
+    \item \textbf{Ajouter une pièce pour la famille d'échecs la plus fréquente}, une seule.
+    \item \textbf{Refaire passer le banc.} La pièce reste si les échecs visés diminuent, et
+    si rien d'autre ne se dégrade ni ne renchérit trop.
+    \item \textbf{L'inscrire}~: ce qu'elle corrige, sa sorte, son poids en jetons, le modèle,
+    la date.
+\end{enumerate}
+\end{methode}
+
+L'ordre compte. Un harnais bâti d'emblée au complet ne dit jamais laquelle de ses pièces
+travaille. Pour celui qui existe déjà, on fait le chemin inverse.
+
+\begin{methode}
+\methodetag{mesure}{Dégraisser un harnais existant}
+\label{box:39d8a2f40bc7}
+\begin{enumerate}
+    \item Peser chaque pièce, en jetons, sur le premier appel.
+    \item Compter ce qui sert~: les outils appelés au moins une fois en un mois de traces.
+    \item Débrancher les outils et les connecteurs jamais appelés. C'est le gain le plus
+    sûr.
+    \item Pour chaque consigne, choisir sa place (tableau~\ref{tab:place-consigne}).
+    \item Retirer les échafaudages un par un (une ablation), en refaisant passer le banc à
+    chaque fois. Remettre ceux dont le retrait se voit.
+\end{enumerate}
+\end{methode}
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{La consigne\ldots} & \textbf{Sa place} & \textbf{Coût par appel} \\
+\midrule
+vaut pour toute tâche, et l'agent ne la devine pas & le fichier de règles & son poids entier \\
+ne vaut que pour une sorte de tâche & une compétence, chargée à la demande & une ligne de description \\
+interdit un geste & un contrôle qui refuse & aucun, sauf refus \\
+décrit le projet en général & un \texttt{README}, lu si besoin & aucun \\
+répète ce que le modèle fait déjà & nulle part & aucun \\
+\bottomrule
+\end{tabularx}
+\caption{Où ranger une consigne. Le fichier lu à chaque session est la place la plus chère~;
+elle se mérite.}
+\label{tab:place-consigne}
+\end{table}
+
+\begin{avertissement}
+\regletag{mesure}{Un nouveau modèle, un harnais à revoir}
+\label{box:f8156ce0b9a2}
+À chaque changement de modèle, le banc passe deux fois~: avec le harnais complet, et avec
+les garanties seules. Si les deux résultats se confondent, les échafaudages sortent. Si l'on
+descend vers un modèle plus petit, on commence par les garanties seules, et l'on rajoute.
+\end{avertissement}
+
+\emph{À l'essai.} Sur ce poste, aucune de ces ablations n'a encore été faite. Les 52\,800~jetons
+du premier appel sont un constat, pas une condamnation~: on ne sait pas lesquels travaillent.
+

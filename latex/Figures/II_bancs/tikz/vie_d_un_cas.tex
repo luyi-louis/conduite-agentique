@@ -1,0 +1,16 @@
+\begin{tikzpicture}[
+    font=\footnotesize, >={Stealth[length=5pt]},
+    case/.style={draw=black!55, rounded corners=3pt, align=center, text width=3.7cm, minimum height=1.75cm, inner sep=4pt},
+    avant/.style={case, fill=blue!6}, pendant/.style={case, fill=orange!10}, apres/.style={case, fill=green!8},
+    titre/.style={font=\footnotesize\bfseries, anchor=west}]
+  \node[titre] at (-1.95,1.35) {Avant~: écrit une fois, puis figé};
+  \node[avant] (d) at (0,0) {\textbf{Demande}\\« Ajoute l'option \texttt{-{}-min} à ce programme »};
+  \node[avant] (e) at (4.9,0) {\textbf{État de départ}\\le programme sans l'option, un fichier de données};
+  \node[avant] (o) at (9.8,0) {\textbf{Oracle}\\lance le programme sur dix fichiers dont il sait le minimum};
+  \node[titre] at (1.15,-1.72) {Pendant~: refait à chaque essai};
+  \node[pendant] (c) at (0,-3.1) {\textbf{Dossier neuf}\\une copie de l'état de départ, rien d'autre};
+  \node[pendant] (a) at (4.9,-3.1) {\textbf{Agent}\\travaille seul~; tout est enregistré};
+  \node[apres] (j) at (9.8,-3.1) {\textbf{Verdict}\\9 fichiers justes sur 10~: \emph{échec}, 41\,000 jetons, 3 min};
+  \draw[->] (d) -- (c); \draw[->] (e.south) -- ++(0,-0.35) -| ([xshift=6mm]c.north); \draw[->] (o) -- (j);
+  \draw[->] (c) -- (a); \draw[->] (a) -- (j);
+\end{tikzpicture}

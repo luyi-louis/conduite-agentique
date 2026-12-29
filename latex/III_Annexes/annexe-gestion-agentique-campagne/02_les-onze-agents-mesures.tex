@@ -1,0 +1,50 @@
+\section{Les onze agents, mesurés}
+
+Le tableau~\ref{tab:mesures} donne, pour chaque agent, ce qu'il a livré, sa durée et ses jetons. La
+figure~\ref{fig:durees} compare les durées.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{llrr}
+\toprule
+\textbf{Agent} & \textbf{Livrable principal} &
+\textbf{Durée} & \textbf{Jetons} \\
+\midrule
+\multicolumn{4}{l}{\emph{Phase 1 — huit agents parallèles, fichiers neufs}} \\
+P1-journal      & \texttt{command\_journal.py} + note de crochet   & 3\,min\,05 & 61\,k \\
+P1-alimentation & \texttt{supply\_probe\_passive.py}               & 3\,min\,56 & 76\,k \\
+P1-serve-analyse& \texttt{reports/serve-consolidation.md}          & 4\,min\,45 & 92\,k \\
+P1-essai-spec   & \texttt{reports/monitoring-spec.md}              & 6\,min\,30 & 95\,k \\
+P1-analyseur    & 2 scripts de sonde de l'analyseur              & 7\,min\,37 & 109\,k \\
+P1-balance      & \texttt{lib\_SCALE.py} + 2 scripts      & 8\,min\,33 & 112\,k \\
+P1-oscillo      & \texttt{lib\_OSC.py} + 2 scripts       & 8\,min\,29 & 119\,k \\
+P1-multimetre   & \texttt{lib\_METER.py} + 2 scripts      & 8\,min\,50 & 134\,k \\
+\midrule
+\multicolumn{4}{l}{\emph{Phase 2 — trois agents parallèles, un propriétaire par fichier}} \\
+P2-overview     & \texttt{overview.js} (verrous de ports, badges)  & 5\,min\,11 & 89\,k \\
+P2-analyseur    & sa bibliothèque + \texttt{analyser.js} + bloc HTML & 10\,min\,32 & 183\,k \\
+P2-serve        & \texttt{serve.py} (journal, /detect, registre\ldots) & 16\,min\,34 & 254\,k \\
+\midrule
+\multicolumn{2}{l}{\emph{Phase 3 — intégration par l'orchestrateur}} &
+\multicolumn{2}{r}{couture + tests + docs} \\
+\bottomrule
+\end{tabular}
+\caption{Mesures réelles (durées et jetons de sous-agents, arrondis). Le
+mur d'horloge d'une phase est celui de son agent le plus lent~: $\sim$9~min
+pour la phase 1, $\sim$17~min pour la phase 2. Total sous-agents~:
+$\approx1{,}32$~million de jetons.}
+\label{tab:mesures}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/III_gestion-agentique-campagne/tikz/durees_agents_par_phase.tex}
+\caption{Durées par agent (bleu plein~: phase 1~; orange hachuré~: phase 2). L'écart
+$1{:}3$ au sein d'une phase illustre le coût d'une barrière~: les agents
+courts attendent le plus long. Ici la barrière était justifiée (P2-serve
+consomme toutes les notes P1)~; quand elle ne l'est pas, on monte une chaîne de traitement.}
+\label{fig:durees}
+\end{figure}
+

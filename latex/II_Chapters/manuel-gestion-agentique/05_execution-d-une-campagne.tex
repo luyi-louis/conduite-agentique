@@ -1,0 +1,179 @@
+\section{Exécution d'une campagne}
+\label{sec:execution}
+
+\subsection{Préparation (cinq minutes qui évitent des heures)}
+
+\begin{enumerate}
+    \item \textbf{créer d'avance les dossiers partagés}
+          (\texttt{integration-notes/}, \texttt{reports/})~: deux agents
+          qui créent le même dossier au même instant est une course inutile~;
+    \item \textbf{régler le mode de permission} avant la flotte, pas
+          pendant~: une flotte d'agents en mode « demander à chaque
+          édition », c'est un humain qui clique deux cents fois --- et un
+          agent d'arrière-plan bloqué sur un dialogue reste bloqué~;
+    \item option robustesse~: définir un \textbf{type d'agent sans outil
+          d'exécution} pour les lots purement scripturaux
+          (\textsection\,\ref{sec:securite})~;
+    \item \textbf{choisir le palier de modèle\index{palier de modèle} par agent}, pas un palier
+          unique pour toute la flotte (\textsection\,\ref{sec:objectifs})~:
+          c'est le principal levier de coût, une fois la délégation acquise.
+\end{enumerate}
+
+\begin{avertissement}
+\regletag{mesure}{Le levier de coût est le palier de modèle par agent}
+\label{box:0f78a28f4652}
+Paralléliser ne coûte pas plus cher que travailler en séquentiel~: le
+parallélisme compresse le temps d'horloge, pas la facture, puisque chaque
+agent paie de toute façon son propre contexte. Le vrai levier est le
+\textbf{palier de modèle} attribué à chaque agent~: un palier intermédiaire
+suffit à l'extraction mécanique ou à la copie d'un patron déjà établi~; le
+palier le plus capable se réserve à la conception exigeante et à l'agent qui
+teste et corrige --- par défaut, omettre le paramètre pour hériter du
+modèle de la session reste presque toujours le bon choix. Exemple
+chiffré~: sur une campagne de douze agents d'extraction et un agent
+d'intégration, mettre les douze extractions au palier intermédiaire et
+réserver le palier haut au seul intégrateur optimise le coût sans toucher à
+la qualité là où elle compte.
+\end{avertissement}
+
+Voir la liste de vérification pré-vol\index{liste de vérification pré-vol}\index{checklist|see{liste de vérification}} (annexe~\ref{chap:annexepatrons}) pour l'ensemble
+des points à vérifier avant de lancer le premier agent d'une campagne.
+
+\emph{À l'essai.} Publier au cadrage, à côté du budget, une réserve de
+capacité~: la part du temps, des jetons ou des tours que le plan ne
+distribue pas d'avance et garde libre pour l'imprévu\footnote{Analogie~: les
+tissus gardent dans leurs niches des cellules souches qui servent à leur
+renouvellement et à leur réparation, et l'épuisement de cette réserve compte
+parmi les caractéristiques du vieillissement~\cite{morrison2008,lopezotin2023}.}.
+L'essai relève en fin de travail si la réserve a servi, et à quoi~: elle
+reste si elle a absorbé des imprévus qui, sans elle, auraient arrêté le
+travail ou forcé un dépassement~; elle part si elle reste inemployée ou se
+fond dans le travail prévu.
+
+\subsection{Lancer et suivre}
+
+Les agents d'une même phase se lancent \textbf{en un seul geste} (un
+message, $n$ appels d'outil)~: ils démarrent ensemble, en arrière-plan.
+L'orchestrateur reste alors disponible --- il répond à l'utilisateur,
+prépare la suite --- et reçoit une \textbf{notification par fin d'agent}.
+À chaque notification~: lire le rapport, noter les découvertes qui changent
+la donne, et \emph{ne rien faire de plus}~; le tri global attend la fin de
+la phase.
+
+\begin{avertissement}
+\regletag{verification}{Un agent encore en cours n'a pas de résultat à anticiper}
+\label{box:be170a0e7c09}
+Tant qu'un agent n'a pas notifié sa fin, il n'a pas de résultat~: ne jamais
+inventer ou anticiper ce qu'il va rendre, même pour répondre plus vite à une
+question. Si l'utilisateur interroge avant la notification, la réponse
+correcte est qu'il tourne encore. Ne le faire passer en avant-plan que si
+l'action immédiatement suivante dépend de son résultat \emph{et} qu'aucun
+autre travail utile ne peut avancer pendant ce temps --- dans tous les
+autres cas, l'arrière-plan reste le bon choix.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{decoupage}{Un seul agent par responsabilité active}
+\label{box:fe5892acce9f}
+Pendant qu'un agent travaille sur un sujet, l'orchestrateur ne touche ni à
+ses fichiers ni à son sujet. Le doubler crée exactement le conflit que le
+découpage a payé pour exclure.
+\end{avertissement}
+
+À la fin d'une phase~: relire les rapports \emph{ensemble}, vérifier que
+les livrables annoncés existent sur disque (un \texttt{ls} groupé suffit),
+et relancer --- dans son propre contexte, donc à moindre coût --- tout
+agent dont la note est insuffisante. Puis seulement, lancer la phase
+suivante.
+
+
+\begin{methode}
+\methodetag{communication}{Entre deux étapes, session neuve et clôture vérifiée}
+\label{box:70c764e15dfc}
+Quand un plan enchaîne des étapes, la frontière d'étape se franchit au mieux
+par une \textbf{session neuve}\index{passation entre étapes}, qui ne reçoit
+que des fichiers --- le plan, le journal et une passation qui dit ce qui est
+fait, ce qui reste, la suite et les décisions qui reviennent à l'humain. Un
+compactage (\textsection\,\ref{sec:compact}) est un résumé que le modèle écrit
+et que personne ne relit~; une passation se relit, et l'humain y lit ce que la
+session suivante saura. Ce qu'un compactage perd n'a pas été mesuré~: on ne
+compacte donc qu'après la clôture, quand plus rien de durable n'existe que
+dans le contexte. Avant de
+lancer l'étape suivante, un \textbf{programme}, et non l'agent, vérifie la
+clôture~: un commit nouveau et un arbre propre, le journal complété, la
+passation réécrite par cette étape, les tests relancés plutôt que cités, le
+contrôle de sortie écrit avec le plan et non par la session. Une clôture
+incomplète, ou une décision renvoyée à l'humain, arrête l'enchaînement avec
+sa raison. Sur un petit projet construit pour l'essai, un plan de trois
+étapes a tourné en trois sessions neuves et quatre minutes~: la deuxième a
+repris l'exception et la règle d'arrondi que la première avait choisies et
+écrites dans sa passation, et une quatrième étape, cassée exprès, a arrêté
+l'enchaînement sur son contrôle de sortie.
+\end{methode}
+
+\subsection{La phase d'intégration~: recoudre puis prouver}
+
+L'intégration n'est pas une formalité~: c'est là que les travaux parallèles
+deviennent \emph{un} système. Elle enchaîne quatre gestes~:
+
+\begin{enumerate}
+    \item \textbf{appliquer les notes restantes} (documentation projet,
+          incréments de version oubliés), en revérifiant chaque référence
+          contre le code réel~;
+    \item \textbf{recoudre les coutures} entre agents parallèles ---
+          typiquement le rapprochement des contrats d'interface\index{contrat d'interface}~;
+    \item \textbf{tout tester}, du plus statique au plus intégré\index{entonnoir de vérification}
+          (fig.~\ref{fig:entonnoir})~;
+    \item \textbf{rendre un rapport} par point du plan~: fait / corrigé /
+          reporté, avec le motif.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/entonnoir_verification.tex}
+\caption{L'entonnoir de vérification de la phase 3. Chaque étage n'attrape
+que ce que l'étage du dessus laisse passer~; le banc réel, indisponible
+pendant la campagne, est resté un étage \emph{explicite} --- une liste de
+vérification datée, pas un oubli.}
+\label{fig:entonnoir}
+\end{figure}
+
+\begin{exemple}
+\exempletag{verification}{Les tests d'intégration révèlent les contrats implicites}
+\label{box:04654b1a6dde}
+\begin{itemize}
+    \item\index{test d'intégration} le badge « détecté » qui s'affichait pour l'alimentation haute tension --- un test de
+          véracité JavaScript trop lâche sur une valeur à trois états
+          (\textsection\,\ref{sec:truthy})~;
+    \item l'onglet du nouvel appareil qui n'existait pas~: la convention
+          du projet (« une ligne de registre crée l'onglet ») ne valait en
+          réalité que pour la tuile d'accueil --- découverte impossible
+          sans ouvrir la vraie page~;
+    \item et un \emph{faux} positif instructif~: mon premier test de
+          verrouillage des ports échouait alors que la fonctionnalité
+          marchait --- le menu inspecté était vide pour une raison
+          \emph{préexistante} à la campagne. Diagnostiquer avant de
+          corriger vaut aussi pour ses propres tests.
+\end{itemize}
+\end{exemple}
+
+\subsection{Après la campagne}
+
+\begin{itemize}
+    \item \textbf{mettre à jour les en-têtes}~: chaque fichier modifié
+          reçoit son entrée au journal des modifications --- y compris, honnêtement, les
+          entrées « documenté tardivement » pour ce qui a été codé avant
+          d'être écrit~;
+    \item \textbf{faire les commits par lots thématiques}, jamais en bloc~: la
+          campagne a produit trois commits (fonctionnalité antérieure /
+          campagne / manuels PDF), chacun vérifié par
+          \texttt{git diff --cached} avant validation~;
+    \item \textbf{consigner les leçons} dans les instructions permanentes
+          du projet~: c'est ce qui rend la campagne suivante meilleure que
+          celle-ci (\textsection\,\ref{sec:lecons})~;
+    \item \textbf{nettoyer}~: serveurs de test arrêtés (par identifiant de
+                    processus vérifié, \textsection\,\ref{sec:pid}), artefacts de test supprimés
+          --- hors du bac à sable, qui se garde entier (\textsection\,\ref{sec:sandbox}) ---,
+          scripts de vérification utiles promus en vérificateurs permanents.
+\end{itemize}
+

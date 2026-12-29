@@ -1,0 +1,189 @@
+\section{Cacher un nombre}
+\label{sec:anon-nombres}
+
+Un prix, un poids, une date ne se cherchent pas dans un dictionnaire, et un code ne les
+remplace pas toujours~: le lecteur attend un nombre. La tentation est de déformer les vrais
+nombres en gardant leur structure~: multiplier tous les prix par un facteur secret,
+décaler toutes les dates du même nombre de jours. Ces procédés sont étudiés depuis vingt
+ans, et cassés depuis presque aussi longtemps.
+
+\subsection{L'attaque à valeurs connues}
+
+Le lecteur connaît presque toujours quelques vraies valeurs~: une facture reçue, un prix
+affiché, sa propre ligne dans le tableau. Il les compare à celles de la copie, trouve la
+déformation, et l'annule partout. La littérature parle d'attaque à entrées et sorties
+connues\index{attaque à valeurs connues}~\cite[p.~285]{liu2008}~; ce chapitre dit \emph{à
+valeurs connues}. Le tableau~\ref{tab:anon-deformations} donne six déformations et ce qui suffit à les
+défaire~; $x$ y est le vrai nombre, et $y$ celui de la copie.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Déformation} & \textbf{Calcul} & \textbf{Ce qui suffit à l'annuler} \\
+\midrule
+Facteur secret & $y = a\,x$ & un vrai nombre connu~: $a = y/x$ \\
+Décalage secret & $y = x + b$ & un vrai nombre connu~: $b = y - x$ \\
+Droite secrète & $y = a\,x + b$ & deux vrais nombres connus \\
+Mélange secret des colonnes & $Y = M\,X$ & autant de lignes connues que de colonnes, et souvent moins \\
+Bruit ajouté & $y = x + r$ & des colonnes liées entre elles~: le bruit se filtre \\
+Tirage qui garde l'ordre & $x_1 < x_2 \Rightarrow y_1 < y_2$ & deux vrais nombres connus encadrent tous ceux qui sont entre eux \\
+\bottomrule
+\end{tabularx}
+\caption{Six déformations, et ce qu'il faut savoir pour les défaire.}
+\label{tab:anon-deformations}
+\end{table}
+
+Deux lignes demandent une explication~: le mélange des colonnes et le bruit ajouté. Elles s'appuient sur un même
+exemple, inventé~: mille budgets de ménages, une ligne par ménage, seize colonnes, une par poste de dépense (loyer,
+alimentation, transports\dots). Ces colonnes sont liées~: chaque budget y est un mélange de trois profils de
+dépense, à 5~\% près.
+
+\paragraph{Le mélange des colonnes.} Chaque ligne du tableau est un vecteur~$x$, que l'on multiplie par
+une même matrice secrète~: $y = M x$. Pour que la copie serve encore aux calculs, on choisit $M$
+\emph{orthogonale}\index{matrice orthogonale}, c'est-à-dire telle que $M^{T} M = I$~: une rotation, avec ou sans
+symétrie. C'est ce qui fait l'intérêt du procédé, car une matrice orthogonale garde tous les produits
+scalaires~:
+\[
+  y_1 \cdot y_2 \;=\; (M x_1) \cdot (M x_2) \;=\; x_1^{T} M^{T} M\, x_2 \;=\; x_1 \cdot x_2 .
+\]
+Longueurs, distances et angles sont donc les mêmes dans la copie et dans l'original. C'est aussi ce qui le perd.
+Le lecteur connaît quelques vraies lignes, la sienne et celles de trois voisins, et les repère dans la copie à
+leurs distances, qui n'ont pas changé. Pour une ligne inconnue, il ne voit que~$y$. Mais il peut
+calculer le produit scalaire de~$y$ avec chacune des lignes qu'il a repérées, et ce produit est \emph{exactement} celui des vraies lignes. Il
+sait donc ce que vaut la ligne inconnue le long de chaque ligne connue. Avec seize lignes
+connues, il a tout~: un système linéaire de seize équations. Avec moins, il ne lui manque que la part qui sort des
+directions connues, et cette part est petite quand les budgets se ressemblent.
+
+La figure~\ref{fig:deux-attaques}\,(a) le mesure. Avec quatre lignes connues, l'erreur médiane tombe à 5,6~\%, quand un
+lecteur sans la copie se tromperait de~36~\%. Sur un vrai tableau, lui aussi de 16~colonnes, des chercheurs ont trouvé un résultat du même
+ordre~: quatre lignes connues rendent une ligne inconnue à moins de 7~\% près, plus de huit fois sur
+dix~\cite[p.~1]{giannella2013}. Quand les colonnes sont peu liées, il en faut davantage~; à seize, il ne reste rien à cacher.
+
+\paragraph{Le bruit ajouté.} On ajoute à chaque case un nombre tiré au hasard. Or des colonnes liées ne varient pas
+librement~: le nuage des budgets s'étale dans trois directions sur seize, celles que donne une analyse en
+composantes principales (ACP). Le bruit, lui, s'étale autant dans les seize. Le lecteur ne garde donc que les trois directions utiles. Il
+conserve presque tout le signal, et ne garde du bruit que la part $3/16$. Plus généralement, si $k$~directions sur~$n$
+portent les données, il retire $(n-k)/n$ de la puissance du bruit~\cite[p.~281--282]{liu2008}. Sur les budgets, la
+simulation donne 18,8~\% de bruit restant, soit bien $3/16$.
+
+La figure~\ref{fig:deux-attaques}\,(b) montre l'effet sur l'erreur. La copie bruitée se trompe de~30~\%~; filtrée sur trois
+directions, de 15~\%. Avec moins de directions, on perd du signal~; avec plus, on reprend du bruit. Le lecteur n'a même pas besoin de
+savoir qu'il y en a trois~: l'ACP le lui dit.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/deux_attaques.tex}
+\caption{Deux attaques simulées sur mille budgets inventés, à 16~colonnes (médiane ou moyenne de 200~tirages). (a)~Erreur médiane
+sur une ligne inconnue, selon le nombre de lignes connues, après un mélange par une matrice orthogonale. « Liées »~: chaque case
+s'écarte de 5~\% des trois profils~; « peu liées »~: de 40~\%. (b)~Erreur d'une copie bruitée, rapportée à l'écart-type des données,
+selon le nombre de directions que garde le lecteur~; l'écart-type du bruit vaut 30~\% de celui des données.}
+\label{fig:deux-attaques}
+\end{figure}
+
+\begin{exemple}
+\exempletag{securite}{Le bruit se filtre comme en traitement du signal}
+\label{box:b1c94f7e3a60}
+\textbf{La situation.} Un vieil enregistrement contient une flûte et un souffle. La flûte n'occupe que quelques
+fréquences, celles de sa note~; le souffle les occupe toutes, un peu chacune.
+
+\textbf{Ce qu'on fait.} Un filtre ne laisse passer que les fréquences de la flûte. La note passe entière~; le souffle est
+coupé partout ailleurs. Il n'a pas fallu connaître la mélodie, ni le souffle~: seulement savoir que l'une est étroite et l'autre
+large.
+
+\textbf{Le rapport avec un tableau.} L'attaque fait de même, avec des directions à la place des fréquences. Les données
+sont « étroites », le bruit est « large ». Trois directions sur seize portent les budgets~: garder ces trois-là retire
+$13/16$, soit 81~\% du bruit. Ajouter du bruit case par case ne protège donc que des colonnes sans lien entre elles.
+\end{exemple}
+
+\subsection{Ce que donnent les mesures}
+
+Reste à comparer les procédés entre eux. La figure~\ref{fig:attaque-valeurs-connues} compte les prix qu'un lecteur retrouve, sur
+un barème de 1\,200~prix. Ce barème est inventé, pour que chacun puisse refaire la mesure.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/attaque_valeurs_connues.tex}
+\caption{Part des prix inconnus retrouvés à 5~\% près, selon le nombre de prix que le lecteur
+connaît déjà. Barème inventé de 1\,200~prix~; la commande \texttt{anonymity.py selftest} refait
+la mesure.}
+\label{fig:attaque-valeurs-connues}
+\end{figure}
+
+Le tableau~\ref{tab:anon-prix} donne, sur le même barème, l'erreur médiane du lecteur sur les prix qu'il ne connaît
+pas~: 0~\% veut dire qu'il les a tous retrouvés. La dernière ligne sert de repère. C'est un lecteur sans copie, qui répond
+toujours le prix médian de ceux qu'il connaît.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Procédé} & \textbf{1 prix connu} & \textbf{5 connus} & \textbf{20 connus} & \textbf{Ce qui reste utilisable} \\
+\midrule
+Facteur secret & 0~\% & 0~\% & 0~\% & rapports, ordre \\
+Bruit de 3~\% & 2,6~\% & 2,2~\% & 2,0~\% & rapports et ordre, à peu près \\
+Tirage gardant l'ordre & 9,6~\% & 3,2~\% & 0,6~\% & ordre \\
+Tirage indépendant & 55~\% & 47~\% & 42~\% & la mise en page seule \\
+\midrule
+Aucune copie & 55~\% & 44~\% & 42~\% & \\
+\bottomrule
+\end{tabular}
+\caption{Erreur médiane du lecteur, sur le barème inventé. Avec un tirage indépendant, il ne fait pas mieux
+qu'un lecteur sans copie~: elle ne lui apprend rien.}
+\label{tab:anon-prix}
+\end{table}
+
+\begin{avertissement}
+\regletag{securite}{Un nombre caché ne dépend pas de sa valeur}
+\label{box:6e1f0b7c92d4}
+Tout ce que la copie garde d'un nombre --- rapport, écart, ordre --- est une prise pour qui en
+connaît quelques-uns.
+\begin{enumerate}
+    \item Un nombre à taire se remplace par un \textbf{tirage indépendant}~: un nombre pris au hasard, sans regarder le vrai.
+    \item Le hasard vient de la clé et de la \emph{place} de la case (sa colonne, sa ligne). La
+          même entrée redonne ainsi la même copie, et deux prix égaux ne donnent pas deux tirages
+          égaux.
+    \item Les bornes du tirage viennent du sens commun, pas du tableau~: son vrai minimum serait
+          déjà une valeur.
+    \item Le rapport dit que ces nombres sont inventés. Le lecteur, humain ou agent, n'en tire
+          aucun calcul.
+\end{enumerate}
+\end{avertissement}
+
+\subsection{Quand le lecteur a besoin d'un vrai nombre}
+
+On choisit alors ce qu'on lui livre, en connaissance de cause (tableau~\ref{tab:anon-besoins}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Le lecteur doit pouvoir} & \textbf{Geste} & \textbf{Ce que la copie livre} \\
+\midrule
+lire la structure, écrire un programme & tirer au hasard & rien du nombre \\
+situer un ordre de grandeur & donner un intervalle (« 10 à 20 ») & l'intervalle, exact \\
+situer dans le temps & donner l'année seule & l'année, exacte \\
+suivre des durées & calculer les durées sur le poste, ne donner qu'elles & les durées, exactes \\
+juger un ensemble & calculer sur le poste, ne donner que le résultat & un chiffre agrégé (\textsection\,\ref{sec:anon-chiffre}) \\
+\bottomrule
+\end{tabularx}
+\caption{Du besoin au geste. Lire la troisième colonne avant de choisir la deuxième.}
+\label{tab:anon-besoins}
+\end{table}
+
+\begin{attention}
+\attentiontag{securite}{Décaler les dates pour garder les durées}
+\label{box:a3d5917e40bc}
+Décaler toutes les dates du même nombre de jours garde les durées, et paraît prudent. Une seule
+vraie date connue, et beaucoup sont publiques, rend toutes les autres, dans tous les documents faits avec la même clé. Les
+essais ne le montrent pas, ni le second détecteur~: ils cherchent des valeurs, et la fuite est
+dans une \emph{relation} entre les valeurs. Seule une attaque jouée contre la copie la révèle
+(\textsection\,\ref{sec:anon-attaquer}).
+\end{attention}
+

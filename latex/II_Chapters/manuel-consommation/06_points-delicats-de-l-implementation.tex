@@ -1,0 +1,41 @@
+\section{Points délicats de l'implémentation}
+
+\subsection{Lire un fichier en cours d'écriture}
+
+Un transcrit de session active grossit pendant qu'on le lit. La règle adoptée
+est de n'avancer l'offset\index{offset (ingestion)} mémorisé que sur des lignes complètes ; une ligne
+partielle est relue au prochain passage.
+
+\subsection{Rendre l'ingestion idempotente}
+
+Pour Claude, chaque message porte un identifiant unique\index{idempotence (ingestion)} ; une contrainte
+\texttt{UNIQUE} et un \texttt{INSERT OR IGNORE} suffisent. Pour Codex, aucun
+identifiant de message facturé n'existe : les événements portent un cumul, et
+l'ingestion enregistre donc la différence avec le cumul précédent.
+
+\subsection{Le cas Codex : différencier plutôt qu'identifier}
+\label{sec:cumuls}
+
+Un événement relu produit un delta\index{delta (Codex)} nul, donc n'ajoute rien. Cette propriété
+résiste aussi aux duplications éventuelles. Les métadonnées de session sont
+mémorisées séparément, car elles n'apparaissent qu'en tête de fichier.
+
+\subsection{Tarification et cache}
+\label{sec:tarif}
+
+Le coût\index{coût} d'un tour n'est pas une simple somme pondérée par deux tarifs. Le cache
+introduit trois régimes : lecture à $0{,}10\times$, écriture cinq minutes à
+$1{,}25\times$, écriture une heure à $2{,}00\times$.
+
+\begin{equation}
+c = \frac{p_{\text{in}}}{10^6}
+    \Big( n_{\text{in}}
+        + 0{,}10\, n_{\text{cache lu}}
+        + 1{,}25\, n_{\text{écrit }5\text{min}}
+        + 2{,}00\, n_{\text{écrit }1\text{h}} \Big)
+  + \frac{p_{\text{out}}}{10^6}\, n_{\text{out}}.
+\end{equation}
+
+Un modèle dont le tarif est inconnu affiche un coût nul plutôt qu'une
+estimation inventée.
+

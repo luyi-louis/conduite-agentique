@@ -1,0 +1,55 @@
+\section{Nommer ce qu'on obtient}
+\label{sec:anon-mots}
+
+Quatre mots circulent l'un pour l'autre~: \emph{supprimer}, \emph{masquer},
+\emph{pseudonymiser} et \emph{anonymiser}. Les trois premiers nomment des gestes,
+qu'un programme exécute. Le quatrième nomme un résultat, qu'une personne constate.
+Le tableau~\ref{tab:anon-mots} les applique à la même phrase inventée~:
+« M.~Dupré a commandé la pompe QX-704 ».
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+\toprule
+\textbf{Mot} & \textbf{Définition} & \textbf{La phrase devient} & \textbf{Ce que le lecteur peut encore faire} \\
+\midrule
+Supprimer & retirer la valeur, sans rien mettre à la place & « [\dots] a commandé la pompe. » & la deviner d'après le reste \\
+Masquer & mettre le même signe à la place de toutes les valeurs d'un genre & « XXX a commandé la pompe XXX. » & compter les valeurs, les deviner \\
+Pseudonymiser & donner à chaque valeur un code, toujours le même & « \mbox{PERSONNE\_M4T2WX8R} a commandé la pompe \mbox{PRODUIT\_7KQ2M9TX}. » & suivre la même personne d'une page à l'autre~; revenir au nom, s'il a la clé \\
+Anonymiser & faire que personne ne soit plus isolable, reliable ni devinable & aucune phrase type~: cela dépend du lecteur et de ce qu'il sait & rien qui soit raisonnablement à sa portée \\
+\bottomrule
+\end{tabularx}
+\caption{Trois gestes, et un résultat. Les trois premières lignes s'écrivent en
+code~; la quatrième se constate.}
+\label{tab:anon-mots}
+\end{table}
+
+La doctrine européenne sépare les deux derniers depuis longtemps. En 2014, le
+groupe de travail « Article~29 », qui réunissait alors les autorités de
+protection des données, écrit que la pseudonymisation est une mesure de sécurité
+utile, \emph{pas} une méthode d'anonymisation~\cite[p.~20]{wp216}. Il nomme trois
+risques~: isoler une personne, relier deux enregistrements, déduire une
+information. En 2026.07, le Comité européen de la protection des données, qui
+lui a succédé, met cet avis à jour dans une version soumise à consultation, et en
+tire trois critères~: ni enregistrement isolé, ni lien, ni
+déduction~\cite[\textsection\,55, 60 et~67]{edpb2026anon}. Ces textes protègent les
+personnes. Pour un secret d'entreprise --- un code, un client, une performance ---
+aucun ne s'applique directement~; les trois questions restent les bonnes, et ce
+chapitre les emprunte.
+
+\begin{avertissement}
+\regletag{identite}{Un pseudonyme n'est pas un anonymat}
+\label{box:4a0a693eaa42}
+Un fichier dont les noms sont devenus des codes stables s'appelle
+\textbf{pseudonymisé}\index{pseudonymisation}, dans son nom, dans son rapport et
+dans le message qui l'accompagne. Il \textbf{sert} à travailler sans voir les
+noms~: relire un texte, écrire un programme, confier une tâche à un agent. Il
+\textbf{ne devient pas public}~: qui tient la clé retrouve les noms, et le reste du
+texte suffit parfois à les deviner. Il se range donc avec les données privées, et
+une personne choisit qui le reçoit. Le mot \emph{anonyme}\index{anonymisation} se
+réserve à un fichier dont une personne a examiné ce qui reste
+(\textsection\,\ref{sec:anon-jugement}).
+\end{avertissement}
+

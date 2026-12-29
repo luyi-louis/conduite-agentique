@@ -1,0 +1,56 @@
+\chapter*{Règles pour agents de code}
+\addcontentsline{toc}{chapter}{Règles pour agents de code}
+\adjustmtc
+\begingroup
+\small
+\let\Large\large
+\setlength{\parskip}{0.22em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\setcounter{section}{0}
+\renewcommand{\thesection}{\arabic{section}}
+\makeatletter
+\renewcommand{\theHsection}{regles.\arabic{section}}
+\renewcommand{\theHsubsection}{regles.\arabic{section}.\arabic{subsection}}
+\makeatother
+
+\textbf{Pour qui.} Ces pages s'adressent à un agent de code~: elles contiennent toutes les règles du
+livre, sans les preuves, les récits ni les figures. Une personne commence plutôt au résumé,
+page~\pageref{chap:resume}. La même édition courte existe seule, dans \path{manuel-light.pdf}.
+
+\input{I_Front_Matter/light-usage.tex}
+
+Le tableau~\ref{tab:familles-regles} donne les familles de règles, et le chapitre qui justifie chacune.
+
+\begin{center}
+\lignesalternees
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Famille} & \textbf{Objet} & \textbf{Section} & \textbf{Preuves et développements} \\
+\midrule
+CTR & Contrat commun & \ref{light:chap:contrat} & chapitre~\ref{chap:introduction-generale}~; \textsection\,\ref{sec:mandat-autonomie} \\
+MES & Mesurer la consommation & \ref{light:chap:mesure} & chapitre~\ref{chap:agent-monitoring}, annexe~\ref{chap:annexes-consommation} \\
+AUD & Auditer et prouver & \ref{light:chap:audit} & chapitre~\ref{chap:audit-code}, annexe~\ref{chap:annexes-audit} \\
+ORC & Orchestrer des agents & \ref{light:chap:orchestration} & chapitres~\ref{chap:gestion-agentique} et~\ref{chap:sessions-couplees} \\
+RAG & Préparer un corpus & \ref{light:chap:rag} & chapitre~\ref{chap:rag} \\
+ANO & Anonymiser avant de lire & \ref{light:chap:anonymisation} & chapitre~\ref{chap:anonymisation} \\
+BAN & Monter un banc d'essai & \ref{light:chap:bancs} & chapitre~\ref{chap:bancs} \\
+HAR & Fabriquer un harnais léger & \ref{light:chap:harnais} & chapitre~\ref{chap:harnais} \\
+STD & Standardiser les projets & \ref{light:chap:standardisation} & chapitre~\ref{chap:standardisation} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Les familles de règles, et où le livre les justifie.}
+\label{tab:familles-regles}
+\end{center}
+
+\input{II_Chapters/light-contrat/light-main_chap_contrat.tex}
+\input{II_Chapters/light-mesure/light-main_chap_mesure.tex}
+\input{II_Chapters/light-audit/light-main_chap_audit.tex}
+\input{II_Chapters/light-orchestration/light-main_chap_orchestration.tex}
+\input{II_Chapters/light-rag/light-main_chap_rag.tex}
+\input{II_Chapters/light-anonymisation/light-main_chap_anonymisation.tex}
+\input{II_Chapters/light-bancs/light-main_chap_bancs.tex}
+\input{II_Chapters/light-harnais/light-main_chap_harnais.tex}
+\input{II_Chapters/light-standardisation/light-main_chap_standardisation.tex}
+\input{III_Annexes/light-contrats/light-main_chap_contrats.tex}
+\endgroup
+\setcounter{section}{0}\setcounter{table}{0}

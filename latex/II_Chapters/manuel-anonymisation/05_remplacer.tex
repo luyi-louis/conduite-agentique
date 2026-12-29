@@ -1,0 +1,187 @@
+\section{Remplacer}
+\label{sec:anon-remplacer}
+
+Le geste ne dépend pas de la valeur seule. Il dépend de ce que le lecteur doit encore
+en faire. Un même prix se remplace par un nombre au hasard pour qui écrit un
+programme, par un intervalle pour qui compare des ordres de grandeur, par une moyenne
+pour qui juge un ensemble. La figure~\ref{fig:carte-des-gestes} part donc du besoin.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/carte_des_gestes.tex}
+\caption{Du besoin du lecteur au geste. La colonne de droite dit ce qu'il apprend
+malgré tout.}
+\label{fig:carte-des-gestes}
+\end{figure}
+
+\begin{avertissement}
+\regletag{perimetre}{Partir du besoin du lecteur, pas de la valeur}
+\label{box:5a1c7e93d04b}
+Pour chaque valeur à taire, une question~: \textbf{le travail du lecteur serait-il encore faisable si
+elle manquait~?} Si oui, elle lui est inutile, et on la supprime. Sinon, on descend les gestes un à un, du
+plus discret au plus bavard, et l'on s'arrête au premier qui suffit. La réponse dépend du lecteur~: la même
+valeur se supprime pour l'un, et se remplace par un code pour l'autre.
+\end{avertissement}
+
+On garde un code quand le lecteur doit reconnaître la même chose à deux endroits du
+texte~: « la pompe~A a remplacé la pompe~B », en page~2, puis « la pompe~A fuit », en
+page~9. Le code doit alors être le même partout, et ne rien dire de la valeur. Le
+fabriquer est l'objet de cette section. Les nombres et les dates suivent
+(\textsection\,\ref{sec:anon-nombres}), les chiffres agrégés plus loin
+(\textsection\,\ref{sec:anon-chiffre}).
+
+\subsection{Pourquoi une empreinte simple ne cache rien}
+
+Prenons un numéro que tout le monde a croisé. Les formulaires de l'administration française, les
+\emph{Cerfa}, portent un numéro à cinq chiffres. Il a l'air anodin, et ne l'est pas toujours~: le 15692 est la
+demande adressée à la maison départementale des personnes handicapées~\cite{cerfa15692}. Écrire qu'une personne a rempli
+le 15692, c'est dire quelque chose de sa santé. Une association qui aide aux démarches, et qui veut
+publier la liste de ses dossiers, cachera donc ce numéro.
+
+Un hachage semble fait pour cela. Il donne toujours la même empreinte pour le même
+texte, et aucune formule ne remonte de l'empreinte au texte. Mais le lecteur n'a pas
+besoin de remonter~: il lui suffit de calculer l'empreinte de tous les numéros possibles, et de regarder laquelle
+est dans la copie. Quatre lignes de Python y suffisent (extrait~\ref{lst:essais}), et un dixième de seconde.
+
+\begin{lstlisting}[style=py, label={lst:essais}, caption={Retrouver un numéro à cinq chiffres à partir de son empreinte.}]
+import hashlib
+empreinte = lambda texte: hashlib.sha256(texte.encode()).hexdigest()
+table = {empreinte(f"{n:05d}"): f"{n:05d}" for n in range(100_000)}     # tous les numéros possibles
+table[empreinte_lue_dans_la_copie]                                      # rend le vrai numéro
+\end{lstlisting}
+
+\begin{attention}
+\attentiontag{securite}{La tentation de l'empreinte}
+\label{box:d94c17f05ab3}
+Une empreinte a l'air d'un secret~: longue, illisible, sans retour. Elle ne protège que
+si les valeurs possibles sont trop nombreuses pour être toutes essayées. Un code de
+produit, un numéro de série, un nom de famille, une date de naissance n'offrent jamais
+assez de choix. La raccourcir n'y change rien.
+\end{attention}
+
+Combien de temps faut-il pour d'autres formats~? Tout dépend du nombre de valeurs possibles. Avec $a$~caractères permis et
+une longueur~$L$, il y en a $a^{L}$. Les désignations d'un catalogue ou d'une administration emploient presque
+toujours des chiffres, des lettres majuscules, parfois un tiret ou un trait de soulignement~; rarement autre chose. La
+figure~\ref{fig:temps-essais} donne le temps nécessaire pour essayer toutes les valeurs de quatre formats.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/temps_essais.tex}
+\caption{Temps pour essayer toutes les valeurs d'un format, selon sa longueur. Conditions~: SHA-256, un programme en
+Python sur un seul cœur d'un ordinateur de bureau, 1,8~million d'essais par seconde. Marqueurs~: mesures~; traits~:
+calcul $a^{L}$ divisé par cette cadence.}
+\label{fig:temps-essais}
+\end{figure}
+
+Trois choses s'y lisent.
+\begin{itemize}
+    \item \textbf{La longueur compte plus que les signes.} À huit caractères, il faut 55~secondes si ce sont des chiffres,
+          32~heures si ce sont des lettres, 18~jours si les deux sont mêlés. Permettre en plus le tiret et le trait de
+          soulignement ne porte ce temps qu'à 28~jours.
+    \item \textbf{Une machine plus rapide abaisse toutes les courbes, sans changer leur pente.} Sur le même cœur, un
+          programme en C va quatre fois plus vite. Avec ce programme et dix machines, un mois devient un jour.
+    \item \textbf{Ces temps sont les plus favorables à celui qui cache.} Le lecteur n'essaie pas tout quand il a une liste. Un
+          nom de famille de huit lettres semble demander 32~heures. Mais l'Insee publie les
+          218\,982~noms les plus donnés en France depuis 1891~\cite{insee2018noms}~: les essayer tous prend 0,1~seconde. De même, une case de la déclaration de
+          revenus s'écrit d'un chiffre et de deux lettres (« 1AJ », les salaires)~: 6\,760~possibilités, quatre
+          millièmes de seconde.
+\end{itemize}
+
+La parade est d'ajouter au calcul une chose que le lecteur n'a pas~: une clé. C'est ce
+que fait HMAC~\cite{rfc2104}. Sans la clé, le lecteur ne peut plus remplir sa table
+(figure~\ref{fig:empreinte-simple-ou-a-cle}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/empreinte_simple_ou_a_cle.tex}
+\caption{La même attaque contre deux empreintes. Le lecteur connaît le calcul dans les
+deux cas~; dans le second, il lui manque la clé.}
+\label{fig:empreinte-simple-ou-a-cle}
+\end{figure}
+
+\begin{avertissement}
+\regletag{securite}{Jamais d'empreinte sans clé}
+\label{box:2771be6b474b}
+Un code qui remplace une valeur se calcule avec une clé secrète, tirée au hasard et
+gardée loin de la copie. L'empreinte simple reste utile à autre chose~: vérifier que
+deux fichiers sont identiques, quand leur contenu n'est pas à cacher.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{securite}{Vingt formulaires, puis tous les taxis d'une ville}
+\label{box:8e52b0d7f61c}
+\textbf{L'essai, sur des valeurs inventées.} On a tiré au hasard vingt numéros à cinq chiffres, et remplacé chacun par
+son empreinte SHA-256. Avec la table de l'extrait~\ref{lst:essais}, les vingt ont été retrouvés. Ils l'ont été aussi avec des
+empreintes coupées à huit caractères, qui paraissent plus discrètes. Avec une empreinte à clé, aucun.
+
+\textbf{La même erreur, en vrai.} En 2014, un fichier de toutes les courses de taxi de New York est rendu public.
+Pour protéger les chauffeurs, on y a remplacé les numéros de licence et de voiture par une empreinte
+simple. Or ces numéros suivent quelques formats courts et connus. Un lecteur a calculé toutes les empreintes possibles, et réidentifié
+le fichier en moins de deux heures~\cite{pandurangan2014}. La même année, l'avis européen décrivait ce
+défaut~\cite[p.~20]{wp216}.
+\end{exemple}
+
+\subsection{Fabriquer un bon code}
+
+\begin{methode}
+\methodetag{identite}{Un code stable, visible, assez long, propre à un lecteur}
+\label{box:f2fb8bdde27e}
+\begin{enumerate}
+    \item \textbf{Stable.} Toutes les écritures d'une même valeur reçoivent le même
+          code. Le calcul prend donc trois choses~: la clé, le \emph{genre} de la valeur
+          (personne, client, produit) et sa \emph{forme principale}, l'écriture de
+          référence que donne le dictionnaire. Aucune table de correspondance n'est à
+          garder~: la clé et le dictionnaire la recalculent.
+    \item \textbf{Visible.} Un code se reconnaît comme un code. Il s'écrit avec le genre,
+          puis des caractères sans signification. Un faux nom plausible tromperait le
+          lecteur, qui le croirait vrai, et le contrôle, qui ne saurait plus distinguer.
+    \item \textbf{Assez long.} Deux valeurs ne doivent jamais recevoir le même code.
+          Huit caractères suffisent pour des dizaines de milliers de valeurs. Le
+          programme le vérifie, et refuse si deux valeurs partagent un code.
+    \item \textbf{Propre à un lecteur.} Une clé différente pour chaque destinataire. Deux
+          lecteurs qui comparent leurs copies n'y trouvent alors aucun code
+          commun~\cite[p.~22]{wp216}.
+    \item \textbf{En un seul passage.} Chercher toutes les valeurs ensemble, la plus
+          longue d'abord. Les remplacer l'une après l'autre abîme celles qui en
+          contiennent une autre.
+\end{enumerate}
+\end{methode}
+
+\begin{exemple}
+\exempletag{identite}{La méthode, point par point}
+\label{box:a70f3d9e52c8}
+Les valeurs sont inventées.
+\begin{enumerate}
+    \item \textbf{Stable.} « M.~Dupré » en page~1 et « DUPRE Jean » en page~7 sont deux
+          écritures de « Jean Dupré », du genre « personne »~: les deux deviennent
+          \texttt{PERSONNE\_M4T2WX8R}.
+    \item \textbf{Visible.} La pompe QX-704 devient \texttt{PRODUIT\_7KQ2M9TX}. Le début
+          dit le genre~; la suite, tirée du calcul, ne veut rien dire. Remplacée par
+          « QX-318 », elle passerait pour un vrai produit.
+    \item \textbf{Assez long.} C'est le paradoxe des anniversaires~: sur
+          23~personnes, deux ont le même jour de naissance une fois sur deux. Avec
+          20\,000~valeurs et un alphabet de 32~signes, des codes de 4~caractères se
+          rencontrent à coup sûr~; de~6, environ une fois sur six~; de~8, deux fois sur
+          dix mille.
+    \item \textbf{En un seul passage.} La liste contient QX-704 et QX-70412. Si l'on
+          remplace d'abord la première partout, la seconde devient
+          \texttt{PRODUIT\_7KQ2M9TX12}~: le « 12 » reste, et dit que les deux pompes sont
+          parentes. La plus longue d'abord, tout est couvert.
+\end{enumerate}
+\end{exemple}
+
+L'autre façon de faire est de tirer les codes au hasard et de garder dans un fichier la
+table qui relie chaque code à sa valeur. Le Comité européen retient les
+deux~\cite[\textsection\,87 à~93]{edpb2025pseudo}. La table résiste mieux au temps, car
+aucun calcul ne la reconstruit. Mais c'est un fichier de plus à tenir à jour, aussi
+sensible que l'original. Pour un poste, le code calculé suffit.
+
+\begin{attention}
+\attentiontag{identite}{Un code stable garde les fréquences}
+\label{box:3f6ac8d02e75}
+Le lecteur ne sait pas qui est le code, mais il peut le compter. Le plus répété d'un
+dossier est sans doute celui du client principal~; un lecteur qui connaît ce client vient
+de lire son nom, et le retrouve partout. Changer de clé n'y fait rien~: les codes changent, leur nombre reste. Quand
+reconnaître la même chose d'une page à l'autre ne sert à rien, supprimer vaut mieux que coder.
+\end{attention}
+

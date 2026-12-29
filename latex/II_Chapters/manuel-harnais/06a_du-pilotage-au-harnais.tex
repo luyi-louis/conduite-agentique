@@ -1,0 +1,101 @@
+\section{Un cas~: du pilotage humain au harnais exécutable}
+\label{sec:harnais-executable}
+\index{harnais exécutable}
+
+Voici une pièce de harnais née d'un défaut constaté. Dans la campagne du
+chapitre~\ref{chap:gestion-agentique}, le mot \emph{orchestrateur} désigne un agent
+principal qui répartit les tâches et juge les comptes rendus. Le programme
+d'orchestration écrit ensuite porte le même nom, mais une responsabilité
+différente : il transmet les réponses entre un rédacteur et un critique,
+enregistre les points ouverts, lance des vérifications et applique des
+conditions d'arrêt. Le jugement reste celui des participants ; le programme
+rend certains passages obligatoires et laisse une trace de leur franchissement.
+Ce cas prolonge la campagne sans en remplacer le protocole.
+
+\subsection{Deux profils d'exécution, un choix préalable}
+\label{sec:profils-execution}
+
+\begin{methode}
+\methodetag{securite}{Choisir et éprouver le profil d'exécution}
+\label{box:8ac92926d537}
+Le cadrage nomme qui peut exécuter, sur quelle cible et avec quels droits.
+Le \textbf{profil centralisé}, employé près du matériel dans la campagne
+historique, réserve l'exécution à un acteur contrôlé et à son guichet
+(\S\ref{sec:guichet}). Les rédacteurs préparent les changements et les essais.
+Le \textbf{profil d'essais locaux confinés} autorise le rédacteur à exécuter
+les essais prévus dans un environnement dont les limites ont été vérifiées.
+Il exige des refus observés hors du périmètre, une description des accès en
+lecture, en écriture et au réseau, ainsi que la même analyse pour les
+vérificateurs qui relancent le code ensuite. Si cette preuve manque, le profil
+ne se déclare pas confiné : on réduit les capacités ou on reporte l'exécution.
+Dans les deux profils, l'intégrateur valide l'ensemble assemblé ; les essais
+d'un lot ne prouvent pas ses raccords aux autres.
+\end{methode}
+
+Les interdictions d'exécution citées dans les consignes de la campagne restent
+exactes pour cette campagne. Elles ne deviennent pas une interdiction
+universelle des tests par un rédacteur. Réciproquement, la présence d'une
+commande Python dans un outil ne suffit pas à qualifier son confinement.
+
+\subsection{Ce que le programme prend en charge}
+
+La boucle du programme fait alterner Claude, rédacteur, et Codex,
+critique. Un registre reconstruit après les tours porte les états des points ;
+une passation explique ceux qui restent ouverts à l'arrêt. Un second mécanisme
+enchaîne des étapes en sessions neuves et contrôle leur clôture. Le cockpit
+donne une vue de l'exécution à partir de ses événements. Ces trois objets
+répondent à des questions différentes : où en est la discussion, l'étape
+peut-elle être close, et qu'a effectivement fait le programme ? Une page de
+suivi favorable ne remplace ni la lecture des preuves ni la vérification du
+livrable.
+
+Les documents d'un même dépôt n'ont pas nécessairement le même âge : le README
+de l'outil décrit encore au futur des travaux d'une étape dont le journal
+rapporte la clôture. De même, des résultats obtenus sous Windows et rapportés
+par leurs auteurs ne qualifient pas l'outil sur un autre système ; seule une
+exécution sur ce système, avec ses preuves, le fait.
+
+\subsection{La lecture froide déplace la frontière de preuve}
+
+Les suggestions issues des deux premières lectures froides décrivent un
+risque que la campagne initiale permettait déjà de formuler : retirer une
+capacité à l'agent ne la retire pas au processus qui exécutera son code plus
+tard. Elles précisent aussi l'identité d'une ressource protégée par un verrou,
+les liens qui changent de cible et les expressions évaluées dans un texte
+exempté d'analyse. Ce sont des observations datées sur des états de l'outil,
+pas l'affirmation que ces défauts subsistent dans la version finale.
+L'annexe~\ref{chap:annexes-audit}, \S\ref{sec:contrats-harnais}, en tire les
+cas discriminants sans recopier la liste des bogues comme autant de lois.
+
+La lecture froide du lendemain conclut explicitement qu'aucune nouvelle règle
+générale n'est nécessaire pour ses constats. Son apport est de confronter les
+règles existantes à l'outil terminé. Le cas montre ainsi deux usages d'un
+audit : compléter une méthode là où un cas manque, puis éprouver cette méthode
+sans l'allonger chaque fois qu'elle détecte un nouveau défaut.
+
+\subsection{Reprendre un travail sans lui inventer une clôture}
+\label{sec:adoption-travail}
+
+\begin{avertissement}
+\regletag{communication}{Adopter un travail dont la clôture est vérifiable}
+\label{box:373d6f23c024}
+Un travail laissé par un autre agent peut être repris comme terminé lorsque
+sa clôture écrite et l'état exact des fichiers sont vérifiables, dans le
+périmètre déjà autorisé. L'adoptant confronte les fichiers à l'inventaire et
+nomme l'ancrage de cet inventaire (\S\ref{sec:ancrage-preuves}). Sans cette
+preuve, il conserve le travail comme à reprendre ; l'ancienneté, l'absence
+d'activité ou une citation dans un autre document ne prouvent pas la clôture.
+Si un commit est autorisé, les fichiers adoptés sont nommés un à un, leur
+contenu reste identifiable et leur auteur est mentionné ; la trace de
+l'adoptant se distingue de celle de l'auteur. L'adoption n'autorise pas à elle
+seule la publication : destination, confidentialité et autorisation de publier
+se vérifient séparément. Un index dit pourquoi une pièce reste locale plutôt
+que de promettre un lien disponible au lecteur distant.
+\end{avertissement}
+
+La même distinction borne l'autonomie. L'agent recherche les décisions déjà
+écrites avant de demander un arbitrage, prépare les vérifications et le retour
+arrière utiles, puis accomplit les choix techniques compris dans son mandat.
+Une sauvegarde ne lui transfère pas les choix de logique, d'architecture ou
+d'organisation réservés à l'humain. Rendre une opération réversible réduit
+son risque ; cela n'étend pas son autorisation.

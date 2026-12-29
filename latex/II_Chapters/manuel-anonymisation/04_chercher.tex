@@ -1,0 +1,175 @@
+\section{Chercher}
+\label{sec:anon-chercher}
+
+Trois moyens se complètent, du plus sûr au plus large~:
+
+\begin{itemize}
+    \item la \textbf{liste}~: un dictionnaire\index{dictionnaire (valeurs à taire)}
+          des valeurs à taire, tiré des sources qui font autorité (base des
+          produits, liste des numéros de série, annuaire), jamais tapé de
+          mémoire~;
+    \item la \textbf{forme}~: une adresse électronique, un chemin du réseau, un
+          numéro bâti sur un modèle connu se reconnaissent à leur allure~; ce moyen
+          trouve ce que la liste ignore, et se trompe plus souvent~;
+    \item la \textbf{place}~: ce qui se trouve dans un champ « auteur » ou une
+          colonne « numéro de série » se tait, quelle que soit sa valeur.
+\end{itemize}
+
+Le reste --- un nom inconnu au milieu d'une phrase --- échappe aux trois. Un
+modèle de langage sait en proposer. Sa proposition n'est pas un résultat~: elle le
+devient quand une personne l'inscrit au dictionnaire. Et ce modèle doit tourner sur
+le poste, puisqu'il lit l'original. Lequel choisir, et combien en interroger, est l'objet du
+\textsection\,\ref{sec:anon-combien}.
+
+\subsection{Une valeur, plusieurs écritures}
+
+Le même nom s'écrit de bien des façons, pour l'œil et pour la machine
+(tableau~\ref{tab:anon-ecritures}). Une comparaison lettre à lettre n'en reconnaît qu'une.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Où} & \textbf{« Dupré » s'écrit} & \textbf{Ce qui le fait reconnaître} \\
+\midrule
+un courrier & DUPRÉ, Dupre, dupré & ignorer la casse et les accents \\
+un mot coupé en fin de ligne & Du-\,/\,pré & une expression régulière qui admet la coupure \\
+une page web & \texttt{Dupr\&eacute;} & décoder l'écriture des pages web \\
+une adresse web & \texttt{Dupr\%C3\%A9} & décoder l'écriture des adresses \\
+un fichier JSON & \texttt{Dupr\textbackslash u00e9} & décoder l'écriture JSON \\
+une pièce jointe de courriel & \texttt{RHVwcsOp} & décoder le Base64 \\
+\bottomrule
+\end{tabularx}
+\caption{Un nom, six lieux. Les quatre dernières lignes ne sont pas des secrets~:
+ce sont des écritures ordinaires, que chaque logiciel traduit sans le dire.}
+\label{tab:anon-ecritures}
+\end{table}
+
+\begin{methode}
+\methodetag{detection}{Normaliser le texte, garder les positions}
+\label{box:ae4df5db742e}
+\begin{enumerate}
+    \item \textbf{Réunir} les segments d'un même paragraphe.
+    \item \textbf{Normaliser}\index{normalisation (texte)} le texte, c'est-à-dire l'écrire
+          d'une seule façon~: sans casse\index{casse}, sans accents ni caractères invisibles, avec un seul
+          trait d'union. Normaliser de même les valeurs du dictionnaire.
+    \item \textbf{Chercher} par une expression régulière\index{expression régulière (regex)}, qui
+          admet une coupure entre deux lettres et exige un mot entier.
+    \item \textbf{Garder}, pour chaque caractère normalisé, sa position dans le texte
+          d'origine~: on cherche dans le texte normalisé, on coupe dans l'original.
+    \item \textbf{Décoder} les écritures courantes, et y chercher aussi. Une valeur
+          visible seulement ainsi fait refuser le fichier~: le programme sait
+          qu'elle est là, pas comment la retirer sans rien casser.
+    \item \textbf{Lire} aussi le nom du fichier.
+\end{enumerate}
+\end{methode}
+
+L'extrait~\ref{lst:normaliser} donne les points 2 et~3 en Python. Dans l'expression régulière, \texttt{[-\textbackslash s]*}
+veut dire « autant de tirets ou de blancs qu'on voudra, y compris aucun »~: placé entre deux lettres, il laisse passer la
+coupure. Et \texttt{\textbackslash b} marque le bord d'un mot.
+
+\begin{lstlisting}[style=py, label={lst:normaliser}, caption={Normaliser, puis chercher par une expression régulière.}]
+import re, unicodedata
+
+def normaliser(texte):
+    texte = unicodedata.normalize("NFKD", texte)                          # « é » devient « e » et un accent
+    texte = "".join(c for c in texte if not unicodedata.combining(c))     # on retire les accents
+    texte = re.sub("[\u00ad\u200b\u2060\ufeff]", "", texte)               # et les caractères invisibles
+    return re.sub("[\u2010-\u2015\u2212]", "-", texte).casefold()         # un seul tiret, plus de casse
+
+def motif(valeur):
+    return re.compile(r"\b" + r"[-\s]*".join(map(re.escape, normaliser(valeur))) + r"\b")
+
+motif("Dupré").search(normaliser("Signé : M. DU-\nPRÉ"))                  # trouvé
+\end{lstlisting}
+
+Ce motif reconnaît aussi « le bord \emph{du pré} »~: une coupure admise partout l'est aussi là. C'est une fausse alerte,
+que la règle suivante accepte. Sur les fichiers de l'expérience, l'ensemble de ces gestes fait passer le texte brut de
+4~cachettes vues à~13, sur~13, sans alerte sur les témoins.
+
+\begin{avertissement}
+\regletag{detection}{Mieux vaut une fausse alerte qu'un oubli}
+\label{box:e27a90c4b816}
+Une fausse alerte coûte une minute à une personne~; un oubli ne se rattrape pas.
+Dans le doute, le programme signale, et une personne tranche. Pour que les fausses
+alertes restent rares, chaque valeur du dictionnaire dit comment elle se cherche~:
+mot entier ou non, casse respectée ou non. Un code de trois ou quatre lettres
+se cherche toujours comme un mot entier.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{detection}{Soixante fuites qui n'en étaient pas}
+\label{box:80bbea9f0876}
+\textbf{Cas possible.} Une page web présente des données où chaque client est remplacé par un code. Avant de la
+publier, un contrôle y cherche les vrais noms. L'un d'eux est très court~: « LOW ». Le contrôle respecte la
+casse~: il cherche « LOW », et ne verrait pas « Low ».
+
+\textbf{Ce qui se passe.} Pour ne rien manquer, on lui demande d'ignorer la casse. Il annonce aussitôt
+soixante fuites. Aucune n'est vraie. Une page web contient aussi les instructions qui règlent son
+aspect, et l'une des plus courantes, \texttt{overflow}, dit quoi faire d'un texte trop long pour son cadre. Les
+lettres l, o, w s'y suivent~: overf\textbf{low}. Le contrôle a compté soixante cadres.
+
+\textbf{Ce qu'il faut en retenir.} Ignorer la casse était juste~; chercher trois lettres au milieu d'un mot ne l'était
+pas. En exigeant un mot entier, les soixante alertes disparaissent, et un vrai « Low » est toujours vu. Les laisser
+n'aurait pas été sans danger~: personne ne lit la soixante et unième alerte, qui est peut-être la bonne.
+\end{exemple}
+
+\subsection{Quand le document est un tableau}
+
+\begin{avertissement}
+\regletag{perimetre}{Ce qui sort se déclare}
+\label{box:5d78b6fbecea}
+Dans un tableau, un export ou un formulaire, les champs sont connus d'avance. On
+écrit alors la liste des champs qui \textbf{figureront dans la copie}, et sous
+quelle forme~: tels quels, codés, en intervalles. Tout champ absent de cette liste
+est retiré, y compris celui qu'on ajoutera demain. La liste inverse, celle des champs
+à retirer, laisse passer tout ce qu'on n'avait pas prévu. L'essai d'un tel filtre met
+une valeur différente dans \textbf{chaque} champ, listé ou non, et regarde lesquelles
+arrivent dans la copie.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{perimetre}{Le filtre qui se vérifiait lui-même}
+\label{box:c6d1f84a3e07}
+\textbf{Cas possible.} Une équipe suit ses projets dans une page web, et veut en montrer une version publique. Un programme fabrique
+cette version~: il remplace par des étoiles le contenu de trois champs, nommés dans une liste, « client »,
+« contact » et « prix ». Un essai automatique le surveille~: il écrit le mot \texttt{SECRET} dans ces trois champs,
+lance le programme, et vérifie que \texttt{SECRET} n'apparaît plus.
+
+\textbf{Ce qui se passe.} L'essai réussit toujours. Une personne relit pourtant la version publique, et trouve un nom
+de client dans le champ « remarques »~: quelqu'un l'y avait écrit, et ce champ n'est pas dans la liste. Elle essaie
+ensuite la barre de recherche. La page répond « 1~résultat » quand on tape ce nom, et « 0 » pour un nom inventé~: elle ne
+l'affiche plus, mais elle le connaît encore, et le dit.
+
+\textbf{Ce qu'il faut en retenir.} L'essai lisait la même liste que le programme. Il ne vérifiait que les champs déjà
+prévus, donc il ne pouvait pas échouer. Pour qu'il serve, il doit partir d'ailleurs~: une valeur dans chaque champ qui
+existe, et une question posée à la page comme la poserait un curieux.
+\end{exemple}
+
+\subsection{Quand la liste manque}
+
+\begin{avertissement}
+\regletag{verification}{Liste absente, programme arrêté}
+\label{box:09a74ea5b360}
+Sans son dictionnaire, un détecteur ne trouve rien, et ce « rien » ressemble à un
+succès. Dictionnaire introuvable, vide, ou plus court que la dernière fois~: le
+programme \textbf{s'arrête} et n'écrit rien. Un avertissement ne suffit pas, le
+travail continue. La place du dictionnaire est écrite à \textbf{un seul} endroit, que
+lisent tous les programmes~: le déplacer, c'est changer une ligne.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{La liste avait déménagé}
+\label{box:f3b85a6e1c92}
+\textbf{Cas possible.} Trois programmes lisent la même liste de noms à taire~: l'un avant chaque envoi, les deux
+autres chaque nuit. On range un jour les dossiers, et la liste change de place. Deux programmes sont corrigés~; le troisième est oublié.
+
+\textbf{Ce qui se passe.} Le troisième écrit « liste introuvable » dans son journal, puis continue, sans liste. Il
+fabrique chaque nuit un index des fichiers, et y recopie désormais les noms qu'il aurait dû taire. Trois semaines plus tard, quelqu'un lit le journal et rétablit la liste.
+
+\textbf{Ce qu'il faut en retenir.} Rétablir la liste ne répare rien~: les noms sont dans une vingtaine de versions de l'index, déjà
+enregistrées. Un arrêt aurait coûté un index manqué un matin, et quelqu'un serait venu voir.
+\end{exemple}
+

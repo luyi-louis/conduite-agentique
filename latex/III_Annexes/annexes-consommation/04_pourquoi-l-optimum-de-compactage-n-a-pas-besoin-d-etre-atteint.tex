@@ -1,0 +1,93 @@
+\section{Pourquoi l'optimum de compactage n'a pas besoin d'être atteint}
+\label{sec:optimum-plat}
+
+Le \S\ref{sec:compact} donne un seuil, $n^\star = \sqrt{2C_0/g}$, et conclut que
+le bon moment de compactage est « une frontière de tâche, pas un nombre
+magique ». Cette conclusion est correcte, mais elle est posée sans preuve. Elle
+en a une, et elle est simple.
+
+\subsection{Calcul de l'optimum}
+
+Le trafic moyen par tour sur un cycle de $n$ tours suivi d'un compactage vaut
+
+\begin{equation}
+T(n) = b\left[ C_0 + \frac{g(n-1)}{2} + \frac{C_0}{n} + g \right]
+     = b\left[ \underbrace{C_0 + \frac{g}{2}}_{\text{constante}}
+       + \underbrace{\frac{gn}{2} + \frac{C_0}{n}}_{f(n)} \right].
+\end{equation}
+
+Seul $f$ dépend de $n$. En annulant sa dérivée,
+
+\begin{equation}
+f'(n) = \frac{g}{2} - \frac{C_0}{n^2} = 0
+\quad\Longrightarrow\quad
+n^\star = \sqrt{\frac{2C_0}{g}},
+\qquad
+f''(n) = \frac{2C_0}{n^3} > 0,
+\end{equation}
+
+ce qui confirme un minimum. Sa valeur est $f(n^\star) = \sqrt{2C_0 g}$, d'où le
+seuil de contexte $C_{\max}^\star = C_0 + \sqrt{2C_0 g}$.
+
+\subsection{La platitude, qui est le vrai résultat}
+
+Posons $n = \alpha\, n^\star$. Alors
+
+\begin{equation}
+\frac{f(\alpha n^\star)}{f(n^\star)} = \frac{1}{2}\left(\alpha + \frac{1}{\alpha}\right),
+\end{equation}
+
+expression symétrique en $\alpha \leftrightarrow 1/\alpha$ : se tromper d'un
+facteur~2 dans un sens coûte exactement ce que coûte l'erreur inverse. Et comme
+$f$ ne représente qu'une part du trafic total, la pénalité effective est bien
+plus faible que ce rapport.
+
+\begin{table}[htbp]\centering\sffamily\footnotesize
+\lignesalternees
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Rythme de compactage} & $n$ (tours) & $T$ (o/tour) & \textbf{Surcoût} \\
+\midrule
+Deux fois trop souvent  & $3{,}5$  & $60\,152$ & $+5{,}5$~\% \\
+\textbf{Optimum}        & $6{,}9$  & $57\,004$ & --- \\
+Deux fois trop rare     & $13{,}8$ & $60\,152$ & $+5{,}5$~\% \\
+Trois fois trop rare    & $20{,}7$ & $65\,399$ & $+14{,}7$~\% \\
+\bottomrule
+\end{tabular}
+\caption{Pénalité de trafic pour un compactage mal placé.
+Mesures : $C_0 = 30\,000$ jetons, $g = 1\,257$ jetons/tour, $b = 1{,}45$
+octet/jeton, d'où $n^\star \simeq 6{,}9$ tours.}
+\label{tab:platitude}
+\end{table}
+
+\encadre{Ce que la platitude autorise}{Compacter deux fois trop souvent ou deux
+fois trop rarement coûte $5{,}5$~\% de trafic. Aligner le compactage sur une
+frontière de tâche --- et donc renoncer à viser $n^\star$ --- est gratuit, à la
+précision de la mesure près. Le calcul ne sert pas à choisir $n$~; il sert à
+établir qu'on n'a pas besoin de le choisir.}
+
+\subsection{Ce que le modèle ne dit pas}
+
+Trois réserves, à énoncer avec le résultat :
+
+\begin{enumerate}
+    \item le modèle \textbf{ignore le travail refait} après une perte de
+    contexte, qui est la vraie raison de ne pas compacter sans arrêt. Il donne
+    donc une borne inférieure sur $n$, jamais une consigne ;
+    \item $g$ et $b$ sont des \textbf{médianes}, mesurées sur les données
+    disponibles d'une seule machine et d'un seul usage. La table~\ref{tab:platitude}
+    est une illustration numérique, pas une prédiction ;
+    \item $T$ est le trafic \emph{par tour}. Compacter rarement diminue le
+    nombre de compactages mais augmente la taille de chacun~; le modèle en tient
+    compte par le terme $C_0/n$, mais suppose la croissance $g$ constante, ce
+    qu'aucune mesure ne confirme sur des cycles longs.
+\end{enumerate}
+
+\begin{avertissement}
+\regletag{mesure}{Publier la sensibilité autour de l'optimum}
+\label{box:222c14a0b88d}
+Un optimum n'est utile que si l'on connaît le coût de s'en
+écarter. Une valeur optimale publiée sans sa courbe de sensibilité invite à
+l'optimiser --- alors que le résultat exploitable est souvent qu'elle n'a pas
+besoin de l'être.
+\end{avertissement}

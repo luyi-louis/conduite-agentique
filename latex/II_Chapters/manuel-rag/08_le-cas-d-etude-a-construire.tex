@@ -1,0 +1,49 @@
+\section{Le cas d'étude à construire}
+\label{sec:rag-programme}
+
+Les autres chapitres tiennent par leurs cas réels. Celui-ci
+n'a pas encore le sien ; le programme suivant le définit, et le dépôt contient
+déjà tout ce qu'il faut pour l'exécuter --- c'est l'intérêt d'avoir documenté
+la standardisation \emph{avant} d'en avoir besoin.
+
+\begin{enumerate}
+    \item \textbf{Le corpus} : les notes du dépôt et les mini-applications recensées
+    par le plan de conformité (\nolinkurl{CONFORMANCE-PLAN.md}, \S1), en deux
+    états --- en-têtes standardisés, et état antérieur reconstruit depuis les
+    écarts documentés (en-tête déplacé, dates libres, titres en doublon).
+    Le même contenu, deux niveaux de standardisation : la variable est isolée.
+    \item \textbf{Deux découpes} : par sections déclarées
+    (méthode~\ref{sec:rag-standard}) contre taille fixe avec chevauchement.
+    \item \textbf{Deux jeux de métadonnées} : héritées des en-têtes (titre,
+    version, date, rôle) contre aucune.
+    \item \textbf{Le jeu de questions-or} : de l'ordre de trente à cinquante
+    questions localisées à la main, écrites avant l'index.
+    \item \textbf{Les mesures} : rappel et rang (section précédente) sur les
+    quatre croisements ; puis le coût comparé, avec l'outil du
+    chapitre~\ref{chap:agent-monitoring}, d'une session d'agent qui consulte
+    l'index contre une session qui relit le corpus --- jetons, octets émis,
+    et la part du contexte occupée par les fragments.
+    \item \textbf{Le rejeu de péremption} de la
+    section~\ref{sec:rag-fraicheur} : modifier une application, incrémenter la version et
+    le journal des modifications, réinterroger sans réindexer.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\sffamily\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{Découpe déclarée} & \textbf{Découpe naïve} \\
+\midrule
+Corpus standardisé     & \textbf{[À MESURER]} & \textbf{[À MESURER]} \\
+Corpus non standardisé & --- (frontières indisponibles) & \textbf{[À MESURER]} \\
+\bottomrule
+\end{tabular}
+\caption{Le plan d'expérience du cas d'étude. La case impossible est déjà un
+résultat : sans sections déclarées, la découpe déclarée n'existe pas.}
+\label{tab:rag-programme}
+\end{table}
+
+Les étapes 1, 3 (métadonnées) et 4 ne demandent aucune brique d'intelligence
+artificielle : c'est du travail de corpus et de méthode, exécutable dès
+maintenant, et c'est lui qui conditionne la valeur de tout le reste.
+

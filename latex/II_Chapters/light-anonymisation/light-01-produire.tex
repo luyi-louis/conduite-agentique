@@ -1,0 +1,25 @@
+\subsection{Produire la copie}
+\paragraph{ANO-01 — Le programme passe avant l'agent.}
+Quand un document peut porter des valeurs à taire, ne pas l'ouvrir : demander la
+copie produite par le programme. Écrire ou essayer ce programme seulement sur des
+valeurs inventées. N'ouvrir ni l'original, ni le dictionnaire des valeurs, ni la
+clé. Sans copie disponible, s'arrêter et le dire.
+
+\paragraph{ANO-02 — Nommer ce qu'on obtient.}
+Des codes stables à la place des noms donnent un fichier \emph{pseudonymisé},
+utile pour travailler sans voir les noms. Il se range et se protège comme
+l'original : qui tient la clé retrouve les noms. Réserver « anonyme » à un fichier dont une
+personne a examiné ce qui reste.
+
+\paragraph{ANO-03 — Liste fermée, texte normalisé.}
+Tirer le dictionnaire des sources qui font autorité ; compléter par la forme et
+par la place du champ. Normaliser avant de comparer : casse, accents, caractères invisibles, tirets ;
+réunir les segments ; chercher par expression régulière ; lire aussi le nom du fichier. Sur une
+structure connue, déclarer les champs autorisés à sortir et retirer les autres.
+Dictionnaire absent, vide ou raccourci : arrêt, aucun fichier écrit.
+
+\paragraph{ANO-04 — Pseudonyme à clé.}
+Jamais d'empreinte sans clé : un identifiant court se retrouve par essais.
+Calculer le code par HMAC, une clé par destination, gardée hors de la copie.
+Le code est reconnaissable comme code ; deux valeurs sous un même code font
+refuser. Remplacer en un seul passage, la valeur la plus longue d'abord.

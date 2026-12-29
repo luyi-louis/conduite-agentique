@@ -1,0 +1,11 @@
+$pdf_mode = 1;
+$out_dir = 'aux';
+$max_repeat = 8;
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error %O %S';
+my $sep = $^O eq 'MSWin32' ? ';' : ':';
+my $indexer = (grep { -x "$_/upmendex" || -x "$_/upmendex.exe" } split(/$sep/, $ENV{PATH} // '')) ? 'upmendex' : 'makeindex';
+use Cwd qw(abs_path);
+my $style = abs_path("Settings/index.ist");
+unlink "aux/main.ind" if -e "aux/main.ind" && -M "aux/main.ind" > -M $style;
+$makeindex = "$indexer -s \"$style\" %O -o %D %S";
+$success_cmd = 'mkdir -p pdf && cp aux/main.pdf pdf/main.pdf';

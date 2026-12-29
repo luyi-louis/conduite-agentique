@@ -1,0 +1,63 @@
+\section{Ce qu'il coûte}
+\label{sec:harnais-cout}
+
+\subsection{Un poids payé à chaque appel}
+
+Le modèle n'a pas de mémoire entre deux appels. Consignes, règles et schémas d'outils
+repartent donc à chaque fois, avec tout l'historique. Dit en chiffres~: un harnais de
+32\,000~jetons, dans une tâche de 40~appels, fait relire 1,28~million de jetons avant
+même de compter le travail. Le cache en réduit le prix
+(chapitre~\ref{chap:agent-monitoring}), pas la place occupée.
+
+Une étude a comparé trois harnais du commerce, à modèle égal, sur quatre bancs publics.
+Le taux de réussite change peu d'un harnais à l'autre. Le coût, beaucoup~: sur l'un des
+bancs, le harnais le plus fourni coûte 2,1~fois plus que le plus sobre, sans écart de
+réussite visible~\cite{pan2026harnesstax}. Sur le premier appel, la tâche elle-même
+pèse environ 600~jetons sur 32\,000. Une partie du surcoût vient d'outils décrits à chaque
+appel et jamais utilisés~: dans un des cas étudiés, 18~sur~23.
+
+\begin{exemple}
+\exempletag{mesure}{Le poids du harnais de ce poste}
+\label{box:5be82f06c7d1}
+Trente-deux sessions de 2026.12, un même poste, plusieurs projets. Le premier appel
+pèse entre 43\,000 et 113\,000~jetons, 52\,800 en médiane, demande comprise. Dans une
+fenêtre d'un million, c'est 5~\%. Dans une fenêtre de 64\,000, ce serait plus de 80~\%.
+Les fichiers de règles écrits par l'utilisateur n'en sont qu'une petite part~: 30~Ko de
+texte. Le reste vient des consignes du logiciel, des outils, des compétences et des
+connecteurs~; la part de chacun, et ce qui en sert vraiment, n'ont pas été comptés.
+\end{exemple}
+
+Le même poids gêne donc plus ou moins selon la fenêtre~: la figure~\ref{fig:part-fenetre} le montre
+pour quatre harnais.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_harnais/tikz/part_de_la_fenetre.tex}
+\caption{Part de la fenêtre occupée avant la première tâche en fonction de la taille de la
+fenêtre, pour quatre poids de harnais. Calcul~: poids divisé par taille~; à 100~\%, il ne
+reste rien pour la tâche. Poids relevés dans
+\cite{pan2026harnesstax} (2\,500 et 32\,000), \cite{sakizli2026tscg} (11\,000) et sur ce
+poste (52\,800).}
+\label{fig:part-fenetre}
+\end{figure}
+
+\subsection{Un poids qui gêne aussi le modèle}
+
+La place n'est pas le seul prix. Plus le texte est long, moins le modèle s'en sert bien.
+Sur un banc où la question ne reprend pas les mots du texte, onze modèles sur treize
+tombent sous la moitié de leur score dès 32\,000~jetons~\cite{modarressi2025nolima}. La
+seule longueur y suffit, même quand tout ce qui est utile a été
+trouvé~\cite{du2025contextlength}. Et les consignes se gênent entre elles~: à 500 consignes
+simultanées, les meilleurs modèles d'un essai n'en suivaient plus que
+68~\%~\cite{jaroslawicz2025ifscale}.
+
+\begin{attention}
+\attentiontag{perimetre}{Ajouter une règle affaiblit les autres}
+\label{box:d2f7096be4c8}
+Une règle de plus n'est jamais gratuite~: elle prend de la place et de l'attention à celles
+qui comptent. Un fichier de consignes où tout est important ne dit plus ce qui l'est. Des
+chercheurs ont mesuré l'effet des fichiers de consignes de projet~: en moyenne, pas de
+réussite en plus, et plus de 20~\% de coût. Les consignes y sont suivies~; ce sont les
+descriptions générales du projet qui ne servent à rien~\cite{gloaguen2026agentsmd}.
+\end{attention}
+

@@ -1,0 +1,52 @@
+\section{Le problème}
+
+Tout ce qu'un agent lit sort du poste~: le texte part chez le fournisseur du
+modèle, puis revient dans des journaux, des résumés, des rapports, parfois un
+commit (attention~\ref{box:707d2105c541}). Trois destinations demandent donc
+la même précaution~: l'agent lui-même, un dépôt, un tiers à qui l'on envoie un
+document. Dans les trois cas, il faut une copie où les valeurs à
+taire\index{valeur à taire} --- noms de personnes, codes de produits, numéros
+de série, clients, chemins du réseau --- ont disparu.
+
+Demander cette copie à un agent est un contresens. S'il lit l'original pour le
+nettoyer, l'original est déjà sorti. Il travaille de plus par appréciation~:
+deux passages ne donnent pas le même fichier, un oubli ne se distingue pas
+d'un choix, et rien ne se rejoue.
+
+\begin{avertissement}
+\regletag{securite}{Le programme passe avant l'agent}
+\label{box:38f1d8149d21}
+Une copie anonymisée se fabrique par un programme local et déterministe, sans
+modèle ni réseau, \textbf{avant} qu'un agent n'ouvre quoi que ce soit. L'agent
+ne reçoit que la copie et un rapport sans valeur
+(règle~\ref{box:f89624833898}). Il peut écrire le programme, l'essayer sur des
+valeurs inventées, lire ses comptes~; il n'ouvre ni l'original, ni le
+dictionnaire, ni la clé.
+\end{avertissement}
+
+\emph{Déterministe}\index{déterminisme} a ici un sens précis~: mêmes entrées,
+mêmes octets. Les entrées sont au nombre de cinq~: le document, le dictionnaire
+des valeurs, les règles choisies, la clé, la version du programme. Ce que cela
+donne~: un résultat qui se rejoue, se compare, se teste, et dont chaque erreur
+se corrige une fois pour toutes. Ce que cela ne donne pas~: la certitude de
+n'avoir rien oublié. Un programme déterministe oublie toujours la même chose,
+jusqu'à ce qu'on la lui apprenne.
+
+\encadre{La question posée}{Quelle part de l'anonymisation d'un document de
+bureau se confie à un programme dont on peut prouver ce qu'il a fait, et
+qu'est-ce qui reste à décider par une personne~?}
+
+La figure~\ref{fig:chaine-anonymisation} suit une phrase inventée d'un bout à
+l'autre. Le programme \emph{cherche} les valeurs, \emph{réécrit} un fichier neuf
+sans elles, puis un second programme \emph{relit} ce fichier. Au moindre doute, à
+n'importe quelle étape, il s'arrête et n'écrit rien. Le reste du chapitre suit cet
+ordre.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/chaine_anonymisation.tex}
+\caption{La chaîne, sur une phrase inventée. Au-dessus du trait, tout reste sur le
+poste~; l'agent ne reçoit que ce qui est au-dessous.}
+\label{fig:chaine-anonymisation}
+\end{figure}
+

@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+  \begin{axis}[graphetechnique, scale only axis, width=6.35cm, height=3.93cm, name=a,
+      xmin=0, xmax=16, ymin=0, ymax=100, xtick={0,4,8,12,16}, minor x tick num=3, ytick={0,20,40,60,80,100}, minor y tick num=3,
+      legend style={font=\scriptsize}, title={(a) Matrice orthogonale},
+      xlabel={Lignes connues [--]}, ylabel={Erreur médiane [\%]}]
+    \addplot[courbe1, mark=*] table[x=connues, y=erreur] {Figures/II_anonymisation/data/melange_lie.dat};
+    \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=square*] table[x=connues, y=erreur] {Figures/II_anonymisation/data/melange_libre.dat};
+    \addplot[courbe3, dash pattern=on 2pt off 3pt, mark=triangle*] table[x=connues, y=erreur] {Figures/II_anonymisation/data/melange_sans_copie.dat};
+    \legend{colonnes liées, colonnes peu liées, sans la copie}
+  \end{axis}
+  \begin{axis}[graphetechnique, scale only axis, width=6.35cm, height=3.93cm, at={(a.south east)}, anchor=south west, xshift=1.75cm,
+      xmin=0, xmax=16, ymin=0, ymax=60, xtick={0,4,8,12,16}, minor x tick num=3, ytick={0,10,20,30,40,50,60}, minor y tick num=4,
+      legend style={font=\scriptsize}, legend pos=north east, title={(b) Bruit filtré par l'ACP},
+      xlabel={Directions gardées [--]}, ylabel={Erreur / écart-type [\%]}]
+    \addplot[courbe1, mark=*] table[x=directions, y=erreur] {Figures/II_anonymisation/data/filtre_bruit.dat};
+    \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=none, domain=0:16, samples=2] {30};
+    \legend{après filtrage, copie bruitée}
+  \end{axis}
+\end{tikzpicture}

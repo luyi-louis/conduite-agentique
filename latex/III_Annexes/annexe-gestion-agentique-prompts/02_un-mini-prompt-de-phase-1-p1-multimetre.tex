@@ -1,0 +1,46 @@
+\section{Une mini-consigne de phase 1~: P1-multimetre}
+
+\begin{exemple}
+\exempletag*{prompts}{P1-multimetre --- les scripts d'abord}
+\small
+\textbf{Livrables (tous nouveaux)}~:
+\nolinkurl{lib_METER.py},
+\nolinkurl{meter_0_test_comm.py},
+\nolinkurl{meter_1_probe_commands.py},
+\nolinkurl{integration-notes/p1-multimetre.md}.
+
+\medskip
+Lis \nolinkurl{Multimeter_Manual.pdf} (concentre-toi sur
+les chapitres de programmation à distance / commandes --- ne lis pas tout
+le manuel page à page). \textbf{Détermine d'abord le transport} (USB~?
+port série~?) --- c'est la couche logicielle qui en découle~: USB
+$\to$ modèle \nolinkurl{lib_USB.py}, fonctions
+\texttt{open\_device}, \texttt{close}, \nolinkurl{test_communication},
+\nolinkurl{set_range}/\nolinkurl{get_range},
+\nolinkurl{measure}\ldots~; série $\to$ modèle
+\nolinkurl{lib_SERIAL.py}. Ne devine pas~: le connecteur ne
+dit pas la pile (CLAUDE.md).
+
+\medskip
+\nolinkurl{meter_0_test_comm.py} = la demande d'identité, seule~;
+\nolinkurl{meter_1_probe_commands.py} = requêtes en LECTURE SEULE. Aucun
+setter exécutable sans confirmation explicite dans le script.
+\textbf{N'exécute rien.} La note d'intégration propose la ligne de
+registre \texttt{DEVICES} (clé suggérée~: \texttt{meter}), le
+\texttt{\_Fake*} pour \texttt{-{}-simulate}, et les endpoints à prévoir.
+
+\medskip
+Ton rapport final~: liste des fichiers créés, transport identifié (et la
+preuve dans le manuel~: page/section), points marqués UNVERIFIED, points
+d'attention pour l'intégration.
+\end{exemple}
+
+Ce que cet agent a effectivement rendu --- mesure de l'efficacité de la
+consigne~: transport \emph{prouvé} (deux références de pages, et l'absence de
+l'autre transport vérifiée page par page), découverte que le PDF est le
+guide de l'utilisateur seul (le guide de programmation est une
+publication séparée, absente du dossier), identification du piège du mode
+de compatibilité avec un modèle antérieur (il survit à l'arrêt~: un appareil d'occasion peut
+rester muet alors que la liaison est saine), et exclusion \emph{motivée} de deux
+commandes de lecture qui dérèglent l'appareil.
+

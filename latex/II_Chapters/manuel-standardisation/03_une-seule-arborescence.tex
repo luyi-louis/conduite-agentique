@@ -1,0 +1,74 @@
+\section{Une seule arborescence}
+\label{sec:standard-arborescence}
+\index{arborescence}
+\index{structure d'un projet|see{arborescence}}
+\index{dossiers d'un projet|see{arborescence}}
+\index{fiche de projet}
+
+Tous les projets prennent la même forme, celle de l'extrait~\ref{lst:arborescence-commune} par exemple.
+
+\begin{lstlisting}[style=sh, language={}, caption={Une arborescence commune, réduite à l'essentiel. À gauche, le nom, le même partout~; à droite, ce qu'on y trouve.}, label={lst:arborescence-commune}]
+mon-projet/
+    project.json     la fiche : nom, version, commande des essais, niveau
+    AGENTS.md        les règles, un seul fichier pour tous les agents
+    README.md        à quoi sert le projet, en un écran
+    src/             le code propre au projet
+    lib/             le code reçu d'un noyau commun, jamais modifié ici
+    tools/           les outils du projet
+    tests/           les essais, et une seule commande pour les lancer
+    docs/            ce qu'une personne lit
+    tickets/         les demandes et les défauts
+    private/         les données, que Git ne suit pas
+    sandbox/         les scripts d'un jour, datés, et le journal
+\end{lstlisting}
+
+La liste exacte importe peu. Ce qui compte tient en trois propriétés~: un nom désigne la même
+chose partout, chaque fichier a une seule place possible, et un programme peut le vérifier.
+
+\begin{avertissement}
+\regletag{identite}{Un nom, une place, un contrôle}
+\label{box:17d8b0f3c65e}
+\begin{enumerate}
+    \item \textbf{Un nom.} Le même dossier porte le même nom dans tous les projets. Un
+    synonyme est un écart.
+    \item \textbf{Une place.} Si deux endroits conviennent à un fichier, la règle est mal
+    écrite.
+    \item \textbf{Une fiche.} Le projet se décrit dans un petit fichier qu'un programme sait
+    lire. L'agent la lit avant d'écrire un chemin.
+    \item \textbf{Un contrôle.} Un programme compare chaque projet au standard. Une règle que
+    rien ne vérifie finit par se perdre.
+\end{enumerate}
+\end{avertissement}
+
+La fiche porte aussi un \emph{niveau}, qui dit jusqu'où le projet suit le standard. Sans lui,
+la règle « tous pareils » est fausse dès le premier jour~: les projets existants ne changent
+pas tous ensemble.
+
+\begin{methode}
+\methodetag{decoupage}{Amener des projets existants au standard}
+\label{box:f20a6e94d71b}
+\begin{enumerate}
+    \item \textbf{Apprendre aux outils les deux formes}, l'ancienne et la nouvelle. Ils
+    choisissent d'après le niveau inscrit dans la fiche.
+    \item \textbf{Déplacer un projet à la fois}, en commençant par le moins utilisé. Le
+    déplacement et ses réparations tiennent dans un seul commit, qui s'annule d'un geste.
+    \item \textbf{Prouver que rien n'a changé}~: mêmes essais, même programme construit, avant
+    et après.
+    \item \textbf{Retirer l'ancienne forme} des outils quand le dernier projet est passé.
+\end{enumerate}
+Un projet ne change jamais de forme en passant, au milieu d'un autre travail.
+\end{methode}
+
+\begin{exemple}
+\exempletag{identite}{Dix-sept projets, quatre niveaux}
+\label{box:6c93e1a7f08d}
+Un atelier de dix-sept projets a gelé son standard en 2026.12~: quarante-deux règles, chacune
+avec son contrôle. Le niveau~0 est celui d'un projet qui n'a pas bougé. Le niveau~1 règle la
+façade~: fiche, règles, documentation, outils. Le niveau~2 déplace le code et les données, et
+n'arrive qu'avec la version suivante de l'application. Le niveau~3, facultatif, range
+l'historique. Le code en service n'a donc pas été touché pour une question de rangement.
+\end{exemple}
+
+Déplacer un dossier casse tout ce qui citait son nom. L'inventaire à faire avant est décrit à
+la méthode~\ref{box:67fbdd4712cb}~; le choix des noms, à la même annexe.
+

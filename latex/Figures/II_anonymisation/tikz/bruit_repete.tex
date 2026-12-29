@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+  \begin{axis}[graphetechnique, scale only axis, width=9.7cm, height=6cm, xmode=log,
+      xmin=1, xmax=500, ymin=0, ymax=10, xtick={1,10,100}, xticklabels={1,10,100},
+      minor xtick={2,3,4,5,6,7,8,9,20,30,40,50,60,70,80,90,200,300,400,500},
+      ytick={0,2,4,6,8,10}, minor y tick num=3, legend pos=north east,
+      xlabel={Demandes répétées [--]}, ylabel={Erreur médiane [personnes]}]
+    \addplot[courbe1, mark=*] table[x=demandes, y=neuf] {Figures/II_anonymisation/data/bruit_repete.dat};
+    \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=square*] table[x=demandes, y=fixe] {Figures/II_anonymisation/data/bruit_repete.dat};
+    \legend{bruit neuf à chaque demande, bruit rejoué}
+  \end{axis}
+\end{tikzpicture}

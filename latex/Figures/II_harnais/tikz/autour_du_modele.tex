@@ -1,0 +1,18 @@
+\begin{tikzpicture}[
+    font=\footnotesize, >={Stealth[length=5pt]},
+    bord/.style={draw=black!55, rounded corners=3pt, align=center, text width=2.4cm, minimum height=3.9cm, inner sep=4pt},
+    piece/.style={draw=black!45, fill=white, rounded corners=2pt, align=center, text width=3.7cm, minimum height=0.62cm, inner sep=3pt},
+    mot/.style={font=\scriptsize, align=center}]
+  \node[bord, fill=blue!6] (m) at (0,0) {\textbf{Modèle}\\[2pt]lit un texte, écrit un texte};
+  \node[draw=black!55, fill=orange!8, rounded corners=3pt, minimum width=4.5cm, minimum height=3.9cm] (h) at (6.1,0) {};
+  \node[font=\footnotesize\bfseries] at (6.1,1.6) {Harnais};
+  \node[piece] at (6.1,0.95) {consignes, règles};
+  \node[piece] at (6.1,0.2) {outils et leurs schémas};
+  \node[piece] at (6.1,-0.55) {droits, plafonds, refus};
+  \node[piece] at (6.1,-1.3) {journal, essais, reprise};
+  \node[bord, fill=green!7] (w) at (12.2,0) {\textbf{Machine}\\[2pt]fichiers, programmes, réseau, appareils};
+  \draw[<-] ([yshift=8mm]m.east) -- node[mot, above] {tout le contexte,\\à chaque appel} ([yshift=8mm]h.west);
+  \draw[->] ([yshift=-8mm]m.east) -- node[mot, below] {« lance cet outil »} ([yshift=-8mm]h.west);
+  \draw[->] ([yshift=8mm]h.east) -- node[mot, above] {la commande,\\si elle est permise} ([yshift=8mm]w.west);
+  \draw[<-] ([yshift=-8mm]h.east) -- node[mot, below] {son résultat} ([yshift=-8mm]w.west);
+\end{tikzpicture}

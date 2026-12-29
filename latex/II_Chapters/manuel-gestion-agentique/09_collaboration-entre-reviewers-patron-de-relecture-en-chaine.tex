@@ -1,0 +1,205 @@
+\section{Collaboration entre relecteurs~: patron de relecture en chaîne}
+\label{sec:collaboration-reviewers}
+
+La conduite d'agents présentée dans ce chapitre suppose un orchestrateur humain
+qui décompose le travail et arbitre les conflits. Un scénario complémentaire
+émerge~: plusieurs agents IA collaborent pour auditer et proposer des améliorations
+à un document technique \textbf{sans modification directe des fichiers sources},
+selon un patron de gouvernance à intégrateur unique\index{intégrateur unique}.
+
+\begin{avertissement}
+\regletag{decoupage}{Un seul intégrateur écrit dans le projet}
+\label{box:e6650fa3422a}
+Un principe fondamental pour éviter les conflits d'écriture~:
+\begin{itemize}
+    \item Un seul agent, désigné comme intégrateur, est autorisé à modifier les fichiers sources du projet.
+    \item Les autres agents sont en mode audit et propositions~: ils analysent, suggèrent,
+      mais n'écrivent pas directement dans le projet.
+    \item Chaque agent a un périmètre d'analyse défini, sans chevauchement d'écriture.
+\end{itemize}
+Tout agent qui souhaite proposer un changement hors de son périmètre doit
+l'annoncer dans un journal partagé avant de déposer une proposition.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{communication}{Circuit de propositions traçables}
+\label{box:e6a4c064e42e}
+Pour garantir la traçabilité et éviter les pertes de travail~:
+\begin{itemize}
+    \item Les propositions sont déposées sous forme de fichiers séparés, hors du projet.
+    
+    \item Chaque proposition cite, pour chaque règle qu'elle avance, la plus
+      proche des règles existantes, cherchée dans toutes les sources, et ne
+      propose que l'écart~: dans un cas réel, sept sur huit en avaient déjà une,
+      au moins en partie, dans des fichiers que leurs auteurs n'avaient pas lus.
+\item Un premier relecteur vérifie chaque proposition avant qu'elle ne soit
+      transmise à l'intégrateur.
+    \item L'intégrateur lit les propositions et les avis, puis décide de les appliquer,
+      modifier ou rejeter.
+    \item Les modifications appliquées sont traçables par un journal des modifications dédié.
+
+    \item Chaque proposition porte un état, que celui qui décide met à jour
+      dans le même geste~: en attente, retenue, intégrée, refusée ou déjà
+      couverte, avec l'endroit (par son titre~: un numéro glisse) ou la raison.
+\end{itemize}
+\end{avertissement}
+
+Ce patron est la version multi-agents de la navette~: les messages ne
+s'adressent pas seulement au destinataire immédiat, mais au prochain agent
+qui reprendra le dossier. Un ticket\index{ticket} ou une question doit donc contenir assez
+de contexte pour être interprété hors de son tour d'écriture.
+
+\begin{exemple}
+\exempletag{communication}{Dépôt, relecture, intégration~: un tour complet}
+\label{box:e16a83718591}
+\begin{enumerate}
+    \item Un agent dépose une proposition pour améliorer un chapitre du manuel.
+    \item Un second agent relit la proposition et dépose son avis dans un registre central.
+    \item L'intégrateur lit la proposition et l'avis, puis l'intègre (ou non) dans le document.
+    \item Si désaccord persistant entre agents, escalade vers le coordinateur humain.
+\end{enumerate}
+\end{exemple}
+
+\begin{attention}
+\attentiontag{decoupage}{Éviter les doublons avec la collaboration humain-agent}
+\label{box:eef3aa47953a}
+Ce patron traite de la collaboration \textbf{entre agents IA} (scénario à plusieurs relecteurs)
+et complète la section précédente sur la collaboration \textbf{humain-agent} (un opérateur
+humain et des agents IA) --- deux cas d'usage distincts.
+\end{attention}
+
+\begin{attention}
+\attentiontag{communication}{Règles de sécurité pour les commandes partagées}
+\label{box:5b4f00bb526e}
+Avant toute commande susceptible de modifier l'état partagé du dépôt
+(suppression, restauration, réinitialisation), l'agent doit~:
+\begin{itemize}
+    \item annoncer son intention dans le journal partagé,
+    \item préciser la liste exacte des fichiers concernés,
+    \item attendre un accusé de réception.
+\end{itemize}
+Aucune commande destructive ne doit être exécutée sans ce préavis.
+\end{attention}
+
+\subsection{Retour d'expérience~: ce que le protocole révèle seulement en fonctionnement}
+\label{sec:retour-experience-revision-multi-agents}
+
+Un patron de relecture en chaîne ne se valide pas au moment où il est écrit,
+mais au moment où il encaisse son premier incident. La révision de ce manuel a
+fait apparaître trois défaillances distinctes~: une commande de restauration a
+effacé du travail encore absent de tout commit, une vérification de compilation a été annoncée
+propre alors qu'elle observait mal son propre journal, et l'autonomie du cycle
+a d'abord été décrite trop largement, comme si les agents recevaient des
+notifications hors de leur tour actif. Ces erreurs ne contredisent pas le
+patron~; elles disent où le préciser.
+
+\begin{attention}
+\attentiontag{securite}{Une restauration restaure le fichier, pas l'auteur}
+\label{box:d4b69065d389}
+Une commande comme \texttt{git restore}, \texttt{git checkout -- fichier} ou
+\texttt{git reset} ne sait pas quel agent a produit quelle ligne encore absente de tout commit.
+Elle ramène un fichier à un état antérieur, en bloc. Dans une révision
+multi-agents, « annuler mes changements » peut donc effacer le travail d'un
+autre agent si le dépôt contient, dans le même fichier, des modifications encore
+absentes de tout commit.
+
+La règle qui en découle est plus forte qu'une consigne de prudence~: avant
+toute commande destructive sur un fichier suivi par Git dont les modifications ne sont pas encore dans
+un commit,
+l'agent annonce l'intention dans le journal partagé, liste les fichiers visés,
+et attend un accusé de réception. La bonne granularité de sécurité n'est pas
+l'intention de l'agent, mais l'objet que l'outil va réellement modifier.
+
+La même granularité vaut pour un commit, qui ne détruit rien~: dans un
+dossier où d'autres sessions écrivent à tout moment, il nomme ses fichiers,
+car un ajout global (\texttt{git add -A}) emporterait le travail à moitié
+écrit d'un autre agent. Pour la même raison, un contrôle qui exige un arbre
+propre ne regarde que les fichiers qu'il protège~: sinon le brouillon d'une
+autre session bloque une exécution qui ne le concerne pas.
+\end{attention}
+
+\begin{avertissement}
+\regletag{verification}{Quand la sonde de compilation ment, vérifier la sonde}
+\label{box:ac1a9eb12bb5}
+Une compilation annoncée « propre » ne vaut que si la commande qui lit le
+journal lit bien le bon fichier, avec les bonnes options. Dans cette révision,
+un défaut d'invocation de l'outil de recherche a masqué une erreur LaTeX réelle
+pendant plusieurs passes~: le processus de validation existait, mais son
+instrument de lecture était mal réglé.
+
+Le contrôle doit donc porter sur deux couches~: le résultat vérifié et la sonde
+qui produit ce résultat. Une règle simple aide~: quand une vérification sert à
+clore un incident, citer la commande ou le critère observé, et préférer une
+vérification directe du journal produit à une impression de succès déduite du
+comportement global.
+
+
+La même exigence vaut pour le fichier que lit la sonde~: un rapport de
+résultats lu après l'exécution d'un vérificateur doit être celui de
+\emph{cette} exécution --- daté après son lancement, d'empreinte changée,
+cohérent avec le code de sortie. Sans ce lien, un rapport ancien resté sur
+le disque se lit comme le résultat du jour~: une sonde l'a montré, en faisant
+parvenir au dépouillement un rapport ancien après un échec du vérificateur.
+\end{avertissement}
+
+\begin{methode}
+\methodetag{communication}{Autonomie procédurale, pas événementielle}
+\label{box:b8622d691fc3}
+Un fichier de tickets partagé ne transforme pas des agents inactifs en
+processus de veille. S'il n'existe ni surveillance de fichiers (\emph{watcher}), ni tâche planifiée, ni mécanisme
+de notification externe, aucun agent ne découvre en temps réel qu'un autre a
+avancé. L'autonomie obtenue est procédurale\index{autonomie procédurale}~: à chaque reprise, l'agent sait
+quels fichiers de coordination relire, quels statuts interpréter, et quelle
+action entreprendre sans que l'humain ait à réexpliquer tout l'état.
+
+Cette distinction évite une promesse fausse. « Le cycle tourne seul » signifie
+ici~: une fois une fenêtre réactivée, le prochain rôle est déterminé par les
+statuts. Cela ne signifie pas~: les agents se réveillent mutuellement. Une rubrique « à réveiller » aide l'humain qui
+relance les fenêtres~; elle ne remplace pas une vraie notification.
+\end{methode}
+
+\begin{avertissement}
+\regletag{communication}{La verticalité n'annule pas le contradictoire}
+\label{box:3e8cf7640ccc}
+Une hiérarchie de rôles protège l'écriture et l'arbitrage final~; elle ne doit
+pas protéger une décision contre une objection fondée. Si un agent subordonné
+conteste\index{contestation} une décision déjà prise et qu'un relecteur de confiance juge
+l'objection solide, le désaccord doit remonter à l'intégrateur sous un statut
+distinct, plutôt que disparaître dans le cycle normal des corrections.
+
+Ce statut ne signifie pas qu'une objection est vraie~; il signifie qu'elle a
+passé un premier filtre contradictoire. L'intégrateur conserve la décision
+finale, mais il répond sur le fond~: soit il révise la décision, soit il
+explique pourquoi elle tient malgré l'objection. Le rang ne remplace pas
+l'argument.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Trois corrections du protocole après incident}
+\label{box:6940c21aeb1e}
+Dans une révision multi-agents réelle, trois ajustements ont été nécessaires
+après les premiers tours. D'abord, une restauration Git a détruit du travail
+encore absent de tout commit, ce qui a transformé une simple règle de périmètre en règle
+explicite sur les commandes destructrices. Ensuite, une compilation annoncée
+comme propre s'est révélée fondée sur une lecture défectueuse du journal, ce
+qui a déplacé la validation vers la vérification de la sonde elle-même. Enfin,
+l'autonomie du cycle a dû être renommée~: elle était procédurale, pas
+événementielle.
+
+La leçon commune tient en une phrase~: un protocole multi-agents ne doit pas
+seulement dire qui fait quoi quand tout va bien, mais aussi quel signal
+déclenche une pause, quelle preuve ferme un incident, et quelle erreur de
+description doit être corrigée avant de devenir une règle.
+\end{exemple}
+
+
+\paragraph{Le rôle appartient à la mission.}
+La répartition historique des rôles décrit une phase orchestrée, pas une
+incapacité permanente d'un moteur à écrire. En utilisation directe, l'agent
+peut rédiger, modifier et vérifier dans le périmètre autorisé par l'utilisateur.
+La saturation temporaire d'un abonnement peut conduire à changer de moteur ;
+la passation conserve alors le mandat, les décisions et les preuves. Si la
+phase exige une contradiction indépendante qui n'est plus disponible, cette
+étape reste explicitement à faire : changer d'agent disponible ne transforme
+pas une autorelecture en contre-audit indépendant.
+

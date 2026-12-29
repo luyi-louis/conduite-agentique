@@ -1,0 +1,39 @@
+\section{Évaluer la récupération}
+\label{sec:rag-evaluation}
+
+Cette section est un squelette : elle fixe la méthode d'évaluation avant
+l'outil, comme le chapitre~\ref{chap:audit-code} a écrit ses contrôles avant
+de corriger, mais aucune des mesures qu'elle appelle n'existe encore.
+
+Le principe est indépendant de tout moteur. On constitue à la main un
+\textbf{jeu de questions-or}\index{jeu de questions-or} : des questions dont on sait, pour les avoir
+localisées soi-même, quel fragment du corpus porte la réponse. On mesure alors
+deux choses : la récupération ramène-t-elle le bon fragment parmi les $k$
+premiers (rappel\index{rappel} à $k$ fragments), et à quel rang. Le jeu s'écrit \emph{avant}
+de construire l'index, par la même discipline que le jeu de questions du
+manuel d'audit : un jeu écrit après coup épouse les forces de l'outil qu'il
+prétend juger.
+
+L'évaluation doit aussi séparer deux échecs que le score agrège : la question
+dont la réponse est dans le corpus mais que l'index n'a pas ramenée, et la
+question dont la réponse n'est pas dans le corpus. C'est la distinction du
+catalogue publiable de l'audit --- « rien trouvé » n'est pas « pas
+cherché » --- transposée à la récupération.
+
+\begin{attention}
+\attentiontag{perimetre}{Un silence de l'index n'est pas une absence du corpus}
+\label{box:fb562387189b}
+Quand la récupération ne ramène rien d'utile\index{silence de l'index}, deux états sont possibles : le
+corpus ne contient pas la réponse, ou il la contient et l'index l'a manquée.
+Un système qui ne distingue pas les deux transforme chaque défaut d'indexation
+en fausse certitude d'absence --- la faille~1 de l'audit, conclure sur ce
+qu'on n'a pas lu, sous sa forme la plus industrielle. L'évaluation doit
+compter ces deux échecs séparément, et le système en production doit publier
+son périmètre d'ingestion pour que le premier état soit vérifiable.
+\end{attention}
+
+\textbf{[À MESURER : rappel à $k$ fragments et rang moyen de la bonne source
+sur le jeu de questions-or, dans les quatre configurations du
+tableau~\ref{tab:rag-programme} --- corpus standardisé ou non, découpe
+déclarée ou naïve. Aucun chiffre n'existe à ce jour.]}
+

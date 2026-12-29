@@ -1,0 +1,23 @@
+\begin{tikzpicture}[
+    font=\footnotesize, >={Stealth[length=5pt]},
+    tete/.style={font=\small\bfseries, align=center, text width=4.2cm},
+    geste/.style={draw=black!55, rounded corners=3pt, align=center, text width=4.0cm, minimum height=0.95cm, inner sep=3pt},
+    mot/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+  \node[tete] at (0,0.95) {Projet A\\\mdseries écrit le fichier d'échange};
+  \node[tete] at (9.4,0.95) {Projet B\\\mdseries lit le fichier d'échange};
+  \draw[black!30, line width=0.8pt] (0,0.1) -- (0,-8.6);
+  \draw[black!30, line width=0.8pt] (9.4,0.1) -- (9.4,-8.6);
+  \node[geste, fill=blue!6] (a1) at (0,-0.6) {Annonce le format 2, avec un fichier d'exemple};
+  \node[geste, fill=orange!10] (b1) at (9.4,-1.7) {Répond point par point~: oui, oui mais, non};
+  \node[geste, fill=blue!6] (a2) at (0,-3.0) {Corrige l'annonce};
+  \node[geste, fill=orange!10] (b2) at (9.4,-4.1) {Sait lire 1 et 2~; refuse 3};
+  \node[geste, fill=blue!6] (a3) at (0,-5.4) {Se met à écrire le format 2};
+  \node[geste, fill=orange!10] (b3) at (9.4,-6.5) {Essaie sur un vrai fichier};
+  \node[geste, fill=blue!6] (a4) at (0,-7.8) {Clôt le point~; le format 1 aura une date de fin};
+  \draw[->] (a1.east) -- node[mot] {tour 1} (b1.west);
+  \draw[->] (b1.west) -- node[mot] {tour 2} (a2.east);
+  \draw[->] (a2.east) -- node[mot] {tour 3} (b2.west);
+  \draw[->] (b2.west) -- node[mot] {tour 4~: la version qui sait lire} (a3.east);
+  \draw[->] (a3.east) -- node[mot] {tour 5~: la version qui écrit} (b3.west);
+  \draw[->] (b3.west) -- node[mot] {tour 6~: le résultat de l'essai} (a4.east);
+\end{tikzpicture}

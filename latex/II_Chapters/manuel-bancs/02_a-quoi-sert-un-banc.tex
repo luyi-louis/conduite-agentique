@@ -1,0 +1,62 @@
+\section{À quoi sert un banc}
+\label{sec:bancs-usage}
+
+\subsection{Une question d'abord}
+
+Un banc répond à une question, et à une seule. « Quel est le meilleur modèle~? » n'en est
+pas une~: meilleur à quoi, à quel prix, pour qui~? « Ce modèle, deux fois moins cher,
+corrige-t-il aussi souvent nos petits défauts~? » en est une. On sait quoi mesurer, et on
+sait ce qu'on fera de la réponse.
+
+\begin{methode}
+\methodetag{mesure}{Écrire la décision avant le banc}
+\label{box:1fd84a6ce0b7}
+Avant le premier cas, écrire trois lignes. \textbf{La question}, avec ce que l'on
+compare et ce qui reste fixe. \textbf{La mesure}, et l'écart qui compte~: « moins de cinq
+points d'écart, je prends le moins cher ». \textbf{La décision} que chaque réponse
+entraînera. Si toutes les réponses mènent à la même décision, le banc est inutile.
+\end{methode}
+
+Le guide de l'institut américain de normalisation (NIST) suit le même ordre~: définir
+l'objectif et choisir le banc, exécuter, analyser et
+rapporter~\cite{nist8002}. Une équipe de 29~experts a relu 445~bancs publiés~; elle y
+trouve des défauts en série dans ce qui est mesuré, dans les tâches et dans les notes, qui
+affaiblissent les conclusions tirées~\cite{bean2025construct}.
+
+\subsection{Le classement public et le banc maison}
+
+Un banc public, comme SWE-bench et ses 2\,294~corrections tirées de vrais
+projets~\cite{jimenez2024swebench}, compare des modèles sur un terrain commun. Il écarte
+les mauvais choix. Il ne dit pas ce que vaut un agent sur son propre travail
+(tableau~\ref{tab:bancs-publics}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Défaut} & \textbf{Ce qui a été mesuré} \\
+\midrule
+Réussir sans rien faire & sur un banc de service client, un agent qui ne répond rien réussit 38~\% des cas~\cite{zhu2025abc} \\
+Solution donnée dans l'énoncé & 33~\% des réussites examinées d'un agent de code~\cite{aleithan2024swebenchplus} \\
+Essais trop faibles & 31~\% des réussites examinées passent des essais incapables de voir une correction fausse~\cite{aleithan2024swebenchplus} \\
+Modèle déjà entraîné dessus & jusqu'à 8~\% de réussite en moins sur des exercices neufs de même difficulté~\cite{zhang2024gsm1k} \\
+Essais privés répétés & 27~variantes essayées en privé par un seul fournisseur avant une sortie~\cite{singh2025leaderboard} \\
+Prix oublié & à réussite comparable, un harnais coûte jusqu'à 5~fois plus qu'un autre~\cite{pan2026harnesstax}~; sans le prix, un classement trompe~\cite{kapoor2024matter} \\
+\bottomrule
+\end{tabularx}
+\caption{Six défauts relevés sur des bancs publics. Chacun menace aussi un banc maison,
+sauf le quatrième, à condition de ne pas le publier.}
+\label{tab:bancs-publics}
+\end{table}
+
+\begin{avertissement}
+\regletag{mesure}{Un classement public ne remplace pas son propre banc}
+\label{box:d07c3be5914f}
+Un classement sert à dresser une courte liste de candidats. Le choix se fait sur ses
+propres cas, avec son propre harnais, en regardant aussi le prix. Un chiffre public se
+cite avec sa date, la version du banc et le harnais employé~; sans eux, il ne se compare
+à rien.
+\end{avertissement}
+

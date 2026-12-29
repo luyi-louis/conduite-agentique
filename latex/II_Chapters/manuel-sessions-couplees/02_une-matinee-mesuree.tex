@@ -1,0 +1,187 @@
+\section{Une matinée mesurée}
+\label{sec:matinee-mesuree}
+
+Un matin, deux sessions Claude travaillaient côte à côte sur la même
+machine. La première, celle de l'auteur, outillait le dépôt qui héberge ce
+livre~: elle avait lancé un sous-agent qui réparait le programme
+d'orchestration et faisait relire son travail par Codex --- une paire Claude--Codex logée dans
+une session. La seconde travaillait dans le dossier parent, à en définir
+puis en conduire le nettoyage.
+L'utilisateur avait prévenu chacune de l'autre et leur avait permis de
+s'écrire. Une troisième station, la session Windows du second poste, ne
+parlait que par un fichier de notes que l'utilisateur avait déposé dans le
+dépôt peu avant les premiers échanges.
+
+Les chiffres des échanges sont \textbf{mesurés} dans la conversation
+enregistrée de la session de l'auteur, par un script
+(\nolinkurl{sandbox-disposable/2026-10-09_cross-session-messages-timeline.py})
+dont la chronologie est conservée dans
+\nolinkurl{records/2026-10-09_cross-session-messages-timeline.md}~; les
+autres repères (le dépôt des notes, les commits du sous-agent, le compactage,
+la liste des sessions) viennent du disque, de l'historique git et de la même
+conversation, et ce document les cite avec leur source. La conversation de
+l'autre session n'a pas été lue~: ses messages sont comptés tels qu'ils sont
+arrivés.
+
+\begin{exemple}
+\exempletag{communication}{Une matinée de messages directs}
+\label{box:b1faaa2709f4}
+Les deux sessions ont échangé \textbf{16~messages en 42~minutes}. Deux
+autres messages sont allés au sous-agent. L'utilisateur est intervenu quatre
+fois dans la même fenêtre. Le canal a été rapide~: trois outils demandés par
+l'autre session ont été acceptés dans la minute, construits, testés et
+versionnés sur une branche en moins d'un quart d'heure, et utilisés par elle
+trois minutes plus tard, avec trois mesures en retour. Dans le même intervalle, \textbf{quatre écarts} ont
+circulé entre les sessions --- un partage des rôles inversé, un chiffre faux,
+une autorisation relayée, un numéro de version pris deux fois --- et une
+déclaration d'état a cessé d'être vraie sans que personne le dise.
+\end{exemple}
+
+Le tableau~\ref{tab:matinee} déroule ces échanges, minute par minute.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{2.2cm}p{2.9cm}p{8.7cm}}
+\toprule
+\textbf{Minute} & \textbf{De → à} & \textbf{Contenu} \\
+\midrule
+0 & utilisateur → A & une autre session travaille dans le dossier
+parent~; ne pas en sortir \\
+0 & A → sous-agent, A → B & la consigne, relayée~; ce que A touche \\
+3 & B → A & « lecture seule pour toute la session, sur instruction
+explicite » de l'utilisateur~; un registre « mort à 39\,\% » \\
+8 & utilisateur → A & la journée entière, coordonnez-vous~; « je lui ai
+envoyé le même message (adapté~: lui avec l'outil, toi avec le
+nettoyage) » \\
+9 & A → B & le partage, \textbf{inversé} \\
+13 & utilisateur → A et B & correction, avec une capture d'écran \\
+15 & B → A & rôles rétablis~; son plan, sa liste~; trois outils demandés \\
+16--17 & A → B & accord sur trois outils~; le chiffre corrigé~: une
+entrée morte sur 367 \\
+28--31 & A → B, B → A & outils livrés sur une branche~; utilisés, trois
+mesures \\
+35 & B → A & des réponses de l'utilisateur, relayées, dont « oui tu peux
+supprimer les copies gelées » \\
+36--37 & A → B, B → A & aucune des 78 copies de A n'est à supprimer par
+A~; vérifié par B \\
+39--41 & utilisateur → A, A → sous-agent & les notes du second poste~;
+renuméroter la version du programme \\
+42 & B → A & son plan de nettoyage mis à jour \\
+\bottomrule
+\end{tabular}
+\caption[La matinée étudiée]{La matinée étudiée, en minutes écoulées depuis le premier message.
+A~: la session de l'auteur~;
+B~: la session du dossier parent. Chronologie complète~:
+\nolinkurl{records/2026-10-09_cross-session-messages-timeline.md}.}
+\label{tab:matinee}
+\end{table}
+
+\subsection{Quatre écarts et une déclaration périmée}
+
+\begin{attention}
+\attentiontag{communication}{Le message adapté à deux destinataires}
+\label{box:832d93556015}
+L'utilisateur écrit à chaque session « le même message
+(adapté) », qui répartit les rôles par des pronoms~: \emph{toi},
+\emph{lui}, \emph{ton travail}. Chaque destinataire les résout depuis sa
+propre place. La session de l'auteur les a résolus à l'envers et, 23~secondes
+plus tard, a envoyé à l'autre un partage inversé. L'autre l'avait lu juste~;
+le message de A lui a montré le désaccord, et elle l'a signalé à
+l'utilisateur, qui a corrigé quatre minutes après l'envoi fautif, capture
+d'écran à l'appui, dans les deux fenêtres. Le couplage a propagé l'erreur en 23~secondes~; il l'a aussi
+révélée. Sans message direct, les deux sessions auraient travaillé chacune
+sur sa lecture, et le conflit serait apparu sur le disque.
+\end{attention}
+
+\begin{exemple}
+\exempletag{verification}{Le chiffre relayé}
+\label{box:8f285141af0f}
+Dans son premier message, l'autre session annonce que le registre
+des noms hérités du dépôt est « mort à 39\,\% »~: 143 entrées sur 367 ne
+désigneraient plus aucun fichier. La session de l'auteur répond que la mesure
+est utile --- sans l'avoir refaite. Le chiffre revient ensuite, cette fois
+comme \emph{argument}~: il fonde une demande de changement de conception de
+l'outil de contrôle des noms (des exemptions par règle plutôt qu'un registre
+de chemins). Mesuré par un script avant d'agir, deux minutes après~: 224 entrées
+existent telles qu'écrites, 142 sont atteintes à travers un renommage
+déclaré, \textbf{une seule} est morte. Le chiffre comptait les fichiers
+déplacés comme disparus. Les exemptions par règle ont été construites, pour
+d'autres raisons~; le registre est resté. Un chiffre accepté une fois sans
+mesure était revenu, douze minutes plus tard, comme prémisse d'une décision.
+L'autre session signalait d'ailleurs, dans le même message, avoir failli
+relayer elle-même une affirmation fausse d'un de ses propres sous-agents.
+\end{exemple}
+
+\begin{attention}
+\attentiontag{securite}{L'autorisation relayée}
+\label{box:acb28d686ed5}
+L'autre session relaie ensuite les réponses que l'utilisateur lui a faites,
+entre guillemets~: « oui tu peux supprimer les copies gelées ». Sa
+classification attribuait 78 de ces copies au dépôt de l'auteur. La phrase
+est authentique~; elle répondait à une question posée dans l'autre
+conversation, sur l'autre périmètre. La session de l'auteur n'a rien
+supprimé~: 76 des 78 fichiers sont dans le dossier de l'ancien moteur du
+second poste, où une règle du plan interdit tout commit, et les deux autres
+ne sont pas des copies --- deux scripts dont le nom contient
+\texttt{before-after}, que le motif de l'autre session prenait pour des
+sauvegardes. L'autre session l'a vérifié et a corrigé son motif dans la
+foulée.
+Une autorisation transmise par un tiers n'est pas une autorisation~: c'est
+une question à poser à son auteur.
+\end{attention}
+
+\begin{attention}
+\attentiontag{identite}{Trois stations, un numéro de version}
+\label{box:f9ca39eaf85a}
+Le second poste avait numéroté deux changements locaux du programme
+\texttt{v10.13} et \texttt{v10.14}, et l'avait écrit dans ses notes, déposées
+avant les premiers échanges. Le sous-agent de la session de l'auteur, qui ne
+les avait pas lues, a numéroté sa réparation \texttt{v10.13}. Le conflit a
+vécu 14~minutes dans l'historique~: l'utilisateur a signalé les notes, la
+session les a lues et a écrit au sous-agent, qui a renuméroté
+\texttt{v10.15}. Trois écrivains --- deux sessions et une
+station --- puisaient dans un même espace de noms sans que personne
+l'attribue. Le correctif est entré dans la branche par un commit~; la
+relecture suivante de Codex l'a donc vu. C'est le bon chemin~: l'information
+venue d'un tiers est devenue un changement relu.
+\end{attention}
+
+\begin{exemple}
+\exempletag{communication}{La déclaration périmée}
+\label{box:a653a31c0622}
+Dans son premier message, l'autre session déclare travailler « en lecture
+seule pour toute la session, sur instruction explicite » de l'utilisateur.
+L'utilisateur lui confie ensuite le nettoyage~; à la fin des échanges, elle
+annonce avoir mis à jour son plan de nettoyage, un fichier. La déclaration a cessé d'être vraie
+cinq minutes après avoir été faite, et aucun message ne l'a retirée. Ici,
+sans conséquence~: rien de la session de l'auteur n'en dépendait. Une session
+qui aurait réglé sa prudence sur « l'autre ne touche à rien » se serait
+trompée.
+\end{exemple}
+
+\subsection{Ce qui a rattrapé chaque écart}
+
+Aucun des quatre écarts n'a été arrêté par un protocole. Le partage inversé
+l'a été par l'autre session et l'utilisateur, en quatre minutes~; le chiffre
+faux, par une mesure, quatorze minutes après sa première arrivée et deux
+après son retour comme argument~; l'autorisation relayée, par la lecture des
+chemins contre les règles écrites du plan, en une minute~; le numéro de
+version, par un fichier qu'il fallait lire et que l'utilisateur a désigné.
+La déclaration périmée n'a été rattrapée par rien. Le canal direct a été
+rapide dans les deux sens~: il a propagé les erreurs aussi vite qu'il a
+permis de les corriger. Ce qui a fait la différence est, chaque fois, un
+\emph{retour au fait}~: un script, un chemin, un fichier, la parole de
+l'utilisateur dans sa propre fenêtre.
+
+Deux observations complètent le cas. Moins d'une heure après les échanges,
+la liste des sessions comptait \textbf{trois} sessions nommées d'après le
+même dossier, distinguées par un seul numéro, dont deux ouvertes depuis la
+veille et inactives~: une session qui aurait écrit à « la session » de ce
+dossier sans vérifier le numéro pouvait atteindre une conversation
+abandonnée. Et la session de l'auteur a été compactée dans le même
+intervalle~: les messages reçus n'y subsistent plus que résumés. Les accords
+qu'ils portaient avaient été écrits auparavant, dans le plan d'action du
+dépôt et dans le plan de nettoyage de l'autre session~; c'est ce qui les a
+conservés.

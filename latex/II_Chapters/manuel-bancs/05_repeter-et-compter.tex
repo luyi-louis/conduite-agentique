@@ -1,0 +1,114 @@
+\section{Répéter et compter}
+\label{sec:bancs-compter}
+
+\subsection{Réussir une fois, réussir toujours}
+
+Le même agent, sur le même cas, réussit un jour et échoue le lendemain. Un seul essai par
+cas ne mesure donc presque rien. On en fait plusieurs, trois au moins, et l'on compte
+deux choses différentes~:
+
+\begin{itemize}
+    \item \textbf{au moins une réussite}~: ce que l'agent \emph{sait} faire, si une
+    personne trie ses réponses~;
+    \item \textbf{toutes réussies}~: ce qu'on peut lui \emph{confier} sans regarder.
+\end{itemize}
+
+L'écart entre les deux est grand. Avec une probabilité $p$ de réussir un essai, et des
+essais indépendants, celle d'en réussir $k$ de suite est $p^k$. Un agent qui réussit neuf
+fois sur dix n'enchaîne cinq réussites que 59~fois sur cent
+(figure~\ref{fig:tous-essais}). Sur un banc de service client, des agents parmi les
+meilleurs de 2024 passaient sous 25~\% dès qu'on leur demandait huit réussites de
+suite~\cite{yao2024taubench}.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_bancs/tikz/tous_les_essais.tex}
+\caption{Probabilité de réussir tous les essais d'un cas en fonction de leur nombre, pour
+quatre taux de réussite par essai. Calcul $p^k$, essais supposés indépendants.}
+\label{fig:tous-essais}
+\end{figure}
+
+\subsection{L'incertitude s'écrit à côté du chiffre}
+
+Un taux mesuré sur peu de cas est très flou (tableau~\ref{tab:wilson}). Avec dix cas, « 80~\% »
+veut dire « entre la moitié et presque tous ».
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{Cas réussis} & \textbf{Taux mesuré [\%]} & \textbf{Intervalle à 95~\% [\%]} \\
+\midrule
+8 sur 10 & 80 & 49 à 94 \\
+24 sur 30 & 80 & 63 à 90 \\
+80 sur 100 & 80 & 71 à 87 \\
+800 sur 1\,000 & 80 & 77 à 82 \\
+\bottomrule
+\end{tabular}
+\caption{Le même taux, quatre incertitudes. Intervalle de Wilson, un essai par cas.}
+\label{tab:wilson}
+\end{table}
+
+L'intervalle de Wilson est celui qu'il faut prendre pour un taux~: il reste juste avec
+peu de cas, et près de 0 ou de 100~\%. Quelques lignes suffisent (extrait~\ref{lst:wilson})~:
+
+\begin{lstlisting}[style=py, label={lst:wilson}, caption={L'intervalle de Wilson à 95~\%, pour un nombre de réussites et un nombre de cas.}]
+from math import sqrt
+
+def wilson(reussites, cas, z=1.96):
+    taux = reussites / cas
+    centre = (taux + z**2 / (2 * cas)) / (1 + z**2 / cas)
+    demi = z * sqrt(taux * (1 - taux) / cas + z**2 / (4 * cas**2)) / (1 + z**2 / cas)
+    return centre - demi, centre + demi
+
+wilson(8, 10)      # (0.49, 0.94)
+\end{lstlisting}
+
+\begin{attention}
+\attentiontag{mesure}{Dix essais d'un cas ne font pas dix cas}
+\label{box:7e01b9d5c3fa}
+Rejouer dix fois les mêmes vingt cas donne deux cents essais, pas deux cents cas. Les
+essais d'un même cas se ressemblent, comme se ressemblent plusieurs cas tirés du même
+projet. Compter deux cents ferait croire à une précision qu'on n'a pas~: sur des bancs
+réels, l'incertitude calculée ainsi est jusqu'à trois fois trop
+petite~\cite{miller2024errorbars}. On calcule d'abord un résultat par cas, puis
+l'intervalle sur les cas.
+\end{attention}
+
+\subsection{Comparer deux agents}
+
+Faire passer les mêmes cas aux deux agents, puis ne regarder que ceux où ils
+\emph{diffèrent}. Les cas réussis par les deux, ou ratés par les deux, ne départagent
+personne. Si les agents se valent, chaque désaccord penche d'un côté ou de l'autre comme
+une pièce tombe sur pile ou face.
+
+\begin{exemple}
+\exempletag{mesure}{Trois points d'écart, et rien à en dire}
+\label{box:a83d5f0c16e9}
+Cent cas. L'agent A en réussit 83, l'agent B~80. Ils ne diffèrent que sur onze~: A en
+gagne sept, B quatre. Une pièce lancée onze fois donne un partage au moins aussi inégal
+plus d'une fois sur deux ($p = 0{,}55$). Le banc ne départage pas A et B. Si A en avait
+gagné dix et B un, le hasard n'y arriverait qu'une fois sur cent~: là, il y aurait un
+écart.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{mesure}{Rejouer le même agent avant d'en comparer deux}
+\label{box:2ed94b76f0a8}
+Avant de comparer A et B, faire passer A deux fois, sans rien changer. L'écart entre A et
+lui-même est le bruit de l'instrument. Un écart entre A et B qui ne le dépasse pas n'est
+pas un résultat, et s'écrit « pas de différence vue », avec la plus petite différence que
+le banc aurait pu voir.
+\end{avertissement}
+
+Ce témoin change des conclusions. Dix exécutions du même agent, sans aucune modification,
+s'étalent déjà sur six points d'un banc connu. Et quand on change de harnais, à peu près
+autant de cas basculent que si l'on avait seulement relancé le
+même~\cite{liu2026harnessbuy}.
+
+Reste à savoir combien de cas il faut. Pour voir un écart de cinq points autour de
+80~\%, quatre fois sur cinq, il faut environ mille cas par agent si les cas sont
+différents~; nettement moins si ce sont les mêmes, comparés un à un. Un banc de vingt cas
+voit les catastrophes, pas les progrès.
+

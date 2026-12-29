@@ -1,0 +1,28 @@
+\section{Contexte}
+
+Déléguer\index{délégation} une tâche à un agent de code change trois choses à la fois, et la
+plupart des outils n'en surveillent qu'une.
+
+La première est le \textbf{coût}\index{coût}~: un agent consomme des jetons\index{jeton} facturés et
+de la bande passante\index{bande passante} réelle, et les deux grandeurs ne sont pas
+proportionnelles. Un tableau de bord qui ne compte que les jetons voit une
+session comme une autre~; celle qui a fait relire 400~millions de jetons de
+cache pour 2~millions de jetons produits n'est pas la même dépense qu'une
+session courte, et rien ne le dit sans instrumenter la couche réseau.
+
+La seconde est la \textbf{confiance}\index{confiance}~: un agent produit du code fluide, qui
+compile et qui « a l'air juste » --- ce qui n'est pas la même chose
+qu'être correct. Un fichier HTML de 4~méga-octets peut afficher
+« conforme » après un audit qui n'a en réalité lu que 2,5~\% de son
+contenu, si personne n'a d'abord publié ce que l'audit couvrait vraiment.
+
+La troisième est l'\textbf{échelle}\index{échelle}~: rien n'empêche de lancer, non pas un
+agent, mais onze, sur dix-huit tâches à la fois. Ce qui protège d'un agent
+contre lui-même (relire son propre travail) ne protège pas contre le
+conflit\index{conflit d'écriture concurrente} entre deux agents qui écrivent au même endroit au même instant, ou
+contre l'accès --- même par maladresse --- à du matériel physique
+(un banc de test\index{banc de test}, une machine en marche).
+
+Aucune des trois ne se règle pendant que l'agent travaille. Le coût, la confiance et l'échelle se
+préparent avant, et se vérifient après.
+

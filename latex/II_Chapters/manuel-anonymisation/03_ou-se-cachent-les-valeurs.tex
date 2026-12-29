@@ -1,0 +1,253 @@
+\section{Où se cachent les valeurs}
+\label{sec:anon-cachettes}
+
+Un document de bureau n'est pas un texte~: c'est une archive, un paquet de petits
+fichiers compressés. Le texte des pages est l'un d'eux. Les commentaires, l'auteur,
+les feuilles masquées, les anciennes versions en sont d'autres. Une valeur peut
+donc être dans le document sans se voir à l'écran. Ce chapitre nomme
+\emph{cachette}\index{cachette (document)} un tel endroit. La question « ce nom
+est-il dans ce fichier~? » n'a de réponse que si l'on dit quels endroits ont été
+ouverts.
+
+\subsection{Une expérience~: cacher des valeurs, et compter celles qu'on retrouve}
+\label{sec:anon-experience}
+
+Pour savoir ce qu'un thermomètre indique vraiment, on le plonge dans la glace
+fondante, dont on connaît la température. Une recherche s'éprouve de la même façon~:
+on cache soi-même une valeur à un endroit connu, et l'on regarde si elle la trouve.
+
+Cette section raconte une telle expérience, faite une fois, pour ce livre. Les quatre
+étapes qui suivent en sont le protocole~: elles disent ce qui \emph{a été fait}. Le lecteur
+n'a rien à refaire~; la méthode~\ref{box:f31992487fb5}, à la fin de cette section, en tire la
+marche à suivre pour son propre programme.
+
+\begin{enumerate}
+    \item On a \textbf{inventé} deux valeurs~: un nom de personne et un code de produit.
+    \item On a \textbf{fabriqué} 69~fichiers. Chacun contient ces valeurs à un seul
+          endroit, jamais le même~: un commentaire dans le premier, une feuille
+          masquée dans le deuxième, et ainsi de suite.
+    \item On a \textbf{ajouté} cinq fichiers témoins, sans aucune valeur~: une alerte
+          sur l'un d'eux serait une fausse alerte.
+    \item On a \textbf{lancé} sur ces fichiers trois façons de chercher, et compté
+          combien de cachettes chacune voyait.
+\end{enumerate}
+
+Les trois façons de chercher vont de la plus simple à la plus complète~:
+
+\begin{itemize}
+    \item \textbf{les octets}~: lire le fichier tel qu'il est sur le disque, sans
+          le décompresser, et y chercher le mot~;
+    \item \textbf{le texte visible}~: demander son texte au document par les
+          bibliothèques Python usuelles, comme on le lirait à l'écran~;
+    \item \textbf{toutes les parties}~: ouvrir l'archive et chercher dans chacun
+          des fichiers qu'elle contient.
+\end{itemize}
+
+Le tableau~\ref{tab:anon-cachettes} donne le résultat. Il se lit ainsi, sur sa première
+ligne~: 17~fichiers Word cachaient une valeur~; lire les octets n'en a révélé aucune, puisque le
+fichier est compressé~; le texte visible en a révélé quatre~; ouvrir toutes les parties, seize.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \textbf{Cachettes} & \multicolumn{3}{c}{\textbf{Cachettes vues en cherchant dans}} \\
+\textbf{Format} & \textbf{plantées} & \textbf{les octets} & \textbf{le texte visible} & \textbf{toutes les parties} \\
+\midrule
+Word         & 17 & 0 & 4  & 16 \\
+Excel        & 14 & 0 & 2  & 14 \\
+PowerPoint   & 11 & 0 & 5  & 11 \\
+PDF          & 11 & 4 & 3  & 10 \\
+Texte brut   & 13 & 4 & 4  & 13 \\
+Image        & 3  & 1 & 0  & 2 \\
+\midrule
+\textbf{Total} & \textbf{69} & \textbf{9} & \textbf{18} & \textbf{66} \\
+\bottomrule
+\end{tabular}
+\caption{Ce que voit chaque façon de chercher (mesuré en 2026.12). Les trois
+cachettes qui manquent à la dernière colonne sont des images de texte~: le programme
+ne sait pas les lire, et le dit.}
+\label{tab:anon-cachettes}
+\end{table}
+
+La figure~\ref{fig:cachettes-document} montre pourquoi l'écart est si grand~: les trois recherches
+ne regardent pas le même document.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/cachettes_document.tex}
+\caption{Le même document, vu par les trois façons de chercher. En vert, ce qui est
+lu~; en gris, ce que la recherche ignore sans le dire~; en orange, ce qu'elle déclare
+ne pas savoir lire.}
+\label{fig:cachettes-document}
+\end{figure}
+
+\needspace{14\baselineskip}
+\subsection{La liste des cachettes}
+
+Ce que le texte visible ne montre pas~:
+
+\begin{itemize}
+    \item \textbf{Word}~: en-tête, note de bas de page, commentaire et son
+          auteur, phrase effacée que garde le suivi des modifications,
+          propriétés, zone de texte, texte de remplacement d'une image,
+          adresse d'un lien, classeur inséré dans la page, données jointes~;
+    \item \textbf{Excel}~: feuille masquée, nom de feuille, nom donné à une plage,
+          liste de choix, format de nombre, dernier résultat d'une formule, copie
+          gardée d'un classeur lié, texte qu'aucune case n'utilise plus,
+          réglages de l'imprimante~;
+    \item \textbf{PowerPoint}~: notes de l'orateur, forme dans un groupe,
+          modèle de diapositive, classeur derrière un graphique~;
+    \item \textbf{PDF}~: propriétés, annotation, fichier joint, signet,
+          adresse d'un lien, version précédente gardée dans le fichier~;
+    \item \textbf{partout}~: le \textbf{nom du fichier}.
+\end{itemize}
+
+Cette liste reste ouverte~: un format peut gagner une cachette à chaque version. Deux autres pièges
+tiennent à la façon dont un logiciel enregistre~: il coupe, et il double.
+
+\paragraph{Un mot en plusieurs morceaux.} Word découpe un paragraphe en
+\emph{segments}\index{segment (Word)}, un par changement de mise en forme. Un mot dont la moitié est en gras
+est donc enregistré en deux morceaux, comme dans l'extrait~\ref{lst:segments}. Qui cherche « Dupré »
+dans ce fichier, même décompressé, ne le trouve pas~: il faut d'abord réunir les segments.
+
+\begin{lstlisting}[style=sh, label={lst:segments}, caption={Dans un fichier Word, le nom « Dupré » dont les deux premières lettres sont en gras.}]
+<w:r> <w:rPr><w:b/></w:rPr> <w:t>Du</w:t> </w:r>      premier segment, en gras (b : bold)
+<w:r>                       <w:t>pré</w:t> </w:r>     second segment, sans gras
+\end{lstlisting}
+
+\paragraph{Une valeur en plusieurs exemplaires.} Le même document peut peser bien plus lourd d'un logiciel, ou
+d'un format, à l'autre. Ce poids est un indice~: quelque chose y est en double. Word, quand il
+enregistre une image dans l'un de ses anciens formats, la garde deux fois, dans son format d'origine et dans un
+format plus ancien, le WMF. Microsoft donne l'exemple d'un document de 46~Ko qui passe
+à 1,3~Mo sans que rien n'y ait changé~\cite{msword2005}. Les formats récents ont d'autres doubles
+(tableau~\ref{tab:anon-copies}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ce que l'on voit} & \textbf{Ce que le fichier garde} & \textbf{À quoi sert le double} \\
+\midrule
+une image, dans un ancien format Word (\texttt{.doc}, \texttt{.rtf}) & l'image, et sa copie en WMF~\cite{msword2005} & l'ouvrir dans un logiciel plus ancien \\
+un dessin vectoriel (SVG), dans un \texttt{.docx} & le dessin, et sa copie en pixels (PNG) & le montrer là où le SVG n'est pas compris \\
+une zone de texte, dans un \texttt{.docx} & le même texte, écrit deux fois & l'ouvrir dans un Word plus ancien \\
+une image rognée & l'image entière, partie coupée comprise~\cite{mscrop} & pouvoir annuler le rognage \\
+un tableau croisé dynamique, dans Excel & une copie de toutes les lignes résumées, même si leur feuille est supprimée~\cite{mscache} & recalculer sans la source \\
+la première page d'un \texttt{.odt} & une vignette de cette page & l'aperçu dans l'explorateur de fichiers \\
+\bottomrule
+\end{tabularx}
+\caption{Six doubles que l'écran ne montre pas. Les lignes 2, 3 et~6 ont été vérifiées sur des fichiers
+fabriqués avec LibreOffice~; les autres viennent de la documentation de l'éditeur.}
+\label{tab:anon-copies}
+\end{table}
+
+\begin{attention}
+\attentiontag{securite}{Supprimer ce que l'on voit ne supprime pas son double}
+\label{box:c2e8407d1a96}
+Un logiciel garde des doubles pour sa propre commodité~: version de secours, vignette, image entière sous
+l'image rognée, données derrière un résumé. Effacer l'objet à l'écran les laisse souvent en place. Le programme part
+donc de la \textbf{liste des parties du fichier}, jamais de ce que montre l'écran. Une partie qu'il ne sait pas
+rattacher à quelque chose de visible est retirée, ou fait refuser le fichier.
+\end{attention}
+
+\begin{exemple}
+\exempletag{securite}{Cinq valeurs enregistrées, mille dans le fichier}
+\label{box:f07b3d62ce18}
+Le piège des doubles attend aussi qui enregistre des nombres.
+
+\textbf{La situation.} Un chercheur a un tableau de mille mesures, en Python. Il veut en montrer cinq à un
+collègue, et garder les autres pour lui. Il écrit \texttt{extrait = mesures[0:5]}, puis enregistre
+\texttt{extrait}. À l'écran, \texttt{extrait} contient bien cinq nombres.
+
+\textbf{Ce qui se passe.} Prendre un extrait ne recopie rien~: Python ouvre une fenêtre sur le grand tableau, qui reste entier
+derrière. Tout dépend alors de la bibliothèque. NumPy n'écrit que les cinq nombres. PyTorch écrit tout ce qu'il y a derrière la fenêtre~: sa
+documentation montre un extrait de 5~valeurs dont le fichier en contient~999~\cite{pytorchserial}. Le collègue reçoit
+toutes les mesures, et rien n'avertit personne.
+
+\textbf{Ce qu'il faut en retenir.} La parade tient en un mot, \texttt{extrait.clone()}, qui recopie les cinq
+valeurs avant de les enregistrer. Le réflexe, lui, vaut partout~: comparer la \emph{taille} du fichier à ce qu'on croit y avoir mis.
+\end{exemple}
+
+\subsection{Un programme n'oublie pas, il ignore}
+
+\begin{attention}
+\attentiontag{verification}{« Zéro occurrence » dans un fichier jamais ouvert}
+\label{box:3e74d7aa4e31}
+Un contrôle qui cherche dans les octets d'un fichier compressé n'y voit que du bruit.
+Il répond « zéro occurrence », et cette réponse se lit « rien à signaler ». Elle
+veut dire « je n'ai pas su lire ». Devant un zéro, demander d'abord ce qui a
+été ouvert.
+\end{attention}
+
+\begin{exemple}
+\exempletag{verification}{Une garde qui ne voyait rien}
+\label{box:5b0e7c21d9f4}
+\textbf{La situation.} Avant chaque envoi vers un dépôt, un petit programme vérifie qu'aucun nom interdit ne part. Il
+lit les octets de chaque fichier et y cherche les mots d'une liste. Écrit pour du code, qui est du texte simple, il y
+fait très bien son travail.
+
+\textbf{Ce qui s'est passé.} On lui a présenté les 42~fichiers Word, Excel et PowerPoint de l'expérience. Il n'a
+rien vu dans aucun~: la compression a changé les lettres.
+
+\textbf{Ce qu'il faut en retenir.} Le programme n'est pas en panne, et c'est le danger~: il répond « rien trouvé » du
+même ton que pour un fichier propre. Si un document Word entre un jour dans le dépôt, un nom à
+l'intérieur, personne n'est prévenu. L'erreur se découvre quand le dépôt devient public.
+\end{exemple}
+
+Le \textbf{nom du fichier} s'oublie de la même manière. Prenons le fichier \texttt{devis\_Dupre.docx}. Un contrôle peut en lire
+tout le contenu, n'y rien trouver, et laisser passer « Dupre », qui est dans son nom. Ce n'est pas une
+affaire de mémoire. La fonction de l'extrait~\ref{lst:nom-du-fichier} reçoit un chemin, ouvre le fichier et cherche dans ce qu'elle a lu.
+Le chemin lui a servi à ouvrir~; personne ne lui a demandé d'y chercher aussi. Elle le manquera donc à chaque fois, sur
+un petit fichier comme sur un gros, jusqu'à ce qu'on écrive la ligne qui manque.
+
+\begin{lstlisting}[style=py, label={lst:nom-du-fichier}, caption={Le même contrôle, sans puis avec le nom du fichier.}]
+def contient(chemin, motif):
+    return motif.search(lire_texte(chemin))                                  # ignore le nom du fichier
+
+def contient_vraiment(chemin, motif):
+    return motif.search(lire_texte(chemin)) or motif.search(chemin.name)     # le lit aussi
+\end{lstlisting}
+
+Un modèle de langage, lui, oublie pour de bon. Ce qu'il lit doit tenir dans sa fenêtre de
+contexte\index{fenêtre de contexte!et anonymisation}~; un fichier plus long se lit par parties, et une longue conversation finit résumée. Même
+quand tout tient, un modèle retrouve moins bien ce qui est au milieu d'un long texte que ce qui est au début ou à la
+fin~\cite[p.~157]{liu2024lost}. Faut-il donc, pour anonymiser de gros fichiers, un modèle à grande fenêtre~? Non, et
+c'est une raison de plus de confier le geste à un programme~: il lit morceau par morceau, n'a pas de
+fenêtre à remplir, et traite la millième page comme la première.
+
+La fenêtre ne redevient une question que si l'on demande à un modèle de \emph{proposer} des noms
+(\textsection\,\ref{sec:anon-chercher}). C'est alors le programme qui lui donne le document en morceaux courts, qui se
+recouvrent un peu, et qui compte ceux qui ont été lus. Un morceau sauté est non jugé.
+
+\begin{avertissement}
+\regletag{perimetre}{Ce qui n'est pas ouvert n'est pas jugé}
+\label{box:8d077368d693}
+Un programme qui cherche des valeurs rend trois verdicts, jamais deux~:
+\emph{trouvé}~; \emph{rien trouvé dans ce que j'ai ouvert}~; \emph{non
+jugé}\index{non jugé (verdict)}, pour ce qu'il n'a pas su lire. Image, macro, format
+inconnu, fichier protégé tombent dans le troisième. Une partie non jugée ne passe
+jamais telle quelle dans la copie~: le programme la retire ou la remplace. S'il ne
+peut faire ni l'un ni l'autre, il \textbf{refuse le fichier}~: il s'arrête, n'écrit
+aucune copie et dit quelle partie l'a arrêté.
+\end{avertissement}
+
+\begin{methode}
+\methodetag{verification}{Étalonner un détecteur}
+\label{box:f31992487fb5}
+\begin{enumerate}
+    \item Fabriquer des fichiers, chacun avec des valeurs \textbf{inventées} dans
+          une seule cachette, et quelques témoins sans valeur.
+    \item Lancer le détecteur, et noter ce qu'il voit, ce qu'il manque, et ses
+          alertes sur les témoins.
+    \item Publier ce tableau avec le détecteur~: c'est sa description honnête.
+    \item Quand un vrai document révèle une cachette nouvelle, l'ajouter d'abord aux
+          fichiers fabriqués, constater que le détecteur la manque, puis le
+          corriger.
+\end{enumerate}
+\end{methode}
+

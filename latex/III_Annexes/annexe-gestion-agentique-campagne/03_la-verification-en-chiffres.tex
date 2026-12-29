@@ -1,0 +1,25 @@
+\section{La vérification, en chiffres}
+
+\begin{itemize}
+    \item \textbf{Statique}~: compilation de 11 fichiers Python~; analyse syntaxique
+          des 8 modules JS~; zéro appel croisé au chargement~; les 3
+          signalements de l'analyseur d'ordre de chargement vérifiés
+          \emph{préexistants} (motif d'enveloppe différée sanctionné par le
+          projet).
+    \item \textbf{API (simulé, port de test)}~: 28 vérifications --- détection
+          (map, 6 présents, série « unknown »), journal (envois et réponses, refus de
+          consigne mal tapée, compteur d'échecs), console du multimètre (une lecture,
+          en volts), en-têtes d'export (étalonnage, \texttt{NOT DECLARED},
+          identité relue), rapport signal sur bruit sur plusieurs mesures, garde d'identité
+          de l'analyseur, trace de l'oscilloscope.
+    \item \textbf{Interface (navigateur réel via CDP)}~: 26 vérifications
+          --- 8 canaris de modules, badges stricts, verrou « used by »
+          constaté, tableau récapitulatif et sa colonne neuve après une mesure,
+          avertissement qui suit le mode choisi, chaque onglet ouvert,
+          zéro erreur console.
+    \item \textbf{Régressions}~: mesure en rampe, générateur, second analyseur, démarrage des
+          en-têtes, et le test d'isolation (module d'un capteur volontairement
+          cassé~: les sept autres survivent, puis restauration vérifiée
+          par git).
+\end{itemize}
+

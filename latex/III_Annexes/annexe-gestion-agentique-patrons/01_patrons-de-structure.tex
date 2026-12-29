@@ -1,0 +1,42 @@
+\section{Patrons de structure}
+
+Trois formes suffisent à décrire presque toutes les campagnes~; le
+chapitre~\ref{chap:gestion-agentique} les emploie sans toujours les nommer.
+
+\textbf{Répartition en éventail avec barrière (\emph{map}, \emph{fan-out}).} \emph{Intention}~: traiter $N$ cibles
+indépendantes et tout récupérer ensemble. \emph{Quand}~: seulement si
+l'étape suivante consomme les résultats \emph{ensemble} --- déduplication ou
+fusion sur l'ensemble, arrêt anticipé si le total est nul, comparaison
+croisée. \emph{Le piège}~: la barrière fait attendre les agents courts
+derrière le plus long (écart \diviseur{3} constaté dans la campagne de
+l'annexe~\ref{chap:annexecampagne})~; une barrière posée par réflexe est du
+temps d'horloge jeté.
+
+\textbf{Chaîne de traitement (étapes indépendantes, \emph{pipeline}).} \emph{Intention}~: chaque cible
+traverse plusieurs étapes sans attendre les autres --- la cible $A$ peut
+être en étape~3 pendant que $B$ est en étape~1. \emph{Quand}~: c'est le
+\emph{défaut}. Le temps d'horloge devient la plus longue chaîne d'\emph{une}
+cible, pas la somme des pires-par-étape. \emph{Le piège}~: monter une chaîne de traitement alors
+qu'une étape a besoin de tous les résultats amont --- on retombe sur le
+critère de la barrière, qui se lit dans la colonne « lu par » de la matrice
+de disjonction (\S\ref{sec:matrice}).
+
+\textbf{Dispersion-collecte avec déduplication (\emph{scatter-gather}).} \emph{Intention}~: collecter
+depuis $N$ chercheurs, dédupliquer sur l'\emph{ensemble} de la récolte,
+puis n'envoyer que les éléments uniques vers une étape aval coûteuse
+(vérification, jugement). \emph{Quand}~: dès que plusieurs chercheurs
+peuvent trouver la même chose --- vérifier deux fois le même doublon coûte
+un agent entier. \emph{Le piège}~: la déduplication a besoin de tout, la
+barrière est donc légitime ici~; c'est l'exemple canonique qui la justifie.
+
+\begin{methode}
+\methodetag{decoupage}{La chaîne de traitement par défaut, la barrière sur preuve}
+\label{box:433869051105}
+Une barrière ne se pose que si l'on peut nommer ce que l'étape suivante
+consomme \emph{de tous} les résultats amont~: une fusion, une déduplication,
+une comparaison croisée. Si la phrase « l'étape 2 a besoin de tout » ne peut
+pas être complétée par un objet précis, monter une chaîne de traitement. La preuve se lit dans la
+matrice de disjonction, colonne « lu par »~: qui lit tout justifie une
+barrière~; qui lit une seule note justifie une chaîne de traitement.
+\end{methode}
+

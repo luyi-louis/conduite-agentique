@@ -1,0 +1,34 @@
+
+\colorlet{domfichiers}{blue!60!black}
+\colorlet{domprogrammes}{teal!80!black}
+\colorlet{domempreintes}{violet!80!black}
+\colorlet{domagents}{orange!75!black}
+\colorlet{domdonnees}{red!60!black}
+\colorlet{dommesure}{green!40!black}
+\colorlet{domdroit}{black!65}
+
+\newcommand{\nouveauterme}[4]{%
+  \ifcsdef{terme@nom@#1}{\PackageError{glossaire}{Terme #1 defini deux fois}{}}{}%
+  \csgdef{terme@domaine@#1}{#2}\csgdef{terme@nom@#1}{#3}\csgdef{terme@def@#1}{#4}%
+  \listcsgadd{termes@#2}{#1}}
+\newcommand{\sigle}[1]{\emph{#1}.}
+
+\newcommand{\entreeterme}[1]{%
+  \ifcsdef{terme@nom@#1}{}{\PackageError{glossaire}{Terme #1 inconnu}{Voir Settings/Glossaire.tex.}}%
+  \par\noindent
+  \begin{minipage}[t]{0.24\linewidth}\raggedright\small\bfseries\leavevmode
+    \color{dom\csuse{terme@domaine@#1}}\csuse{terme@nom@#1}\end{minipage}\hfill
+  \begin{minipage}[t]{0.73\linewidth}\raggedright\small\csuse{terme@def@#1}\strut\end{minipage}%
+  \par\nointerlineskip\vspace{2.5pt}{\color{black!15}\hrule height 0.4pt}\vspace{4pt}}
+
+\newcommand{\motsduchapitre}[2]{%
+  \Needspace{6\baselineskip}\par\vspace{0.8em}%
+  {\sffamily\bfseries\color{methodetitre}#1}\par\vspace{0.35em}{\color{methodebord}\hrule height 0.8pt}\vspace{5pt}%
+  \forcsvlist{\entreeterme}{#2}}
+
+\newcommand{\domaineglossaire}[3]{%
+  \Needspace{10\baselineskip}\section{#2}%
+  {\color{dom#1}\hrule height 3pt}\vspace{5pt}{\small\itshape #3\par}\vspace{6pt}%
+  \forlistcsloop{\entreeterme}{termes@#1}}
+
+\input{Settings/Glossaire-termes.tex}

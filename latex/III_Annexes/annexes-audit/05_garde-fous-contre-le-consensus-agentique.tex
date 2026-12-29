@@ -1,0 +1,474 @@
+\section{Garde-fous contre le consensus agentique}
+\label{sec:annexe-anti-consensus}
+
+Deux agents peuvent converger vers une erreur avec une vitesse supérieure à celle
+d'un seul agent. Le danger n'est pas la complaisance visible, mais le minimum
+local : les deux relecteurs emploient le même vocabulaire, valident les mêmes
+preuves, puis améliorent une solution qui aurait dû être abandonnée.
+
+Cette annexe rassemble les garde-fous à appliquer quand un outil est conçu,
+audité ou corrigé par navette entre agents.
+
+\subsection{La question anti-singularité}
+
+À intervalle régulier, la navette doit répondre à une question simple :
+
+\begin{quote}
+\emph{Quelle est la meilleure raison de jeter notre solution actuelle ?}
+\end{quote}
+
+Une réponse acceptable ne peut pas être une déclaration de confiance. Elle doit
+nommer un cas qui casserait le contrat, ou expliquer pourquoi ce cas est couvert
+par un test, une sonde, ou une décision explicitement assumée.
+
+\begin{exemple}
+\exempletag{communication}{La question posée une fois en trente messages}
+\label{box:f5519c44b1df}
+La navette qui a produit cette annexe ne l'a posée qu'une seule fois --- « elle
+n'apparaît nulle part dans ce fichier. Je la pose, et j'y réponds. » Le déroulé
+vaut gabarit. \emph{Le meilleur cas de rejet} : une application qui construit
+son DOM par deux ou trois fonctions d'assemblage n'a aucune ligne où
+\lstinline|innerHTML| reçoit une interpolation ; le rapport dirait
+\texttt{security: ok} sur une application injectable, et aucun test ne peut
+couvrir ce cas --- la méthode est textuelle et ligne à ligne, suivre une valeur
+d'une fonction à l'autre demande un arbre syntaxique. \emph{La réponse
+conditionnelle acceptable} : ce n'est pas une raison de jeter, pour une seule
+raison, et il faut qu'elle soit dite --- le verdict ne monte jamais à
+\texttt{pass}, l'outil ne certifie rien, et le cas est nommé dans
+\texttt{limitations} puis publié dans \texttt{not\_proven} de chaque rapport.
+\emph{La condition de péremption, écrite} : le jour où quelqu'un ajoute un
+\texttt{pass}, la réponse tombe et il faut jeter. Une question voulue « à
+intervalle régulier » et posée au trentième message mesure surtout la force
+d'attraction du consensus.
+\end{exemple}
+
+\subsection{Règles minimales}
+
+\textbf{Règle A.} Un accord n'est pas une preuve. Un point devient
+\texttt{[ACQUIS]} seulement s'il est tenu par un test, par une sonde
+reproductible, ou par un choix de contrat nommé comme tel.
+
+\textbf{Règle B.} L'agent qui ne code pas cherche la faille la plus forte. Son
+message doit contenir une section de contre-arguments ou expliquer pourquoi il
+n'en a pas trouvé après avoir vérifié les invariants pertinents.
+
+\textbf{Règle C.} Une réserve globale ne neutralise pas un défaut local. Si une
+condition change la gravité d'un constat, elle doit apparaître dans le champ qui
+porte cette gravité, ou dans une clé stable que le consommateur lit avant de
+classer.
+
+\textbf{Règle D.} Un vocabulaire ajouté doit être auto-déclaré. Toute valeur
+nouvelle visible dans un rapport doit avoir une table publiée, un test de
+couverture et un comportement défini pour le consommateur qui ne la connaît pas.
+
+\textbf{Règle E.} Une sonde qui imprime un résultat ne suffit pas. Elle doit
+échouer si la propriété annoncée n'est pas observée ; sinon elle documente une
+intuition, pas une preuve.
+
+
+Elle échoue aussi quand l'application signale elle-même un échec dans la même
+exécution, même si les fichiers attendus existent et que le statut final dit
+« terminé ». Si la sonde doit tolérer cet échec, la tolérance se nomme dans la
+commande et se lit dans le verdict, qui ne peut plus se lire « l'application
+marche ». Les formes d'échec
+se relèvent dans le code de l'application, car certaines ne sont qu'une chaîne
+glissée dans une liste.
+\subsection{Consommateur froid}
+
+Le meilleur tiers n'est pas un troisième agent bavard, mais un lecteur minimal
+du contrat. Pour un rapport JSON, ce lecteur doit pouvoir :
+
+\begin{enumerate}
+    \item lire le vocabulaire publié ;
+    \item refuser tout niveau absent de ce vocabulaire ;
+    \item recalculer le verdict à partir des statuts de famille ;
+    \item distinguer dette, information et non-applicabilité sans ouvrir les
+    métriques instables ;
+    \item signaler toute contradiction entre le verdict publié et le verdict
+    recalculé.
+\end{enumerate}
+
+Ce consommateur doit être petit, ennuyeux et sans mémoire de la conversation. Sa
+valeur vient précisément de là : il ne sait pas pourquoi les agents aiment leur
+solution.
+
+\paragraph{Ce que ce paragraphe a coûté d'avoir été écrit sans être exécuté.}
+La procédure ci-dessus existait, et un cas de test la déroulait point par point.
+Mais ce cas vivait dans la suite du producteur et \emph{importait ses
+constantes} : l'ordre des statuts de famille et le jeton hors échelle venaient
+du code, pas du document. Il établissait donc que le producteur est cohérent
+avec lui-même, ce qui n'était pas la question posée --- et il ne pouvait pas
+voir ce qui manquait, puisqu'il l'avait sous la main.
+
+Le tiers a été écrit comme un programme séparé, \texttt{contract-reader.py},
+qui n'importe rien de l'outil. Sa première exécution sur un rapport réel a
+répondu :
+
+\begin{quote}\sffamily\footnotesize
+REFUS DE CLASSER --- « section\_status » absente : sans l'ordre des statuts de
+famille, le verdict ne peut pas être recalculé
+\end{quote}
+
+Le point~3 n'était pas atteignable. L'échelle des statuts et la correspondance
+d'un niveau vers un statut vivaient dans le code depuis huit versions du
+contrat, et le document ne les portait pas. Elles y sont, en 8.1.
+
+\begin{avertissement}
+\regletag{verification}{L'indépendance se lit dans les imports}
+\label{box:234be9b9c09b}
+Un tiers qui partage le processus de celui qu'il contrôle
+n'en est pas un. L'indépendance ne se déclare pas dans une docstring : elle se
+vérifie en lisant les \texttt{import} du tiers, et elle se perd au premier
+raccourci commode.
+
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{L'oracle qui recopiait la formule}
+\label{box:3f8d589dd9ae}
+Un oracle de statistiques était écrit sans rien importer de l'application qu'il
+jugeait. Pour une mesure de stabilité, il recopiait pourtant la formule du code ---
+celle-là même que la sonde déclarait fausse ailleurs : elle appliquait à une
+grandeur la formule prévue pour une autre. Il confirmait donc à $10^{-9}$ près 75 valeurs
+sur 225, et l'un de ses témoins aurait fait rougir une correction juste. Une
+référence calculée par un autre chemin montrait l'écart, sur un bruit comme sur
+une dérive. La version suivante calcule la référence de deux façons indépendantes,
+dont une norme publiée, qui concordent à $10^{-9}$ près.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{verification}{Fidélité ou justesse : l'oracle dit ce qu'il prouve}
+\label{box:d217a5bc978a}
+Recopier une formule, c'est l'importer sans \texttt{import}. Un oracle qui
+reprend la ligne du code prouve que le code calcule ce que sa ligne dit (la
+fidélité), jamais que la ligne dit ce qu'est la grandeur (la justesse). La
+justesse exige une définition prise hors du code --- norme, formule exacte, autre
+représentation ---, un cas où les formules voisines plausibles divergent, et une
+référence que deux formulations indépendantes confirment. L'oracle déclare,
+grandeur par grandeur, laquelle des deux il établit, et ne porte jamais une
+formule que la même sonde déclare fausse.
+\end{avertissement}
+
+Deux sorties distinctes, et la distinction est le cœur du programme :
+\textbf{refuser de classer} (le document ne publie pas de quoi conclure) n'est
+pas \textbf{signaler une contradiction} (le document se contredit). Un lecteur
+qui confondrait les deux rendrait un verdict qu'il n'a pas les moyens de rendre
+--- et c'est exactement ce que \texttt{format\_policy} interdit au lecteur qui
+rencontre un majeur inconnu.
+
+Vingt-trois mutations du \emph{producteur} vérifient que le tiers voit ce qu'il prétend
+voir, et les range du bon côté : un verdict adouci, un niveau non déclaré, une
+échelle publiée à l'envers, un vocabulaire retiré. Un tiers qui ne signale jamais
+rien est indiscernable d'un producteur correct.
+
+\paragraph{Et cette sonde a d'abord menti, dans le commit qui l'ajoutait.}
+Elle ne jugeait un signal que sur le code de sortie. Or Python sort en~1 sur une
+exception non rattrapée, et 1~est aussi le code de « contradiction » : deux
+mutations faisaient lever le lecteur sur un statut absent du vocabulaire, et
+étaient comptées comme vues. Rouges, mais pas pour la raison annoncée --- le cas
+de défaillance décrit trois pages plus haut, commis à la page où il est écrit.
+
+Deux corrections, et la seconde vaut plus que la première. Un signal se juge
+désormais sur trois choses : le code, la vacuité de \texttt{stderr}, et le mot
+que \texttt{stdout} doit porter. Et le lecteur a gagné un quatrième code, 3,
+qui dit \emph{« je me suis cassé »} sans emprunter la sortie d'un verdict.
+
+C'est la sonde ainsi durcie qui a trouvé la seconde occurrence : le relecteur
+n'en avait signalé qu'une.
+
+\begin{avertissement}
+\regletag{identite}{Ne pas confondre échec et verdict}
+\label{box:e71e4dff7247}
+Un programme dont l'échec emprunte le code de sortie d'un de
+ses verdicts ne peut pas être surveillé par son code de sortie. La convention du
+langage occupe déjà cet espace, et un plantage y devient un résultat.
+\end{avertissement}
+
+\paragraph{Le tiers vérifiait les chemins, pas la table.} Troisième passe du
+relecteur, et le défaut est d'une autre nature : le lecteur contrôlait qu'un
+niveau \emph{rencontré dans les constats} figure au vocabulaire, jamais que le
+vocabulaire tienne debout. Il annonçait donc « aucune contradiction » sur un
+document où \texttt{status\_by\_level} renvoyait vers un statut inexistant, où
+un niveau n'était déclaré que d'un côté, ou où l'échelle portait un doublon ---
+c'est-à-dire là où le dictionnaire censé lui permettre de lire n'était plus
+lisible.
+
+Six conditions sont désormais tenues \emph{avant} toute lecture, et leur
+violation vaut refus et non contradiction : entre deux tables qui se
+désaccordent, choisir laquelle a raison serait déjà interpréter un contrat mal
+publié.
+
+\paragraph{Et le lecteur inventait un seuil.} Pour séparer la dette de
+l'information, il testait \lstinline|severity >= 2|. Le document ne publie nulle
+part ce qu'est une dette : ce nombre venait du lecteur, exactement comme
+\texttt{STATUS\_ORDER} venait du producteur dans le cas de test qui l'a précédé.
+Le même manque, à l'autre bout.
+
+La dette se dérive maintenant du statut auquel chaque niveau conduit : un constat
+qui ne pousse pas sa famille au-dessus du bas de l'échelle est une information.
+Un cas de test retire \texttt{severity} de la table et exige que le compte ne
+bouge pas.
+
+\begin{avertissement}
+\regletag{verification}{Éprouver la carte, pas seulement les chemins}
+\label{box:ae7aa16bea96}
+Un lecteur qui contrôle les chemins qu'il emprunte ne
+contrôle pas la carte. Un vocabulaire publié doit être éprouvé pour lui-même :
+complet, sans doublon, et fermé sur les valeurs qu'il déclare.
+\end{avertissement}
+
+\paragraph{Quatre passes, et la quatrième a changé de méthode.} Le relecteur
+est revenu une fois de plus : la carte est complète, sans doublon, fermée sur
+ses clés --- et \emph{ses cellules ne sont pas typées}. Un entier dans l'échelle
+des statuts passait pour « aucune contradiction » ; un objet faisait lever
+\lstinline|set()|, c'est-à-dire faisait emprunter à une erreur de contrat le
+canal « échec du lecteur ».
+
+Trois passes avaient chacune ajouté une condition à ce contrôle, et chacune
+avait laissé passer la suivante. La quatrième correction ne rajoute donc pas
+trois conditions : elle \textbf{déclare} le type contractuel de chaque cellule
+du vocabulaire dans une table, que le lecteur parcourt avant toute autre
+vérification.
+
+La différence se mesure. Sept mutations de type sont vues ; le relecteur en
+avait nommé trois. Les quatre autres n'ont été écrites par personne : elles
+sont devenues évidentes en lisant la table. Un cas de test compare la table du
+lecteur à la liste des mutations et rougit si l'une s'y ajoute sans l'autre.
+
+\begin{avertissement}
+\regletag{verification}{Valider le contrat, pas l'historique des bogues}
+\label{box:0a2e534b2a95}
+Un validateur construit par accrétion valide le dernier
+défaut trouvé. Écrire les conditions au fil des rapports produit un contrôle
+dont la couverture est l'historique des bogues ; déclarer la forme attendue
+produit un contrôle dont la couverture est le contrat, et rend visible ce qu'on
+n'a pas encore éprouvé.
+
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Le verdict qui survit à sa preuve}
+\label{box:ec889effab07}
+Un contrôleur de fraîcheur rendait « à jour » la carte d'un projet. Supprimer
+une note, sans toucher ni la source ni le manifeste, laissait le verdict « à
+jour (4/4) », et le crochet de début de session transmettait encore l'index au
+lien cassé. Écrire un même fichier « x » et « ./x » faisait deux empreintes ;
+une empreinte en majuscules sortait du compte sans bruit, et le verdict restait
+favorable. Huit cartes invalides, construites pour l'éprouver, étaient toutes
+classées fraîches. Chaque fois, une preuve perdue laissait le verdict intact.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{verification}{Retirer une preuve ne conserve pas un verdict favorable}
+\label{box:f05df836a51d}
+Un contrôle qui rend un verdict favorable à partir d'un ensemble de preuves
+doit le perdre quand on en retire une : supprimer, renommer, rendre illisible
+ou désolidariser un élément que le contrat exige dégrade le verdict, pour la
+raison attendue. Les identifiants se ramènent à une forme canonique publiée
+avant d'être comptés, et l'unicité se vérifie après : deux écritures d'un même
+fichier ne font pas deux preuves. Une relation se contrôle dans les deux sens,
+car contrôlée d'un seul côté, elle disparaît avec le côté qu'on supprime. Un
+compteur écrit dans l'artefact qu'il compte ne prouve pas la complétude. La
+campagne qui l'éprouve retire chaque classe d'élément tour à tour, avec un
+témoin canonique qui reste favorable.
+\end{avertissement}
+
+\subsection{Coût de complexité}
+
+Une correction peut être vraie et trop chère. Après chaque étape, la navette doit
+noter ce qui a été ajouté :
+
+\begin{itemize}
+    \item nouveaux champs du contrat ;
+    \item nouveaux vocabulaires ;
+    \item nouvelles gardes à l'import ;
+    \item nouvelles sondes ou jeux d'essai ;
+    \item nouvelles exemptions.
+\end{itemize}
+
+Le coût n'interdit pas la correction, mais il oblige à redire le problème qu'elle
+résout. Si le problème initial ne se réduit pas, la navette est probablement en
+train d'optimiser son propre système de justification.
+
+Le relevé se fait \emph{après chaque étape}, pas en fin de chantier --- sinon
+il ne se fait jamais : la navette qui a écrit cette règle ne l'a appliquée
+qu'une fois.
+
+\begin{exemple}
+\exempletag{mesure}{Le premier relevé de coût, au trentième message}
+\label{box:7769c289cddf}
+« La section “coût de complexité” demande de noter après chaque étape ce qui a
+été ajouté. Trente messages, jamais fait. » Le premier relevé effectif, dressé
+à la publication du consommateur froid (tableau~\ref{tab:cout-complexite-releve}) :
+
+\begin{center}
+\lignesalternees
+\begin{tabular}{@{}ll@{}}
+\toprule
+nouveaux champs du contrat & 2 (\texttt{section\_status}, \texttt{status\_by\_level}) \\
+nouveaux vocabulaires & 0 --- les deux existaient, ils n'étaient pas publiés \\
+nouvelles gardes à l'import & 0 \\
+nouvelles sondes ou jeux d'essai & 1 sonde, 7 cas de test \\
+nouvelles exemptions & 0 \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Coût de complexité relevé après la publication du consommateur froid.}
+\label{tab:cout-complexite-releve}
+\end{center}
+
+Le test décisif suit le tableau : \emph{le problème initial se réduit-il ?}
+Ici, oui --- trois des cinq points du contrat de lecture étaient hors
+d'atteinte d'un lecteur froid, ils ne le sont plus. Ce n'était donc pas une
+correction qui optimise son propre système de justification, et c'est le
+tableau qui permet de l'affirmer.
+\end{exemple}
+
+\subsection{Cas de défaillance tirés de la navette}
+
+Ces exemples sont écrits comme des défaillances, pas comme un récit de succès :
+une annexe anti-consensus qui se félicite elle-même recrée le problème qu'elle
+prétend prévenir. Chacun est daté du moment où il a été \emph{vu}, pas de celui
+où il a été introduit --- l'écart entre les deux est l'information utile.
+
+\paragraph{Le vocabulaire.} \texttt{faux positif} est devenu \texttt{hors sujet
+mal typé}, et \texttt{not-applicable} a été refusé dans l'échelle de gravité. Un
+mot mal choisi ne se corrige pas plus tard : il oriente les corrections qui le
+suivent, et chacune le confirme.
+
+\paragraph{La sonde qui ne prouvait rien.} Une sonde censée établir
+\texttt{runner.LEVEL\_ORDER} imprimait un résultat sans échouer quand la
+propriété n'était pas observée. Elle documentait une intuition. Sa version en
+plusieurs tours échoue.
+
+\paragraph{La campagne qui vieillit.} Une campagne de falsification épinglée sur
+les littéraux du jour est devenue inapplicable dès l'étape suivante : ses
+mutations ne trouvaient plus leur motif, et elle annonçait un filet qu'elle ne
+tendait plus. Les mutations se dérivent maintenant du fichier qu'elles mutent.
+
+\paragraph{L'arbre mutant incohérent.} Une autre campagne assemblait son mutant à
+partir de l'index Git plus une liste de fichiers « en cours de modification »,
+juste à l'étape qui l'avait écrite et fausse à toutes les suivantes. Elle
+produisait un module d'un commit sous un module d'aujourd'hui, et concluait
+« aucun test ne rougit ». \textbf{Une campagne incohérente ne dit pas « je ne
+sais pas » : elle dit « le filet tient ».}
+
+\paragraph{Le code compilé qui survit à la restauration.} Une campagne rendait des
+résultats différents d'une exécution à l'autre. Cause mesurée, non devinée :
+\texttt{"info"} et \texttt{"warn"} font quatre caractères, donc une mutation
+écrite puis restaurée dans la même seconde laissait la date et la taille du
+fichier inchangées --- et Python servait à la mutation suivante le code compilé (\emph{bytecode}) de la
+précédente. Corrigé en désactivant l'écriture des \texttt{.pyc}.
+
+\paragraph{La mutation rouge pour la mauvaise raison.} Une mutation visant une
+garde d'import touchait la ligne \texttt{def} au lieu de l'appel et produisait
+une erreur de syntaxe. Elle était rouge, donc conforme à l'attendu, donc
+invisible. \textbf{Une mutation qui donne le résultat attendu sans mesurer ce
+qu'elle prétend mesurer est pire qu'une mutation qui passe.}
+
+\paragraph{L'assertion qui ne peut pas échouer.} Une mutation d'unité est passée
+deux fois sous un filet de sept tests, parce que \texttt{bytes\_app} se dérive de
+\texttt{bytes\_total - bytes\_vendor} : la somme retombe juste quelle que soit
+l'unité. Les deux premières assertions comparaient une grandeur à elle-même. La
+troisième la confronte à une taille de zone, calculée par un autre chemin.
+
+\paragraph{Le libellé qui décrit l'état d'avant.} Une sonde de diagnostic
+imprimait, après le correctif, un libellé décrivant l'implémentation fautive
+qu'elle venait d'aider à réparer. Le même défaut a été trouvé deux fois ailleurs :
+un en-tête de page annonçant une version antérieure du rendu, et un tableau du
+présent manuel annonçant « quatre décisions » au-dessus de huit.
+
+\paragraph{La catégorie choisie parce qu'elle était vide.} Après la création de
+trois champs de réserve, la proposition de ranger le résidu de normalisation des
+fins de ligne dans le champ le moins garni a été refusée en relecture : les
+octets en cause ne sont pas du contenu non relu. L'argument avancé était un
+argument de symétrie déguisé en argument de classement --- exactement ce que la
+section « coût de complexité » appelle optimiser son propre système de
+justification.
+
+\paragraph{Le filet vert qui ne prouvait rien.} Un changement de substrat et de
+lexique a modifié le résultat sur trois cas construits sans faire rougir aucun
+des 153 tests d'alors. C'est ce constat, et non l'élégance de la solution, qui a
+décidé de payer une table typée : un couplage qui n'est écrit nulle part n'est
+pas testable.
+
+\begin{avertissement}
+\regletag{communication}{La lecture froide est le seul tiers fiable}
+\label{box:b6991de25cdd}
+La lecture froide est le seul tiers fiable. Deux fois, un
+défaut a été trouvé indépendamment par les deux agents sans qu'aucun ait pu
+copier l'autre, parce que l'un lisait l'artefact sans la navette. Un relecteur
+qui connaît l'histoire de la solution relit l'histoire, pas la solution.
+\end{avertissement}
+
+Encore faut-il pouvoir prouver, après coup, que les deux trouvailles étaient
+indépendantes. Le dispositif qui rend la lecture froide probante est le
+pré-enregistrement : l'auteur écrit ce qu'il attend \emph{avant} de connaître
+la lecture de l'autre.
+
+\begin{methode}
+\methodetag{communication}{Pré-enregistrer ses attentes avant une lecture froide}
+\label{box:3f1cd707365d}
+Avant de soumettre un artefact à une lecture froide, écrire et dater ses
+attentes --- « pour que la comparaison ait un sens, je pose mes attentes
+plutôt que de les ajuster après coup » ; écrit après, le relevé ne prouverait
+plus rien. La navette en a posé quatre : le lecteur devrait trouver un écart
+d'octets entre deux champs du document ; il devrait buter sur une somme
+fausse ; il ne devrait pas pouvoir juger un \texttt{not\_proven} réduit à des
+identifiants ; il ne devrait pas remarquer qu'une famille venait de changer de
+statut, puisque le rapport ne porte pas d'histoire. Puis dépouiller attente par
+attente, y compris celles qui tombent : l'attente~3 s'est révélée fausse ---
+le lecteur n'a pas été gêné, et son argument, formulé du côté du lecteur quand
+celui de l'auteur ne l'était pas, a été adopté contre le sien. Les attentes
+vérifiées valent par leur date ; l'attente tombée vaut par son aveu.
+
+Le dispositif vaut pour toute mesure d'audit : un audit d'en-têtes a posé onze
+attentes avant de lancer ses scripts, et trois sont tombées, au moins en
+partie. La date se prouve au mieux par l'historique d'un dépôt : enregistrées
+seules dans un commit, avant le travail, des attentes valent par l'ordre des commits, comme
+les critères de sortie des étapes d'un plan ; celles de cet audit, enregistrées
+dans le même commit que ses résultats, n'ont que la parole de leur auteur. Un historique local
+se réécrit : cet ordre protège de l'oubli, pas d'une réécriture voulue.
+\end{methode}
+
+\begin{exemple}
+\exempletag{communication}{Trois rôles qui ne se recouvrent pas}
+\label{box:06004f7359f2}
+La fin de la navette a cartographié ses propres rôles, et aucun ne recouvre
+les autres. Le \emph{tiers froid} a trouvé en une exécution un manque que
+trente messages n'avaient pas vu --- une échelle de statuts absente du document
+depuis huit versions du contrat. Le \emph{relecteur} a trouvé en une exécution
+un défaut du tiers froid que la sonde du producteur déclarait couvert --- un
+plantage compté comme un signal. Et le \emph{producteur} conclut : « le
+programme ne sait pas ce qu'il devrait chercher, et moi je ne sais pas ce que
+j'ai déjà cru vérifier. » Quant à l'automatisation du transport des messages,
+elle n'est pas le tiers : « c'est de la logistique ». Le tiers est un programme
+de deux cents lignes qui ne sait pas pourquoi les agents aiment leur solution.
+\end{exemple}
+
+Restent cinq règles trop petites pour porter chacune une section, et trop
+coûteuses pour être perdues : chacune a été payée une fois dans la navette.
+
+\begin{avertissement}
+\regletag{verification}{Hygiène de navette}
+\label{box:e5ff1ae21dbe}
+\begin{itemize}
+    \item \textbf{Corriger maintenant, pas noter.} Un jeton faux laissé en
+    place « pour l'étape suivante » est un jeton faux qui survit à l'étape
+    suivante.
+    \item \textbf{Refuser avant de lire.} Refuser après avoir lu, c'est avoir
+    lu : l'ordre contrôle-de-version-avant-lecture se tient par un cas qui
+    passe au lecteur un document réduit à sa seule version --- s'il consultait
+    quoi que ce soit avant de la vérifier, il lèverait la mauvaise erreur.
+    \item \textbf{Faire tout nommer.} Un dispositif de vérification nomme
+    \emph{tout} ce qu'il a trouvé, pas le premier : deux règles vérifiées dans
+    un même sous-cas, et la première manquante masquait la seconde ---
+    troisième occurrence du même défaut dans la même séance.
+    \item \textbf{Deux contrats, deux numéros.} Le contrat JSON et la page
+    rendue portent chacun leur numéro de version, et un test l'exige : les
+    confondre obligerait à bouger l'un chaque fois que l'autre change.
+    \item \textbf{Publier le jeton reconnu.} Une reconnaissance publiée doit
+    être contredisable : la sortie porte le dialecte effectivement reconnu, pas
+    seulement « présent » --- un lecteur peut alors dire que la reconnaissance
+    est abusive sans relire le code.
+\end{itemize}
+\end{avertissement}

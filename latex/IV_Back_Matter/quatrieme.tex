@@ -1,0 +1,8 @@
+\clearpage
+\ifodd\value{page}\thispagestyle{empty}\null\clearpage\fi
+\thispagestyle{empty}
+\null
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[anthracite] (current page.south west) rectangle (current page.north east);
+  \node[inner sep=0] at (current page.center) {\serpentin[white]};
+\end{tikzpicture}

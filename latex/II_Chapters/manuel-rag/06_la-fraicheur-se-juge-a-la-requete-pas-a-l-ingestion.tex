@@ -1,0 +1,52 @@
+\section{La fraîcheur se juge à la requête, pas à l'ingestion}
+\label{sec:rag-fraicheur}
+
+Le chapitre~\ref{chap:audit-code} (\S\ref{sec:perissable}) a établi qu'un
+paramètre périssable se recalcule au moment du contrôle plutôt qu'il ne se
+relève au moment de l'écriture, et que « périmé n'est pas absent ». Un index
+est, par construction, un relevé : chaque fragment est la photographie d'un
+artefact à l'instant de l'ingestion. La péremption n'est donc pas un risque du
+RAG, c'est son régime permanent.
+
+Le corpus standardisé\index{corpus standardisé} fournit l'antidote : la version et la date sont des
+champs déclarés de l'en-tête, le journal des modifications est daté ligne à ligne, et
+la consigne de traçabilité du dépôt impose d'incrémenter la version et le
+journal à chaque modification de code. La fraîcheur\index{fraîcheur (du corpus)} d'un fragment n'a donc pas à être devinée :
+elle se lit.
+
+\begin{avertissement}
+\regletag{verification}{La fraîcheur d'un fragment se vérifie à la requête, pas à l'ajout dans l'index}
+\label{box:8bb383fac942}
+Chaque fragment porte la version et la date de l'artefact dont il provient ;
+à la requête, la récupération confronte ces champs au dernier état connu du
+corpus. Un fragment issu d'une version dépassée n'est pas servi comme du
+courant : il est écarté, ou servi avec son statut de périmé --- car périmé
+n'est pas absent, et la bonne réponse est parfois précisément l'historique.
+Juger la fraîcheur à l'ingestion, c'est figer un relevé ; la juger à la
+requête, c'est recalculer.
+\end{avertissement}
+
+\textbf{[À MESURER : le scénario de péremption --- modifier une mini-application,
+incrémenter la version et le journal des modifications, réinterroger l'index sans le reconstruire, et
+vérifier que le fragment périmé est écarté ou étiqueté. Ce rejeu n'a pas
+encore été exécuté.]}
+
+
+\begin{attention}
+\attentiontag{verification}{Une date déclarée n'est pas une fraîcheur prouvée}
+\label{box:a17a70111b2a}
+La fraîcheur ne se lit dans l'en-tête que si la date déclarée suit le
+contenu\index{date déclarée}. Un audit d'en-têtes a trouvé trois fichiers d'un
+outil qui déclaraient la date de la veille, alors que le commit du jour les
+avait modifiés, en-tête compris : un paragraphe y avait été ajouté, la date
+non. Lu seul, chaque en-tête paraissait à jour ; dans le même dépôt,
+55~fichiers ne déclaraient aucune date. La date déclarée se confronte donc à
+une grandeur calculée ailleurs, la date du dernier commit qui a modifié le
+contenu, et un fichier sans date se compte à part, en fraîcheur illisible,
+jamais comme à jour. L'heure d'un fichier ne prouve pas davantage : une copie
+avait rendu toutes les sources d'un document compilé plus récentes que lui ;
+la recherche de leurs 310~titres dans son texte en a trouvé 306, et les quatre
+absents formaient exactement la section ajoutée depuis. Un artefact dérivé
+--- index ou document compilé --- se compare à ses sources par le contenu.
+\end{attention}
+

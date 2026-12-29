@@ -1,0 +1,23 @@
+\begin{tikzpicture}[
+    font=\small,
+    niveau/.style={rectangle, rounded corners=2pt, draw=blue!45!black, align=center,
+                   font=\footnotesize, minimum height=0.95cm, inner sep=3pt}]
+
+  \node[niveau, minimum width=10.6cm, fill=blue!4] (n1) at (0,0)
+    {vérifications statiques~: compilation Python, syntaxe JS,\\
+     appels croisés au chargement, ordre de chargement};
+  \node[niveau, minimum width=8.6cm, fill=blue!8, below=1.5mm of n1] (n2)
+    {tests d'API contre le serveur \textbf{simulé}\\
+     (campagne~: 28 vérifications, port de test dédié)};
+  \node[niveau, minimum width=6.6cm, fill=blue!12, below=1.5mm of n2] (n3)
+    {tests d'interface en vrai navigateur\\(campagne~: 26 vérifications CDP)};
+  \node[niveau, minimum width=4.8cm, fill=blue!16, below=1.5mm of n3] (n4)
+    {régressions dédiées\\+ test d'isolation des modules};
+  \node[niveau, minimum width=3cm, fill=blue!22, below=1.5mm of n4] (n5)
+    {\textbf{banc réel}\\\scriptsize (reporté~: liste\\\scriptsize de vérification)};
+
+  \node[right=3mm of n1, font=\scriptsize\itshape, align=left]
+    {échoue vite,\\localise seul};
+  \node[right=3mm of n5, font=\scriptsize\itshape, align=left]
+    {le seul juge final ---\\mais jamais le premier};
+\end{tikzpicture}

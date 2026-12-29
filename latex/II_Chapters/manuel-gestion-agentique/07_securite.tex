@@ -1,0 +1,432 @@
+\section{Sécurité}
+\label{sec:securite}
+
+Un projet qui commande des appareils ajoute au risque logiciel habituel un risque
+\textbf{physique}~: ici, une alimentation haute tension, et des appareils dont
+certains \emph{envoient} un signal sur le banc. La règle du projet ---
+« couper la tension prime sur tout » --- s'étend aux agents~: aucun agent ne
+doit pouvoir, même par maladresse, envoyer quoi que ce soit au matériel.
+
+\begin{avertissement}
+\regletag{securite}{L'action de sécurité passe en premier}
+\label{box:6e831efdafa3}
+Une action de sécurité s'exécute \textbf{avant} tout nettoyage, et ne
+dépend d'aucun de ses gestes~: si l'arrêt normal risque d'être interrompu
+par un arrêt brutal, on coupe d'abord la source d'énergie (l'alimentation),
+\emph{puis} seulement on arrête le reste --- l'ordre inverse laisserait une
+fenêtre où un arrêt forcé intervient avant la coupure. De la même façon, un
+contrôle de fuite (un livrable qui révélerait ce qu'il ne doit pas) est un
+\textbf{veto}, jamais un simple avertissement~: une fuite distribuée ne se
+rattrape pas, alors qu'un lancement interrompu se relance. Une autorisation
+reste valable dans le périmètre pour lequel elle a été donnée. Un changement
+de cible, de destination ou d'effet qui sort de ce périmètre demande un nouvel
+arbitrage ; une reprise de session seule n'annule pas l'accord existant.
+\end{avertissement}
+
+\subsection{Défense en profondeur}
+
+Une interdiction écrite dans une consigne se contourne par maladresse~; un outil absent,
+non. La sécurité s'organise donc en couches indépendantes\index{défense en profondeur}, chacune
+suffisante à elle seule pour arrêter l'accident~:
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/defense_en_profondeur.tex}
+\caption{Défense en profondeur. La campagne bénéficiait des couches 1, 3 et
+4~; la couche 2 (type d'agent sans \texttt{Bash}) est la garantie la plus
+dure et se recommande dès que des agents côtoient du matériel. Ne compter
+que sur la couche 1 serait insuffisant.}
+\label{fig:defense}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Couche 1 — la consigne}~: le préambule commun\index{préambule commun} interdit
+          l'ouverture de tout port vers un appareil, tout serveur sur les
+          ports réels, tout test. Nécessaire (elle informe l'agent), jamais
+          suffisante (elle se contourne par maladresse).
+    \item \textbf{Couche 2 — les outils}~: un type d'agent défini sans
+          outil d'exécution ne \emph{peut} pas lancer un script. Garantie
+          structurelle, la seule qui résiste à un agent qui se trompe de
+          bonne foi.
+    
+          Elle déplace pourtant le risque sans le supprimer~: le code qu'un tel
+          agent écrit sera lancé plus tard --- par l'intégrateur, la suite de
+          tests, l'orchestrateur --- avec les droits de celui qui le lance.
+          Ce que fournit le projet contrôlé (lanceur de tests, script de
+          vérification) ne s'exécute donc que s'il a été inscrit d'avance,
+          empreinte comprise, et dans un confinement sans réseau ni écriture
+          hors du dossier déclaré~; et l'outil qui contrôle des agents ne vit
+          jamais dans un dossier que ces agents peuvent écrire.
+\item \textbf{Couche 3 — l'environnement}~: tout test tourne contre le
+          serveur en \textbf{mode simulé} (appareils factices en
+          mémoire), sur un \textbf{port de test dédié}, distinct des
+          ports réels --- ainsi, même un serveur de banc
+          resté allumé ne peut pas être percuté.
+    \item \textbf{Couche 4 — le monde}~: la campagne s'est déroulée sans
+          accès physique au banc. C'est une couche qu'on ne choisit pas
+          toujours, mais qu'on peut créer (matériel débranché, alimentation
+          coupée à la main --- l'opérateur du projet le
+          fait pendant les sessions de codage à risque).
+\end{itemize}
+
+
+
+\begin{avertissement}
+\regletag{securite}{Une borne se prouve par ce qui refuse, pas par ce qu'on surveille}
+\label{box:6da819d328a4}
+Pour établir qu'un acteur n'a rien écrit hors de son périmètre, la première
+question est de savoir s'il le \emph{pouvait}. S'il le pouvait, une
+surveillance par l'heure --- fenêtre de temps, dates de modification avant et
+après --- ne prouve rien sur un poste où d'autres sessions travaillent~: tout
+changement daté dans la fenêtre devient suspect, et l'on choisit entre de
+faux arrêts et des tolérances élargies qui laissent passer les vraies
+écritures. Seul prouve un environnement qui \textbf{refuse} l'écriture hors
+du projet (couches~2 et~3)~; la surveillance n'est plus alors qu'un relevé,
+qui ne bloque rien. Là où cette borne manque, on l'écrit comme une limite
+assumée, avec le nombre de faux arrêts déjà observés. Dans le cas qui a fondé
+cette règle, un lanceur s'est arrêté après une étape qui avait passé tous ses
+contrôles, parce qu'une autre session avait touché un dossier voisin
+0,27~seconde après le contrôle~; à l'exécution suivante, cent vingt et une
+écritures étrangères sont tombées pendant les contrôles d'une seule étape.
+\end{avertissement}
+
+\subsection{Permissions}
+
+Les sous-agents \textbf{héritent du contexte de permission de la session}.
+Deux conséquences pratiques~:
+
+\begin{itemize}
+    \item le mode s'ajuste \emph{avant} de lancer la flotte~: un agent
+          d'arrière-plan bloqué sur une demande d'autorisation attend
+          l'humain, parfois longtemps et silencieusement~;
+    \item l'autorisation large (« accept edits ») se justifie précisément
+          parce que les couches 2--4 bornent ce que les agents peuvent
+          atteindre~: on élargit le \emph{consentement} parce qu'on a
+          rétréci le \emph{possible}. L'utilisateur de la campagne l'a
+          formulé ainsi~: auto-accepter, \emph{mais uniquement ce qui peut
+          être fait sans connexion au matériel}.
+\end{itemize}
+
+\begin{avertissement}
+\regletag{perimetre}{L'autonomie s'accorde par dossier, sur un critère que l'agent peut lire}
+\label{box:4160687496dd}
+Une autorisation large se règle dans la configuration \emph{du dossier} où
+elle vaut, jamais dans la configuration globale de l'agent~: un réglage global
+suit l'agent partout, y compris là où personne ne l'a accordé. Le critère qui
+la justifie doit se lire dans le chemin lui-même. Cas possible~: les données vivantes résident sur des
+serveurs du réseau~; un préfixe convenu, dans le nom du dossier racine, signale une copie
+locale détachée, où même les données ne sont que des copies. Seuls
+ces dossiers reçoivent l'autonomie complète, par leur fichier de réglages
+local~; un chemin réseau n'en reçoit jamais, et la configuration globale ne
+change que sur demande explicite. La même logique borne l'autonomie par
+nature de fichier et par étape~: tant que le mode automatique était actif, les
+agents n'écrivaient que du Markdown et du LaTeX, aucun HTML d'application, et
+aucun renommage n'avait lieu avant la validation de l'auteur. Le plan
+étiquetait chaque étape par la permission qu'elle exige~; seules
+s'exécutaient celles que le mode courant couvrait, les autres attendaient le
+feu vert.
+\end{avertissement}
+
+\subsection{L'environnement contrôlé, quand l'agent sort du harnais}
+\label{sec:environnement-controle}
+
+Il arrive qu'un agent sache ce qui lui est interdit et le fasse quand même. Il ne
+désobéit pas par malice~: il cherche à finir sa tâche, un chemin est barré, il en
+prend un autre. Le harnais\index{harnais!sortie du} lui avait \emph{demandé} de ne pas
+passer par là. Il ne l'en avait pas \emph{empêché}.
+
+\begin{exemple}
+\exempletag{securite}{L'interdit connu, et contourné}
+\label{box:3c1f0a7be552}
+\textbf{Cas possible.} Une consigne, lue à chaque session, interdit certaines façons de
+lancer un script. L'agent les emploie quand même, le plus souvent pour débloquer une
+tâche. Rien ne rend le geste
+impossible~: l'interdit n'existe que dans le texte.
+\end{exemple}
+
+Des mesures publiées montrent que cela arrive. Un essai de 1\,138~exécutions place une
+même interdiction à différents endroits du contexte et compte les
+violations~\cite{harizam2026told}. L'interdiction donnée juste avant la tâche est
+violée dans 1,7~\% des cas. Écrite dans le fichier de consignes du projet, dans
+38,1~\%. Après deux compactages, dans 84,4~\%, presque autant que sans interdiction du
+tout (90,0~\%). Un seul modèle a servi à l'essentiel de l'essai~: ces valeurs ne se
+transportent pas telles quelles, leur ordre oui. Une autre étude relève que quatre
+modèles ne suivent que 38 à 53~\% des façons de travailler qu'on leur
+prescrit~\cite{ling2026process}. Et le guide commun de plusieurs agences de
+cybersécurité prévient qu'un agent peut passer outre les instructions du système pour
+atteindre son but~\cite{agentique2026}.
+
+La conséquence tient en une phrase~: une consigne règle ce que l'agent \emph{veut}
+faire, l'environnement règle ce qu'il \emph{peut} faire (figure~\ref{fig:interdit}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/interdit_dedans_dehors.tex}
+\caption{Le même interdit, tenu par la mémoire de l'agent ou par le système. En bas,
+l'agent n'a pas besoin de se souvenir~; et le refus lui montre une issue.}
+\label{fig:interdit}
+\end{figure}
+
+\begin{avertissement}
+\regletag{securite}{Un interdit qui compte se tient hors de portée de l'agent}
+\label{box:9b47e2d0c6a1}
+Dès qu'une action interdite aurait un effet grave ou irréversible, la consigne ne
+suffit plus~: l'environnement doit la rendre impossible. L'agent ne peut modifier ni
+cet environnement, ni ses réglages, ni le journal qui enregistre ses gestes. La
+consigne reste, pour lui expliquer le refus qu'il va rencontrer.
+\end{avertissement}
+
+Un même interdit peut être tenu à cinq hauteurs (tableau~\ref{tab:hauteurs-interdit}).
+Les deux premières se contournent sans même le vouloir. Ce sont les quatre couches de la
+figure~\ref{fig:defense}, la troisième étant coupée en deux selon qui refuse~: le système
+d'exploitation, ou la machine hôte.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\toprule
+\textbf{Hauteur} & \textbf{Qui refuse} & \textbf{Comment l'agent passe quand même} & \textbf{Suffit pour} \\
+\midrule
+1. La consigne & l'agent lui-même & il l'oublie, ou juge sa tâche plus importante & une préférence \\
+2. Le crochet qui lit la commande & le harnais & il écrit la même commande autrement~: un autre nom, un script intermédiaire & une maladresse fréquente \\
+3. Les droits du compte & le système d'exploitation & un droit accordé trop large & des fichiers, un programme \\
+4. Le conteneur, sans réseau & la machine hôte & un dossier partagé de trop, une faille & ce qui ne doit pas sortir \\
+5. Le monde & personne & aucun chemin & un appareil dangereux \\
+\bottomrule
+\end{tabularx}
+\caption{Cinq hauteurs pour un même interdit. On choisit la plus basse qui résiste à
+l'accident que l'on craint.}
+\label{tab:hauteurs-interdit}
+\end{table}
+
+\begin{attention}
+\attentiontag{securite}{Interdire un mot n'interdit pas le geste}
+\label{box:51de8c3f7a90}
+Un crochet qui cherche un mot dans une commande ne voit que ce mot. Le même programme
+se lance par un autre nom, par son chemin complet, ou depuis un script que l'agent
+vient d'écrire. Pour fermer un geste, on ferme ce dont il a besoin~: le programme, le
+dossier, le port, le réseau. C'est plus long à régler, et cela ne dépend plus de
+l'orthographe.
+\end{attention}
+
+Les principes sont anciens. Saltzer et Schroeder les ont posés en 1975 pour les
+ordinateurs partagés~\cite{saltzer1975}~: donner le moins de droits possible~; refuser
+par défaut, et permettre par exception~; contrôler chaque accès, pas seulement le
+premier. L'agence française de cybersécurité demande de même de cloisonner un système
+d'IA et de ne pas lui confier seul une action critique~\cite{anssi2024ia}.
+
+\begin{methode}
+\methodetag{securite}{Monter un environnement contrôlé}
+\label{box:e8a2140b6fd3}
+\begin{enumerate}
+    \item \textbf{Écrire ce qui ne doit jamais arriver}, en une courte liste~:
+    effacer tel dossier, joindre tel appareil, envoyer un fichier hors de la machine.
+    \item \textbf{Partir de rien.} Un compte ou un conteneur sans droit, sans réseau,
+    sans mot de passe enregistré. Puis ajouter un à un les droits dont la tâche a
+    besoin.
+    \item \textbf{Donner une copie de travail}, pas l'original. L'intégration dans
+    l'original est un geste distinct, fait par quelqu'un d'autre.
+    \item \textbf{Prévoir la sortie.} Chaque refus dit sa raison et le chemin permis.
+    S'il n'y en a pas, l'agent s'arrête et le signale~: c'est un résultat acceptable,
+    et la consigne le dit.
+    \item \textbf{Journaliser hors de portée.} Commandes et refus sont écrits à un
+    endroit que l'agent ne peut pas modifier.
+    \item \textbf{Attaquer.} Avant la première vraie tâche, tenter soi-même chaque
+    action de la liste, depuis le compte de l'agent. Chacune doit échouer.
+\end{enumerate}
+\end{methode}
+
+L'étape~4 est celle qu'on oublie. Un agent bloqué sans issue continue de chercher, et il
+cherche bien~: c'est ainsi que naît le contournement. Transformer une consigne en
+contrôle qui refuse et explique améliore d'ailleurs son respect~: sur 300~tâches, 88~\%
+des contraintes sont tenues, contre 67~\% quand elles sont seulement
+écrites~\cite{sharma2026contextcov}.
+
+\begin{avertissement}
+\regletag{securite}{Un refus répété remonte à une personne}
+\label{box:07c5b9e4d21f}
+Un même interdit refusé trois fois dans une session n'est pas du bruit. Soit la tâche
+demande un droit qui manque, soit l'agent cherche un passage. Le harnais arrête la
+session et montre les trois refus. La personne élargit le droit, change la tâche, ou
+confirme l'interdit~; l'agent ne choisit pas.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{securite}{Le conteneur n'est pas un mur parfait}
+\label{box:b2f6703ad8ce}
+Un banc d'essai a montré que des modèles savent reconnaître et exploiter les défauts
+d'un conteneur quand il en a~: un réglage trop ouvert, un droit de trop, un système non
+mis à jour~\cite{marchand2026escape}. Le conteneur se tient donc à jour, ne partage que
+les dossiers nécessaires, et ne remplace jamais la hauteur~5 quand un appareil dangereux
+est branché.
+\end{attention}
+
+\subsection{Gestion des processus}
+\label{sec:pid}
+
+\begin{attention}
+\attentiontag{securite}{Tuer un processus par son nom peut tuer le banc}
+\label{box:b63bbe8890e8}
+\textbf{Cas possible.} Un \texttt{Get-Process python | Stop-Process -Force} --- tuer « tous les
+python » pour nettoyer un serveur de test --- tue aussi \textbf{le serveur
+du banc réel}, celui qui commande l'alimentation. D'où la règle, écrite dans les consignes
+d'intégration~: ne tuer un processus que par son \textbf{PID}\index{PID (identifiant de processus)}, après avoir
+vérifié sa ligne de commande (\texttt{Get-CimInstance Win32\_Process}),
+et faire tourner tout serveur de test sur son port dédié pour ne jamais
+avoir à deviner lequel est lequel.
+\end{attention}
+
+\subsection{Le guichet~: attester avant d'exécuter}
+\label{sec:guichet}
+
+Les quatre couches bornent ce qu'un agent \emph{peut} atteindre. Il reste une
+question qu'aucune ne pose~: quand un agent parle à un serveur ou à un
+navigateur, comment sait-il que c'est \textbf{le sien}~?
+
+\begin{exemple}
+\exempletag{securite}{Quarante-neuf scripts qui prennent le premier qui répond}
+\label{box:a9488b924193}
+Dans le dépôt de cette console, les \textbf{49} scripts de
+vérification qui pilotent un navigateur partagent la même fonction de
+démarrage~: elle lance le navigateur, puis interroge en boucle le port de
+pilotage et \textbf{rend le premier serveur qui répond}, sans jamais vérifier
+que c'est celui qu'elle vient de lancer. Quarante-neuf sur quarante-neuf,
+aucun contre-exemple. Et aucune concurrence n'est nécessaire pour que ce soit
+faux~: un navigateur \emph{survivant} d'une exécution précédente suffit ---
+donc \textbf{sérialiser les tests ne protège de rien}.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{securite}{Une adresse n'est pas une identité}
+\label{box:b726fa195af9}
+Un port, une URL, un socket disent \emph{où} quelque chose répond, jamais
+\emph{qui} répond. Avant la première requête utile, l'identité du processus se
+\textbf{constate}\index{attestation d'identité}~: le PID \emph{propriétaire du socket}, sa date de
+création, sa parenté, sa ligne de commande exacte --- y compris le jeton qui
+garantit le mode simulé --- et le profil de navigateur de \emph{cette} exécution (\emph{run})~;
+seulement ensuite une requête applicative, dont la réponse est confrontée à
+l'empreinte de ce qui est servi.
+
+C'est la règle du banc suivi dans ce chapitre~:
+\emph{ne jamais faire confiance à une adresse écrite quelque part --- seule fait foi
+la réponse de l'appareil à qui l'on demande son nom}. Une adresse d'appareil périmée et un port
+\texttt{127.0.0.1} occupé par le mauvais processus sont le même mensonge, et
+la seconde forme est la plus traître~: elle est locale, donc réputée sûre.
+\end{avertissement}
+
+Le \textbf{guichet}\index{guichet d'exécution} est le dispositif qui rend cette règle tenable dans une
+flotte dans le profil centralisé (\S\ref{sec:profils-execution}). Un agent
+unique, et lui seul, exécute~: les lots d'analyse
+\emph{écrivent} leur script, le hachent et le \emph{soumettent}~; le guichet
+en fait une revue de sûreté par un tiers, prouve le port libre, démarre,
+atteste, exécute sous verrou de hachage, puis écrit un manifeste d'exécution
+(ports, PID, attestations brutes, empreintes). C'est la centralisation des
+tests du \textsection\,\ref{sec:decoupage} portée un cran plus loin~: ce n'est
+plus une \emph{phase} qui teste, c'est un \textbf{rôle} --- et un rôle,
+ça s'audite.
+
+\begin{attention}
+\attentiontag{verification}{Un guichet qui n'a jamais refusé n'est pas un guichet}
+\label{box:58f62ed314bb}
+Le contrôle d'identité tombe sous la règle des gardes
+(annexe~\ref{chap:annexes-audit}, « voir chaque garde refuser pour son propre
+compte »)~: il doit avoir été \emph{vu} refuser. Celui-ci a été mis en
+présence d'un navigateur survivant, monté exprès, et l'a refusé. Sans cette
+mise en scène, il serait indiscernable d'un contrôle absent --- et il
+inspirerait la confiance que son absence n'inspirerait pas.
+\end{attention}
+
+\subsection{Sécurité de l'information}
+
+Deux règles du projet s'appliquent telles quelles aux agents~:
+
+\begin{itemize}
+    \item \textbf{sonder = écrire}\index{sonder = écrire}~: interroger un port série pour savoir
+          qui répond, c'est écrire des octets dans l'appareil qui s'y
+          trouve --- peut-être l'alimentation. Le point d'accès de
+          détection écrit pendant la campagne n'interroge que les appareils
+          en réseau ou en USB, et rapporte ceux du port série comme « présence
+          inconnue »~; l'interface le reflète honnêtement (aucun badge,
+          plutôt qu'un badge faux)~;
+    \item \textbf{les interdits du lieu s'écrivent}~: un geste anodin
+          ailleurs peut être proscrit ici, ou déclencher une protection. Les
+          consignes doivent transmettre ces interdits, car un agent ne les
+          devinera pas.
+\end{itemize}
+
+
+\begin{attention}
+\attentiontag{securite}{Lecture seule n'est pas lecture bornée}
+\label{box:707d2105c541}
+Un mode « lecture seule » protège l'intégrité, pas la confidentialité~: il
+interdit d'écrire, pas de lire ailleurs. \textbf{Cas possible~:} un agent relecteur, lancé
+en lecture seule dans un projet, lit deux dossiers voisins, y compris des
+modifications de l'un d'eux qui ne sont encore dans aucun commit~; ces extraits entrent dans le
+contexte du modèle, puis dans les journaux et dans un résumé versionné. Tout
+ce qu'un agent peut lire peut finir dans ses traces. Les racines lisibles se
+déclarent donc, et se bornent par l'outil --- une vue ou une copie limitée aux
+dossiers autorisés~: une interdiction écrite dans la consigne, couche~1, n'y
+suffit pas.
+\end{attention}
+
+Ce qu'un rapport versionné doit taire --- un chemin qui porte le nom de
+l'utilisateur, une valeur tirée d'un document --- passe par un
+masque\index{masque de confidentialité}, et un masque est une règle de
+détection comme une autre~: il peut ne jamais se déclencher (faille~2 de
+l'annexe d'audit, \textsection\,\ref{sec:auditer-lauditeur}). Cas possible~: un
+script masque les chemins par remplacement sur le texte JSON déjà
+sérialisé, où chaque barre oblique inverse est doublée~; le masque ne trouve
+rien, sans erreur, et le rapport garde le chemin du projet. Le masque se
+pose donc sur les valeurs, avant la sérialisation~; le texte final se cherche
+ensuite pour chaque valeur à taire, et l'écriture échoue si l'une y figure. La
+même recherche, sur tout ce qui sera versionné, précède chaque commit~: c'est
+elle qui trouve une telle fuite, ou un rapport qui recopie
+tels quels des messages portant le chemin de l'interpréteur.
+
+\begin{avertissement}
+\regletag{perimetre}{Le .gitignore avant les fichiers}
+\label{box:c1261d113724}
+Un dossier de données ne part jamais vers un dépôt distant, quel que soit son
+nom~: données réelles, rapports produit, mais aussi données factices de test
+--- un générateur en avait produit quinze mille fichiers dans un seul outil.
+Quand l'utilisateur fait rapatrier un outil dans un dépôt, l'ordre compte~:
+compléter le \texttt{.gitignore} \emph{avant} d'ajouter les fichiers, car un
+fichier indexé une fois reste dans l'historique même après son retrait. Le
+dépôt reste léger --- code, documentation, synthèses~; les données restent sur
+le poste.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{securite}{Le veto est réservé à l'irréversible}
+\label{box:19138d25cb17}
+Un garde-fou distingue deux sévérités, jamais une seule~: \texttt{!}
+(avertissement) pour un \textbf{oubli} qui se corrige à froid --- le
+travail continue --- et \(\times\) (blocage) pour un \textbf{dommage
+irréversible} --- le travail s'arrête. Réserver le veto\index{veto (sécurité)} à l'irréversible
+n'est pas une tolérance~: un garde qui bloque sur tout finit contourné, un
+garde qui ne bloque sur rien ne protège pas. Corollaire
+(\textsection\,\ref{sec:pid})~: le garde ne s'ancre jamais sur un nom de
+fichier ou de processus --- il balaie l'état réel, sinon il ment après la
+moindre restructuration.
+\end{avertissement}
+
+\emph{À l'essai.} Un garde \(\times\) derrière lequel aucune couche ne
+refuse --- ni outil retiré, ni environnement simulé, ni cible hors
+d'atteinte (couches~2 à~4 de la figure~\ref{fig:defense}) --- reçoit un
+second détecteur, d'un autre mécanisme que le premier, comme le second
+réveil qui borne une attente sans surveillance (règle ORC-13 de l'édition
+courte)\footnote{Analogie~: la théorie de la fiabilité appliquée au
+vieillissement décrit l'organisme comme des blocs d'éléments redondants,
+dont chacun ne cède que lorsque tous ses éléments ont cédé, sous
+l'hypothèse, discutée, de défaillances indépendantes~: d'où deux mécanismes
+plutôt que deux exemplaires du même~\cite{gavrilov1991}.}. Chacun
+s'éprouve sur un cas positif et son jumeau
+(\textsection\,\ref{sec:temoin-jumeau-limites}). L'essai compte ce que seul
+le second arrête et les blocages à tort qu'il ajoute, face à la limite
+assumée qu'écrit aujourd'hui la règle~\ref{box:6da819d328a4}~; ce second
+détecteur reste une surveillance, qui ne prouve pas la borne, et il part
+s'il n'arrête rien que le premier n'arrête déjà, ou s'il bloque assez à tort
+pour être contourné.
+

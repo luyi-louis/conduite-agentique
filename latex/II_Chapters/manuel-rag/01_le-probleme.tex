@@ -1,0 +1,31 @@
+\section{Le problème}
+
+Un agent de code ne se souvient de rien entre deux sessions. Chaque campagne
+recommence par la même dépense : relire les notes, les consignes, les en-têtes,
+les rapports --- et payer cette relecture en jetons, puis la repayer à chaque
+tour, puisque le contexte entier repart sur le réseau
+(chapitre~\ref{chap:agent-monitoring} : sur la fenêtre mesurée, le processus
+émettait soixante-deux fois plus qu'il ne recevait). Le compactage
+(\S\ref{sec:compact}) limite la casse à l'intérieur d'une session ; il ne rend
+rien d'une session à l'autre.
+
+La réponse classique à ce problème porte un nom : \emph{retrieval-augmented
+generation} (RAG)\index{RAG}, la génération augmentée par récupération. Au lieu de donner
+tout le corpus à l'agent, on l'indexe une fois ; à chaque question, un moteur
+de recherche restitue les quelques fragments pertinents, et seuls ces fragments
+entrent dans le contexte. Le modèle ne « sait » pas le corpus : il le
+\emph{consulte}.
+
+L'essentiel de la littérature sur le sujet porte sur le moteur : quel modèle de
+plongement, quel index, quel reclassement. Ce chapitre prend le problème par
+l'autre bout, celui sur lequel les travaux précédents de ce manuel ont prise :
+\textbf{le corpus}. Un moteur médiocre sur un corpus bien structuré se corrige ;
+un corpus informe met en échec n'importe quel moteur, et le met en échec
+silencieusement.
+
+\encadre{La question posée}{Les conventions de standardisation déjà imposées à
+nos artefacts --- en-têtes uniformes et analysables, formats auto-décrits,
+vocabulaires publiés --- suffisent-elles à rendre un RAG constructible sans
+retravailler le corpus, et l'effet de ces conventions sur la qualité de la
+récupération est-il mesurable~?}
+

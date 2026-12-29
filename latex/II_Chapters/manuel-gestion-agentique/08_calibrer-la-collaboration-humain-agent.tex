@@ -1,0 +1,218 @@
+\section{Calibrer la collaboration humain--agent}
+\label{sec:collaboration}
+
+Déléguer à des agents ne dispense pas de calibrer \emph{combien} déléguer,
+ni à quel prix pour la vigilance humaine. Un principe simple borne
+l'ensemble~: \textbf{le plafond de délégation\index{plafond de délégation} est le plafond de lecture}
+--- on ne délègue pas au-delà de ce qu'on est réellement prêt à relire.
+Confier à un agent un domaine qu'on ne sait pas auditer soi-même n'est pas
+un gain de temps, c'est un transfert de risque non mesuré.
+
+\begin{attention}
+\attentiontag{verification}{Un système sans filet}
+\label{box:3af37e4c8abd}
+Un rapport accepté sans vérification n'est pas toujours un accident de
+confiance~: c'est parfois un \textbf{système sans filet}\index{système sans filet}, où la flemme de
+vérifier trouve une porte ouverte parce qu'aucun mécanisme ne la ferme.
+Deux parades~: une posture \textbf{adversariale}\index{posture adversariale} systématique en sortie ---
+un second modèle chargé de \emph{réfuter} un livrable, pas de le relire,
+parce qu'un modèle qui rassure est plus fréquent que deux modèles qui se
+trompent de la même façon (\textsection\,\ref{sec:audit-anti-consensus})~;
+et une limite qu'aucune automatisation ne franchit~: \textbf{le verrou
+reste humain}, quel que soit le nombre d'agents qui se sont mis d'accord
+entre eux.
+\end{attention}
+
+Le \textsection\,\ref{sec:navettes} traite le cas où un arbitrage
+\textbf{remonte} à l'humain. Le cas symétrique existe, et il se produit~:
+l'humain \textbf{délègue}\index{délégation d'arbitrage} explicitement, parce qu'il n'a ni la
+disponibilité ni --- il le dit lui-même --- l'expertise pour trancher des
+choix techniques profonds. Cas possible, à l'ouverture d'une campagne de nuit~:
+l'opérateur laisse à l'agent toute latitude, et ne demande qu'un rapport. Sans patron, une telle délégation
+produit soit la paralysie, soit des décisions que personne ne peut plus
+reconstituer le lendemain.
+
+\begin{avertissement}
+\regletag{communication}{Une décision déléguée s'écrit pour être contestée}
+\label{box:21501d35865f}
+Toute décision prise sous délégation est consignée avec trois choses, dans cet
+ordre~: \textbf{(1)} la \emph{règle} de décision, posée \textbf{avant} de
+connaître le résultat quand une mesure est en cours --- sinon on l'ajuste au
+résultat, et l'on ne s'en aperçoit pas~; \textbf{(2)} le fondement mesuré~;
+\textbf{(3)} ce qui la rendrait fausse. L'humain peut alors la
+\textbf{contester} au lieu de la reconstituer --- c'est la seule chose qui
+distingue une délégation d'un abandon.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{securite}{La délégation porte sur les arbitrages, jamais sur les gardes}
+\label{box:7aa16464618e}
+Une délégation de \emph{décision} n'est pas une délégation de
+\emph{conséquence}. Elle couvre les seuils, les conventions, la portée d'une
+campagne, la méthode de mesure. Elle ne couvre pas ce qui est irréversible ou
+tourné vers l'extérieur~: couper la source d'énergie reste prioritaire, le
+port du matériel reste interdit, on ne détruit pas de preuve pour gagner de la
+place, et rien ne part vers l'extérieur sans demande. Une amplitude donnée sur
+le \emph{contenu} ne déplace aucun des vetos du
+\textsection\,\ref{sec:securite} --- et c'est ce qui permet à la règle
+précédente (« le verrou reste humain ») de rester vraie pendant que l'humain
+dort.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{prompts}{Une contrainte répétée est une contrainte non écrite}
+\label{box:8b36369482a5}
+Toute contrainte redonnée à un agent plus de deux fois doit cesser d'être
+répétée à l'oral, ou en cours de conversation, et devenir persistante~: un
+fichier d'instructions permanent (\texttt{CLAUDE.md} ou équivalent) qui
+l'exprime une fois pour toutes. Une contrainte qu'on répète est une
+contrainte qu'on a oublié d'écrire.
+
+Quand ce fichier résume une source plus longue, chaque point renvoie à
+l'encadré ou à la section d'où il vient, par son titre plutôt que par un
+numéro, qui glisse~: un aide-mémoire de sept points rangeait l'un d'eux sous
+le mauvais chapitre et taisait cinq étapes, ce que seule une relecture de la
+source a montré. Y écrire ses propres consignes, c'est modifier un fichier de
+l'utilisateur, que la règle du bac à sable couvre (\textsection\,\ref{sec:sandbox}).
+\end{avertissement}
+
+\begin{methode}
+\methodetag{prompts}{Écrire une fois le profil de l'utilisateur}
+\label{box:1b08cb9468f4}
+Ce qu'un agent doit savoir de son lecteur tient dans un fichier permanent,
+pas dans des relances~:
+\begin{itemize}
+    \item \textbf{les langues}~: celle de la prose qui lui est adressée, celle
+          du code et des commentaires~;
+    \item \textbf{le niveau et le vocabulaire}~: un utilisateur qui n'est pas
+          informaticien de formation ne reçoit aucun terme technique
+          (contrat, typage, effet de bord, refactorisation) sans définition
+          simple, de préférence par une analogie tirée de son propre métier~;
+          l'explication part de son code plutôt que d'un exemple abstrait~;
+    \item \textbf{le style}~: concis, sans préambule ni rappel de ce qu'il
+          sait, mais avec le \emph{pourquoi} de chaque choix technique~;
+    \item \textbf{ses conventions}~: graphie de son nom, attribution, en-têtes,
+          à appliquer sans exception~;
+    \item \textbf{son périmètre}~: ce qui est copie locale, ce qui est original
+          vivant, ce qui ne part jamais vers un dépôt
+          (\textsection\,\ref{sec:securite}).
+\end{itemize}
+Le profil décrit l'activité \emph{actuelle}. Un passé professionnel qui
+explique les fichiers anciens --- un doctorat dans un autre domaine, par
+exemple --- y est marqué comme passé, pour que l'agent ne prête pas
+d'actualité à ces sujets.
+\end{methode}
+
+
+
+\begin{avertissement}
+\regletag{prompts}{Une demande trop large appelle des questions de cadrage}
+\label{box:7a7249e6d602}
+Une demande est \textbf{trop large}\index{demande trop large} quand ni son
+texte, ni les fichiers, ni les règles écrites ne permettent à l'agent de
+répondre à l'une de ces quatre questions~:
+\begin{enumerate}
+  \item \textbf{pour quoi}~: à quoi servira le résultat, et pour qui~;
+  \item \textbf{quoi, à la fin}~: ce qui doit exister quand le travail est
+        fini, et à quoi on le reconnaît~;
+  \item \textbf{jusqu'où}~: ce qui est dedans et ce qui est dehors (projets,
+        fichiers, données)~;
+  \item \textbf{dans quel ordre}~: ce qui passe d'abord si tout ne peut pas
+        se faire.
+\end{enumerate}
+Un test le confirme~: si deux lectures raisonnables de la demande mènent à
+des travaux différents --- d'autres fichiers, une autre architecture, une
+recommandation inverse ---, elle est trop large. L'agent ne choisit pas
+alors une lecture en silence~: il \textbf{propose des questions de
+cadrage}\index{questions de cadrage}. Il regarde d'abord, en lecture seule,
+ce qui existe, pour que ses questions soient précises~; il les numérote, les
+regroupe par thème et accompagne chacune d'une proposition par défaut, pour
+que «~ok~» soit une réponse. Il ne commence aucun travail qui dépend des
+réponses. Ces questions portent sur le \emph{quoi}, le \emph{pour quoi} et
+le \emph{pour qui}~; le \emph{comment} reste à l'agent. Une consigne
+d'autonomie qui proscrit les questions vise les choix d'exécution~: elle ne
+dispense pas du cadrage.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{prompts}{Une recommandation retournée faute de cadrage}
+\label{box:5a17df6bb460}
+À la question «~est-il envisageable de fusionner une
+application d'extraction d'images dans le dépôt d'outils bureautiques~?~»,
+l'agent a lu les deux dépôts et répondu «~faisable, mais déconseillé~». Il
+ignorait à quoi devait servir le dépôt. L'utilisateur l'a précisé~: une
+couche de traitement de base de Word et d'Excel, que d'autres applications
+appellent. La recommandation s'est inversée. La demande suivante était plus
+large encore~: un éditeur graphique d'enchaînements de tâches
+(en anglais \emph{workflows}, le mot courant), et une coquille séparée du
+contenu de l'entreprise. C'est l'utilisateur qui a demandé des questions.
+Treize questions numérotées, chacune avec sa proposition, ont pris la place
+d'un plan bâti sur des suppositions.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{decoupage}{Trois relances sans progrès~: redécouper, pas insister}
+\label{box:7420a9b2a699}
+Se donner un seuil de bascule explicite avant de commencer~: trois relances
+consécutives sans progrès mesurable sur une même tâche signalent que la
+tâche elle-même est mal taillée, pas que la prochaine relance suffira.
+Passé ce seuil, on arrête et on redécoupe le problème --- sans ce seuil,
+une session de plusieurs heures peut devenir une session de plusieurs
+heures perdues, et cela ne se voit qu'à la fin.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{detection}{La promotion qui copie sans transformer}
+\label{box:b36fbd996e36}
+La promotion automatique d'un lot d'applications d'un dépôt de
+développement vers le produit livré a un jour copié onze applications
+\textbf{telles quelles}, sans étape de transformation~: un formulaire
+s'est retrouvé sans aucun champ (une variable adaptée au produit livré,
+écrasée par la version brute), des images de schémas se sont cassées
+(chemins relatifs valides en développement, invalides une fois
+empaquetés). Diagnostic une fois la cause isolée~: \emph{« le script de
+promotion copie sans transformer --- régression de promotion trop
+rapide »}. Le remède n'était pas de ralentir la copie mais de lui
+\textbf{ajouter l'étape de transformation qui manquait} (rendre les
+dépendances locales, rendre les chemins relatifs) --- une frontière entre
+deux environnements ne se franchit jamais par une copie nue.
+\end{exemple}
+
+\begin{attention}
+\attentiontag{identite}{L'agent partie prenante de son propre rapport}
+\label{box:4aa8caf77d8a}
+Un agent qui rend compte d'un travail dont il est lui-même l'auteur --- y
+compris, le cas échéant, de sa propre erreur --- doit le \textbf{déclarer
+explicitement} dans son rapport, plutôt que de laisser croire à un regard
+extérieur. Ce n'est pas une nuance de style~: un lecteur qui ignore que le
+rapporteur est partie prenante lui accorde une neutralité qu'il n'a pas.
+\end{attention}
+
+
+\begin{avertissement}
+\regletag{verification}{Un agent se juge sur l'enregistrement de sa session}
+\label{box:fd595c2bb77a}
+Ce qu'un agent a fait se juge sur l'\textbf{enregistrement de sa session}\index{enregistrement de session}
+--- chaque appel d'outil, avec ses arguments ---, pas sur une capture
+d'écran ni sur ce qu'il déclare de lui-même~: un panneau d'interface cache
+une partie des appels, et le bilan d'un agent dit ce qu'il croit avoir fait.
+Trois cas réels l'ont montré~: une capture d'écran a fait conclure qu'un
+agent n'avait pas cherché dans un dossier, alors que c'était sa deuxième
+action~; le bilan d'un autre disait « utile » quand l'enregistrement montrait
+dix fichiers ouverts avant leur note, contre la consigne reçue~; une navette
+affirmait qu'une sous-tâche avait tenté une commande réseau dont le flux
+enregistré ne portait aucune trace, écart vu seulement après la publication.
+D'où trois gestes. Quand le harnais enregistre les commandes, chaque statut
+« vérifié par exécution » d'une navette (\textsection\,\ref{sec:navettes})
+se rapproche d'un événement de l'enregistrement \emph{avant} l'envoi~; sans
+événement correspondant, il retombe à « inféré » --- et ce rapprochement
+prouve que la commande a tourné, pas qu'elle montre ce que l'affirmation en
+dit. Un relevé tiré de l'enregistrement compte toutes les voies par
+lesquelles un fichier parvient à l'agent (ouverture, recherche sur ce
+fichier, commande de terminal qui le nomme) et sépare ce qui a été lu de ce qui a
+seulement été vu dans une recherche~: un relevé qui ne compte qu'un outil
+est un plancher. Enfin, l'enregistrement s'efface au bout d'une durée que
+règle l'outil~: ce qui devra être prouvé plus tard s'en extrait dans un
+rapport de preuve conservé hors du bac à sable.
+\end{avertissement}
+

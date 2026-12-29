@@ -1,0 +1,261 @@
+\section{Architecture d'exécution}
+\label{sec:architecture}
+
+Les mécanismes ci-dessous décrivent l'environnement de la campagne de
+2026.08. Ils ne constituent pas un inventaire à jour des produits. Le choix
+entre exécution centralisée et essais locaux confinés est explicité en
+section~\ref{sec:profils-execution}.
+
+\subsection{Le modèle de référence}
+
+Le modèle retenu --- et utilisé pour la campagne --- est le suivant~:
+un \textbf{orchestrateur} (la session principale de l'outil agentique,
+ici Claude Code) instancie des \textbf{sous-agents}~; chaque sous-agent est
+une conversation neuve, avec son propre budget de contexte, qui reçoit
+uniquement son ordre de mission, les instructions permanentes du projet
+(\texttt{CLAUDE.md}) et un jeu d'outils. Le \textbf{système de fichiers est
+l'unique support partagé}~: les agents y déposent leurs livrables et leurs
+notes~; l'orchestrateur n'en reçoit directement que le rapport final (figure~\ref{fig:fanout}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/orchestration_fan_out.tex}
+\caption{Le modèle de référence~: consignes réparties en éventail (en
+anglais \emph{fan-out}), livrables sur disque,
+rapports courts vers l'orchestrateur. Les agents ne communiquent
+\emph{jamais} entre eux~; la boîte aux lettres, ce sont les notes
+d'intégration.}
+\label{fig:fanout}
+\end{figure}
+
+\begin{avertissement}
+\regletag{communication}{Trois conséquences structurantes du modèle en éventail}
+\label{box:ca247c8284d6}
+\begin{itemize}
+    \item \textbf{Rien de partagé entre agents}~: deux agents simultanés ne
+          se voient pas. Toute coordination passe par le disque, donc par
+          le découpage fait \emph{avant} le lancement.
+    \item \textbf{Seul le rapport final remonte}~: tout livrable doit être
+          écrit sur disque par l'agent lui-même. Un résultat qui ne vit que
+          dans le rapport est perdu pour les phases suivantes.
+    \item \textbf{La consigne doit être autosuffisante}~: l'agent n'a pas vu
+          la conversation qui a mené à sa tâche (\textsection\,\ref{sec:prompts}).
+\end{itemize}
+\end{avertissement}
+
+\subsection{Les quatre mécanismes disponibles}
+
+Le tableau~\ref{tab:mecanismes} compare les quatre façons d'exécuter des
+agents avec Claude Code. Une seule session suffit dans la grande majorité
+des cas --- c'est le mécanisme~1, celui de la campagne.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{2.9cm}p{3.4cm}p{3.4cm}p{3.6cm}}
+\toprule
+\textbf{Mécanisme} & \textbf{Orchestration} & \textbf{Points forts} &
+\textbf{Limites} \\
+\midrule
+1. Sous-agents (outil \texttt{Agent}) &
+pilotée par le modèle orchestrateur &
+réactivité entre étapes~; relance ciblée d'un agent~; notifications de fin &
+l'enchaînement dépend du jugement de l'orchestrateur \\
+\addlinespace
+2. Outil \texttt{Workflow} &
+\textbf{déterministe} (script JS~: \texttt{parallel}, \texttt{pipeline},
+phases) &
+retours typés (JSON Schema)~; journal rejouable~; reprise sur incident &
+activation explicite requise~; moins souple en cours de route \\
+\addlinespace
+3. Sessions multiples (terminaux) &
+manuelle (humain, messages inter-sessions) &
+isolation de processus totale~; permissions différentes par session &
+artisanal~: pas de notion de tâche/fin~; conflits de fichiers non arbitrés \\
+\addlinespace
+4. Mode non interactif (\emph{headless}, \texttt{claude -p}) &
+script shell/PowerShell &
+scriptable, CI, sortie JSON analysable &
+gestion des échecs à sa charge~; pas de journal intégré \\
+\bottomrule
+\end{tabular}
+\caption{Les quatre mécanismes d'exécution d'agents.}
+\label{tab:mecanismes}
+\end{table}
+
+Trois questions suffisent d'ordinaire pour choisir (figure~\ref{fig:decision}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/choix_mecanisme_execution.tex}
+\caption{Choisir son mécanisme. La campagne illustrée a utilisé les
+sous-agents (réponse « oui » à la deuxième question~: les rapports de
+phase~1 devaient être lus avant de lancer la phase~2).}
+\label{fig:decision}
+\end{figure}
+
+\subsection{Sessions multiples, mode non interactif et sessions distantes}
+\label{sec:sessions-headless}
+
+Rien n'empêche d'ouvrir plusieurs sessions sur le même dépôt~: chacune a sa
+conversation, son budget et ses permissions, et aucune ne sait ce que fait
+l'autre, sauf par le disque. Deux sessions qui éditent le même fichier se
+marchent dessus --- le dernier écrit gagne~; les parades sont une discipline
+de propriété (\textsection\,\ref{sec:decoupage}) ou un arbre de travail Git
+par session (\emph{worktree}, créé par \texttt{git worktree}), fusionné à la fin. Ce mécanisme se justifie pour des tâches très
+longues à suivre ou à interrompre séparément, ou qui demandent des
+permissions différentes~; pour la campagne, il était surdimensionné. Le mode
+non interactif (\texttt{claude -p}) est l'équivalent artisanal du mécanisme~2~:
+reproductible et scriptable, mais sans journal intégré ni validation de
+schéma, avec la gestion des échecs à sa charge~; chaque processus est une
+session complète, au contexte neuf. Il sert à lancer une flotte sans occuper
+la session interactive, ou depuis une intégration continue.
+
+\emph{À l'essai.} Là où l'on travaille déjà sur une copie --- un arbre de
+travail Git par session, la copie d'un document ---, mesurer au moment de la
+fusion l'écart de la copie à la version de référence, par exemple les
+fichiers et les lignes modifiés des deux côtés depuis la séparation, et le
+publier avec la fusion~; au-delà d'un seuil, repartir de la référence et y
+refaire la modification plutôt que fusionner\footnote{Analogie~: dans chaque
+crypte de l'intestin, les lignées de cellules souches se remplacent au
+hasard, par dérive neutre, jusqu'à ce qu'une seule l'occupe sans avoir été
+sélectionnée~\cite{lopezgarcia2010,snippert2010}.}. L'essai cale ce seuil
+en rapprochant, fusion par fusion, l'écart mesuré des conflits et des
+reprises que la fusion a coûtés~: la mesure reste si elle annonce ces coûts,
+elle part sinon.
+
+\begin{attention}
+\attentiontag{decoupage}{Une session distante, sans la machine locale}
+\label{box:a7b87a7ec27e}
+Une session peut déléguer vers le nuage (en anglais \emph{cloud}), hors de
+la machine~: utile pour du
+très long. Deux limites, à la date de la campagne. La session distante
+reçoit un message mais ne sait pas en renvoyer un~: on lit sa réponse dans
+sa propre transcription (\emph{transcript}), on ne l'attend pas comme un agent local. Et tout ce
+qui dépend d'une configuration locale en sort. Pour la console de banc, le
+nuage était inadapté~: dépôt local et privé, configuration propre au poste
+(pilotes d'appareils, chemins de la machine, mode simulation), et une phase de
+test qui devait tourner sur cette machine.
+\end{attention}
+
+\subsection{Cycle de vie d'un sous-agent}
+
+Un sous-agent reçoit sa consigne, travaille seul, écrit sur le disque, puis rend un rapport
+court (figure~\ref{fig:lifecycle}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/cycle_vie_sous_agent.tex}
+\caption{Cycle de vie. Les agents tournent en arrière-plan~; une
+notification signale chaque fin. Un agent terminé peut être relancé
+\emph{dans son propre contexte} --- utile pour préciser une note ambigüe
+sans repayer toute la lecture du manuel.}
+\label{fig:lifecycle}
+\end{figure}
+
+\begin{avertissement}
+\regletag{securite}{Types d'agents restreints}
+\label{box:d9f10f7a240d}
+Un type d'agent\index{type d'agent (sans outil d'exécution)} se définit dans un fichier (\texttt{.claude/agents/*.md})
+avec la liste de ses outils. \textbf{Un agent sans outil d'exécution
+(\texttt{Bash}/\texttt{PowerShell}) ne peut structurellement pas lancer un
+script}~: c'est une garantie plus dure que n'importe quelle interdiction
+écrite dans une consigne. À réserver en priorité aux campagnes où les agents côtoient
+du matériel (\textsection\,\ref{sec:securite}).
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{verification}{Échec d'un agent}
+\label{box:6084c45ac64d}
+Un agent peut mourir (erreur API, interruption). Le remède standard est la
+\textbf{relance avec la même consigne}~: si les tâches sont idempotentes ---
+écrire des fichiers l'est --- la relance est sûre. C'est une raison de plus
+de préférer des livrables-fichiers à tout état intermédiaire.
+\end{attention}
+
+L'orchestrateur reste la \textbf{seule autorité de lancement}
+(\emph{spawn})~: un agent qui a
+lui-même lancé un sous-agent en reste seul responsable du suivi. Rien
+n'interdit techniquement l'imbrication, mais un agent qui en lancerait d'autres à son
+tour produirait une arborescence non supervisée, invisible de
+l'orchestrateur principal et donc invérifiable. On ne délègue le lancement
+qu'au niveau qu'on peut effectivement suivre.
+
+
+\begin{avertissement}
+\regletag{verification}{Une session qui délègue se juge avec ses sous-agents}
+\label{box:087be3f8181d}
+Juger un agent sur l'enregistrement de sa session
+(\textsection\,\ref{sec:collaboration}) demande, quand il délègue, de réunir
+tout un \textbf{arbre}\index{session qui délègue}~: son enregistrement et
+celui de chaque sous-agent, rattachés par l'identifiant de leur parent ou, à
+défaut, par leur heure de départ. Les déclarations de la session --- verdict,
+« aucune contradiction », bilan --- ne valent que pour ce que l'arbre entier a
+réellement lu, et une conclusion remontée par un sous-agent garde les lacunes
+de la lecture qui l'a produite~: l'orchestrateur la reprend avec ce périmètre,
+jamais comme un constat de toute la session. Dans un cas réel, un agent muni
+d'une carte du projet, une note par fichier, a traité une seule question avec
+trois sous-agents. La session principale avait lu la note de chaque fichier
+dont elle lisait le code~; un sous-agent, qui avait lu le code de plusieurs
+fichiers sans ouvrir leur note, concluait que « la carte ne contredisait pas
+le code », et le bilan disait « aucune contradiction constatée » pour toute la
+session. L'outil de relevé traitait chaque sous-agent comme une session à
+part~: le rattachement s'est fait à la main, par l'heure de départ commune.
+\end{avertissement}
+
+\subsection{Granularité des modèles par rôle}
+\label{sec:granularite-modeles}
+
+Le mécanisme de sous-agents ne fige pas un seul niveau de modèle pour toute
+la session~: chaque sous-agent peut tourner sur un modèle différent\index{granularité des modèles} de
+celui de l'orchestrateur, choisi pour la charge du rôle plutôt que par
+défaut de session.
+
+\begin{methode}
+\methodetag{decoupage}{Assortir le modèle au rôle, pas à la session}
+\label{box:d1361d1540bb}
+Trois leviers, cumulables~:
+\begin{itemize}
+    \item au lancement d'un sous-agent, préciser le modèle voulu pour
+          cette tâche précise~;
+    \item dans la définition d'un type d'agent
+          (\texttt{.claude/agents/*.md}, \textsection\,\ref{sec:securite}),
+          fixer un modèle par défaut pour ce rôle~;
+    \item au niveau de la session, une variable d'environnement peut
+          forcer un modèle unique à tous les sous-agents, qui prime sur
+          les deux précédents --- utile pour un essai bas coût généralisé,
+          ou l'inverse.
+\end{itemize}
+Le principe qui gouverne le choix reste celui du
+\textsection\,\ref{sec:decoupage}~: la charge du rôle, pas l'habitude.
+\end{methode}
+
+\begin{avertissement}
+\regletag{decoupage}{Le modèle le plus capable ne va pas au plus grand volume}
+\label{box:5dedeaf6c694}
+Le modèle le plus capable --- celui qu'on réserverait à l'orchestration, à
+l'arbitrage, au jugement sur du contenu ambigu --- reste affecté au rôle
+qui \emph{décide}, pas à celui qui exécute en volume. Un sous-agent chargé
+d'une tâche répétitive et bien spécifiée (extraire un motif, réécrire un
+paragraphe balisé, appliquer une correction mécanique déjà validée) n'a
+pas besoin du modèle qui a écrit sa consigne~: un modèle plus économique
+suffit, et coûte moins cher à volume égal. À l'inverse, le modèle le moins
+coûteux n'exécute que ce qui a déjà été décidé --- il ne remplace pas le
+jugement qui reste au rôle orchestrateur.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{mesure}{Le gain de la granularité de modèles par rôle n'est pas encore mesuré}
+\label{box:54c9da42ff0b}
+Aucune campagne documentée dans ce livre n'a encore comparé le coût réel
+d'une répartition par modèle à une session homogène --- l'écart annoncé
+entre niveaux de modèle est significatif, mais ce livre ne publie que ce
+qu'il a mesuré (chapitre~\ref{chap:agent-monitoring}). À vérifier sur une
+campagne réelle avant de généraliser la pratique.
+\end{attention}
+
+Ce mécanisme ne dépend d'aucun autre outil agentique~: il tient entièrement
+dans l'outil qui instancie les sous-agents, ce qui le rend disponible même
+sur une machine où un seul agent de code est installé.
+

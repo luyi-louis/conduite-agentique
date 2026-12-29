@@ -1,0 +1,203 @@
+\section{Bâtir le sien, ou partir d'un cadre public}
+\label{sec:cadre-public}
+\index{cadre public}
+\index{Spec Kit}
+
+Rien n'oblige à fabriquer son harnais. Des projets publics en proposent un tout fait, qui
+s'installe en quelques commandes. Faut-il construire le sien par l'essai et le bon sens,
+prendre celui des autres, ou faire les deux, et dans quel ordre~? L'exemple suivi ici est
+Spec Kit, le plus en vue de ces projets.
+
+\subsection{Ce que Spec Kit apporte}
+
+Spec Kit est un logiciel libre publié par GitHub depuis 2025.08~\cite{speckit2026}. Il
+installe dans un projet des commandes et des textes à remplir. L'agent ne reçoit plus une
+demande libre~: il passe par des étapes, et chacune laisse un fichier qu'une personne relit
+avant la suivante. On parle de \emph{développement guidé par la
+spécification}\index{développement guidé par la spécification}\index{spécification}.
+
+Ce livre est né de la façon inverse~: quatre mois d'incidents, corrigés un par un. Le
+tableau~\ref{tab:speckit-manuel} met les deux en regard.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Étape de Spec Kit} & \textbf{Ce qu'elle laisse} & \textbf{Dans ce livre} \\
+\midrule
+Constitution & les principes du projet, relus à chaque étape & le fichier de règles (tableau~\ref{tab:place-consigne}) \\
+Spécification & le quoi et le pourquoi, sans la technique & l'objectif énoncé (\textsection\,\ref{sec:objectif-enonce}) \\
+Clarification & cinq questions au plus, et leurs réponses & le mandat (\textsection\,\ref{sec:mandat}) \\
+Plan, puis tâches & les choix techniques, puis une liste ordonnée & les lots et leur matrice (\textsection\,\ref{sec:decoupage}) \\
+Analyse & les contradictions entre ces textes, sans rien corriger & la liste pré-vol (\textsection\,\ref{sec:checklist-prevol}) \\
+Réalisation & le code & l'exécution d'une campagne (\textsection\,\ref{sec:execution}) \\
+Convergence & les écarts entre le code et les textes, ajoutés aux tâches & l'audit (chapitre~\ref{chap:audit-code}) \\
+Correction d'un bogue & la cause, la correction, puis la preuve que le symptôme a disparu & du ticket à la correction (\textsection\,\ref{sec:standard-tickets}) \\
+Examen d'une idée & une décision~: oui, à préciser, ou non & \textbf{rien} \\
+\bottomrule
+\end{tabularx}
+\caption{Les étapes de Spec Kit et leur équivalent ici. Relevé dans sa documentation le
+2026.12.27~; les deux dernières lignes sont des extensions livrées avec lui.}
+\label{tab:speckit-manuel}
+\end{table}
+
+Deux chemins différents mènent donc presque au même endroit. Ce n'est pas un hasard~: une
+étude de six cadres publics constate qu'ils se rejoignent aussi, sur des fichiers qui
+restent, des contrats de travail, la traçabilité et la relecture par une
+personne~\cite{macedo2026process}. Le bon sens suffit à retrouver l'essentiel.
+
+Il ne suffit pas à voir ce qu'il a oublié. L'examen d'une idée avant de la lancer n'avait
+pas d'équivalent ici, et c'est la comparaison qui l'a montré. L'inverse est vrai aussi~: une
+recherche de mots dans la documentation de Spec Kit n'y trouve rien sur la consommation de
+jetons, sur l'anonymisation, ni sur un appareil dangereux branché au poste. Ses auteurs ne peuvent pas connaître le métier de
+chacun.
+
+\subsection{L'autorité n'est pas une preuve}
+\index{argument d'autorité}
+
+Un projet porté par une grande entreprise, avec des centaines de contributeurs et plus de
+150\,000~étoiles, inspire confiance. Les étoiles disent combien de gens s'y intéressent,
+pas ce qu'il améliore. En 2026.06, l'étude des six cadres ne trouvait aucune évaluation
+universitaire indépendante de Spec Kit, et beaucoup de promesses appuyées sur des
+démonstrations~\cite{macedo2026process}.
+
+\begin{exemple}
+\exempletag{mesure}{Un essai publié de Spec Kit}
+\label{box:c41d7e90ab35}
+Deux chercheurs ont fait réaliser 32~fonctions, dans cinq projets libres, de quatre façons
+différentes~\cite{taghavi2026speckit}. Un modèle de langage a noté le résultat de 1 à~5
+(tableau~\ref{tab:essai-speckit}).
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Façon de faire} & \textbf{Note} & \textbf{Durée [min]} \\
+\midrule
+Coder directement & 3,46 & 14,4 \\
+Coder directement, avec des contrôles propres au dépôt & 3,50 & 15,5 \\
+Toutes les étapes de Spec Kit & 3,51 & 24,0 \\
+Toutes les étapes, avec les mêmes contrôles & 3,66 & 37,2 \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Quatre façons de faire réaliser une fonction. D'après~\cite{taghavi2026speckit},
+tableaux 1 et~4. Durées des seuls essais terminés~; le plafond était de 40~min pour les
+deux premières façons, de 90~min pour les deux autres, qui ne se comparent donc pas à elles.}
+\label{tab:essai-speckit}
+\end{center}
+Les étapes seules changent peu la note. Jointes à des contrôles qui vont lire le dépôt, elles
+obtiennent la meilleure~; c'est le seul écart soumis à un test statistique. Des personnes ont
+aussi comparé à l'aveugle les deux dernières façons, sur six fonctions et en 60~votes~:
+33~égalités, 19~voix \emph{sans} les contrôles, 8~avec. Le modèle et les personnes ne
+s'accordent donc pas. Les auteurs réservent cette méthode aux tâches complexes ou risquées.
+\end{exemple}
+
+L'expérience personnelle ne vaut pas mieux comme preuve. Celui qui a bâti son harnais en est
+le seul juge, et il ne voit que les incidents qu'il a déjà rencontrés.
+
+\begin{avertissement}
+\regletag{verification}{Ni la renommée ni l'habitude ne remplacent l'essai}
+\label{box:9b2e6f0d13c8}
+Un cadre public et un harnais maison se jugent de la même façon~: sur le même banc, avec les
+mêmes tâches, contre un agent sans l'un ni l'autre (chapitre~\ref{chap:bancs}). Qui a écrit
+l'outil, et combien de gens l'emploient, aide à choisir ce qu'on essaie d'abord. Cela ne dit
+pas ce qu'on garde.
+\end{avertissement}
+
+\subsection{Ce que chaque voie donne, ce qu'elle coûte}
+
+Aucune des deux voies ne dispense de travail~: elles ne le placent pas au même endroit
+(tableau~\ref{tab:batir-adopter}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Bâtir le sien} & \textbf{Prendre un cadre public} \\
+\midrule
+Démarrage & lent~: chaque règle se paie d'un incident & rapide~: étapes, textes et commandes sont prêts \\
+Raison de chaque pièce & connue, donc on sait quand la retirer & à chercher dans la documentation \\
+Métier, danger, données & au centre & à ajouter soi-même \\
+Angle mort & ce qu'on n'a pas encore rencontré & ce qui n'existe que chez soi \\
+Travail à plusieurs & tout est à expliquer & un vocabulaire et des fichiers déjà partagés \\
+Entretien & à sa charge & fait par le projet, à son rythme, avec ses changements \\
+Poids & celui qu'on y met & celui qu'il apporte, à peser (\textsection\,\ref{sec:harnais-cout}) \\
+\bottomrule
+\end{tabularx}
+\caption{Deux voies, et ce que chacune laisse à faire.}
+\label{tab:batir-adopter}
+\end{table}
+
+Le cadre public supprime surtout les frictions du départ~: personne n'a plus à inventer le
+plan d'une spécification, ni à débattre du nom des fichiers. C'est le gain de toute
+standardisation (chapitre~\ref{chap:standardisation}). Il ne supprime pas la compréhension~:
+une règle dont on ignore la raison ne se défend pas, et ne se retire pas non plus.
+
+\subsection{Les deux, et dans quel ordre}
+
+Les deux voies se complètent~: le cadre donne la marche à suivre, l'expérience donne ce que
+personne d'autre ne pouvait écrire. L'ordre dépend du point de départ. La
+figure~\ref{fig:cadre-regles} montre celui d'un projet neuf.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Figures/II_harnais/tikz/ordre_cadre_regles.tex}}
+\caption{Projet neuf~: ses garanties, puis le cadre, puis ses règles. En bleu, ce qu'on écrit
+soi-même~; en orange, ce qu'on prend aux autres~; en vert, ce qui tranche.}
+\label{fig:cadre-regles}
+\end{figure}
+
+\begin{methode}
+\methodetag{perimetre}{Projet neuf~: le cadre d'abord, ses règles ensuite}
+\label{box:5e07a1c9d4b2}
+\begin{enumerate}
+    \item \textbf{Écrire ses garanties}, en dix lignes~: les données à taire, les gestes
+    interdits, les plafonds. Aucun cadre public ne les connaît.
+    \item \textbf{Installer le cadre tel quel}, dans une branche, en notant sa version. Lire
+    les fichiers qu'il ajoute.
+    \item \textbf{Lui confier une seule fonction}, petite et bornée. Ne pas commencer par
+    décrire tout l'existant.
+    \item \textbf{Noter} ce qu'il a évité, ce qu'il a laissé passer, ce qu'il a coûté.
+    \item \textbf{Ajouter une règle à soi par défaut constaté}
+    (méthode~\ref{box:e30b7c5f9d42}), aux endroits que le cadre prévoit pour cela. Modifier
+    ses propres fichiers, c'est perdre la règle à la mise à jour suivante.
+    \item \textbf{Passer le banc} trois fois~: sans le cadre, avec, puis avec ses règles.
+\end{enumerate}
+\end{methode}
+
+\begin{methode}
+\methodetag{perimetre}{Harnais déjà en service~: emprunter, ne pas empiler}
+\label{box:a83c5d1f6e70}
+\begin{enumerate}
+    \item \textbf{Mettre les deux en regard}, étape par étape.
+    \item \textbf{Prendre la seule pièce qui manque.} Deux harnais complets donnent à l'agent
+    deux procédures pour le même geste, et deux fois le poids à lire.
+    \item \textbf{L'inscrire} avec sa provenance~: le projet, la version, la date.
+    \item \textbf{Garder une voie courte.} Une petite correction ne traverse pas toutes les
+    étapes.
+\end{enumerate}
+\end{methode}
+
+Le tableau~\ref{tab:speckit-manuel} est un exemple du premier pas. La voie courte existe aussi
+chez les auteurs de Spec Kit~: ils la gardent pour leurs petites corrections.
+
+\begin{attention}
+\attentiontag{securite}{Une extension de tiers est du code de tiers}
+\label{box:d6f4b80e29a7}
+Un cadre public s'étend par des modules que d'autres ont écrits. Figurer à son catalogue
+n'est ni un audit ni une recommandation. Un module se lit donc avant
+de s'installer, comme tout programme, d'autant que ses textes deviennent des ordres pour
+l'agent.
+\end{attention}
+
+\encadre{À retenir}{Sur un projet neuf, commencer par le cadre et finir par ses règles. Avec un
+harnais déjà en service, emprunter la pièce qui manque. Dans les deux cas, ses propres garanties
+passent avant tout.}
+
+\emph{À l'essai.} Spec Kit n'a pas été installé ici. Le tableau~\ref{tab:speckit-manuel}
+compare des textes, pas des résultats. L'essai à faire tient en une fonction, réalisée des
+trois façons de la méthode~\ref{box:5e07a1c9d4b2}, et notée par quelqu'un qui ignore laquelle
+a servi.
+

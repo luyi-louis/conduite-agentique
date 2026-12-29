@@ -1,0 +1,23 @@
+\begin{tikzpicture}
+  \begin{axis}[graphetechnique, scale only axis, width=11.3cm, height=6.98cm, clip=false, ymode=log,
+      xmin=2, xmax=10, ymin=1e-4, ymax=1e12, xtick={2,...,10}, ytick={1e-4,1e-2,1,1e2,1e4,1e6,1e8,1e10,1e12},
+      minor ytick={1e-3,1e-1,1e1,1e3,1e5,1e7,1e9,1e11},
+      xlabel={Longueur [caractères]}, ylabel={Temps pour tout essayer [s]}]
+    \addplot[courbe1, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_chiffres_calcul.dat};
+    \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_lettres_calcul.dat};
+    \addplot[courbe3, dash pattern=on 2pt off 3pt, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_melange_calcul.dat};
+    \addplot[courbe4, dash pattern=on 9pt off 3pt on 2pt off 3pt, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_tirets_calcul.dat};
+    \addplot[courbe1, only marks, mark=*, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_chiffres_mesure.dat};
+    \addplot[courbe2, only marks, mark=square*, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_lettres_mesure.dat};
+    \addplot[courbe3, only marks, mark=triangle*, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_melange_mesure.dat};
+    \addplot[courbe4, only marks, mark=diamond*, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_tirets_mesure.dat};
+    \addlegendimage{courbe1, mark=*} \addlegendentry{chiffres (10)}
+    \addlegendimage{courbe2, dash pattern=on 7pt off 4pt, mark=square*} \addlegendentry{lettres (26)}
+    \addlegendimage{courbe3, dash pattern=on 2pt off 3pt, mark=triangle*} \addlegendentry{chiffres et lettres (36)}
+    \addlegendimage{courbe4, dash pattern=on 9pt off 3pt on 2pt off 3pt, mark=diamond*} \addlegendentry{les mêmes, avec - et \_ (38)}
+    \draw[black!70, dashed, line width=0.5pt] (axis cs:2,60) -- (axis cs:10,60) node[right, font=\footnotesize] {1 minute};
+    \draw[black!70, dashed, line width=0.5pt] (axis cs:2,86400) -- (axis cs:10,86400) node[right, font=\footnotesize] {1 jour};
+    \draw[black!70, dashed, line width=0.5pt] (axis cs:2,3.156e7) -- (axis cs:10,3.156e7) node[right, font=\footnotesize] {1 an};
+    \draw[black!70, dashed, line width=0.5pt] (axis cs:2,3.156e9) -- (axis cs:10,3.156e9) node[right, font=\footnotesize] {1 siècle};
+  \end{axis}
+\end{tikzpicture}

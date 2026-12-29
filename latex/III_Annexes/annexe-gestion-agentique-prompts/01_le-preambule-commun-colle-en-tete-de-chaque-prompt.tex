@@ -1,0 +1,34 @@
+\section{Le préambule commun (collé en tête de chaque consigne)}
+
+\begin{exemple}
+\exempletag*{prompts}{Préambule commun --- texte intégral}
+\small
+Tu travailles dans
+\par\texttt{<répertoire de l'application>}.\par
+\textbf{Lis d'abord \texttt{CLAUDE.md}} (conventions, pièges, cas
+d'école) --- il fait foi.
+
+\medskip
+Règles absolues~:
+\begin{enumerate}
+    \item \textbf{Périmètre strict}~: tu ne modifies QUE les fichiers
+          listés dans ton prompt. Tout besoin de câblage ailleurs (ligne de
+          registre \texttt{DEVICES}, hook dans \texttt{serve.py},
+          entrée changelog, section CLAUDE.md) s'écrit dans
+          \texttt{integration-notes/<ta-tâche>.md}.
+    \item \textbf{Aucune exécution contre du matériel}~: n'exécute rien
+          qui ouvre un port série, une liaison USB ou l'adresse d'un appareil.
+          Pas de serveur sur les ports du banc.
+    \item \textbf{Aucun test}~: même pas \texttt{-{}-simulate}. Les tests
+          sont le monopole de l'agent d'intégration. Tu peux vérifier la
+          syntaxe Python (\nolinkurl{python -m py_compile}) et rien de plus.
+    \item \textbf{Pas de git}~: ni add, ni commit, ni push.
+    \item \textbf{Headers}~: tout nouveau fichier source porte un en-tête
+          avec changelog, au format des fichiers voisins.
+    \item \textbf{Un manuel n'est pas une mesure} (cas d'école du premier capteur,
+          4~hypothèses fausses, CLAUDE.md)~: tout ce qui vient d'un PDF et
+          non du banc est marqué \texttt{\# UNVERIFIED (manual only)} dans
+          le code et rappelé dans ta note d'intégration.
+\end{enumerate}
+\end{exemple}
+

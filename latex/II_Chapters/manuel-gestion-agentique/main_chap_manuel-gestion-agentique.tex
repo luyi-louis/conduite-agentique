@@ -1,0 +1,37 @@
+\chapter{Conduite de campagne par agents orchestrés}
+\label{chap:gestion-agentique}
+\citationduchapitre{chap:gestion-agentique}
+
+\begin{quote}\small
+Le projet est rangé et ses données sensibles sont masquées~: l'agent peut entrer. Ce chapitre
+décrit comment lui confier un travail, puis comment en conduire plusieurs~: un agent principal
+(l'\emph{orchestrateur}\index{orchestrateur}) décompose le travail en lots disjoints, délègue
+chaque lot à un sous-agent\index{sous-agent} autonome, puis intègre et vérifie l'ensemble. La
+méthode n'est pas exposée dans l'abstrait~: un cas réel et
+vérifiable la suit d'un bout à l'autre, une campagne menée sur la console qui commande un banc de mesure --- onze agents
+répartis en trois phases, traitant dix-huit tâches sans qu'aucun ne touche jamais au matériel. Les appareils
+du banc ont été remplacés par d'autres, plus courants et de même rôle~; les durées, les jetons et les comptes
+sont ceux qui ont été relevés. Le
+programme né ensuite pour tenir ces passages est décrit avec les harnais
+(\textsection\,\ref{sec:harnais-executable}).
+\end{quote}
+
+\minitoc
+\clearpage
+
+
+\input{II_Chapters/manuel-gestion-agentique/01_objectifs.tex}
+\input{II_Chapters/manuel-gestion-agentique/02_architecture-d-execution.tex}
+\input{II_Chapters/manuel-gestion-agentique/03_decoupage-des-taches.tex}
+\input{II_Chapters/manuel-gestion-agentique/04_rediger-les-prompts.tex}
+\input{II_Chapters/manuel-gestion-agentique/05_execution-d-une-campagne.tex}
+\input{II_Chapters/manuel-gestion-agentique/05b_tracabilite-des-interventions.tex}
+\input{II_Chapters/manuel-gestion-agentique/05c_tenir-le-poste-et-rendre-compte.tex}
+\input{II_Chapters/manuel-gestion-agentique/06_le-protocole-de-navette.tex}
+\input{II_Chapters/manuel-gestion-agentique/07_securite.tex}
+\input{II_Chapters/manuel-gestion-agentique/08_calibrer-la-collaboration-humain-agent.tex}
+\input{II_Chapters/manuel-gestion-agentique/09_collaboration-entre-reviewers-patron-de-relecture-en-chaine.tex}
+\input{II_Chapters/manuel-gestion-agentique/10_lecons-de-la-campagne.tex}
+\input{II_Chapters/manuel-gestion-agentique/12_mandat-autonomie-et-garanties.tex}
+\lasuite{Une campagne tient parce que tout y passe par l'orchestrateur et par le disque. Mais deux sessions peuvent aussi s'écrire directement, sans lui. Le chapitre~\ref{chap:sessions-couplees} regarde ce qui change alors.}
+\input{IV_Back_Matter/references-chapitre.tex}

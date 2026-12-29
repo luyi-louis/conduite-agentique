@@ -1,0 +1,63 @@
+\section{Principe de mesure}
+
+\subsection{Compter les jetons}
+
+Les deux agents écrivent déjà sur le disque, en clair, l'intégralité de ce qui
+est nécessaire. Il n'y a donc rien à intercepter : il suffit de lire.
+
+\textbf{Claude Code} écrit un fichier par session sous
+\verb|~/.claude/projects/|, au format JSONL. Chaque message de l'assistant
+porte un bloc \texttt{usage} (extrait~\ref{lst:bloc-usage}) :
+
+\begin{lstlisting}[style=py, label={lst:bloc-usage}, caption={Bloc \texttt{usage} d'un tour réel, abrégé.}]
+{"input_tokens": 2,
+ "cache_creation_input_tokens": 7053,
+ "cache_read_input_tokens": 20641,
+ "output_tokens": 264,
+ "cache_creation": {"ephemeral_1h_input_tokens": 7053,
+                    "ephemeral_5m_input_tokens": 0}}
+\end{lstlisting}
+
+La ventilation \texttt{ephemeral\_5m} / \texttt{ephemeral\_1h} n'est pas un
+détail : les deux durées de vie du cache ne sont pas facturées au même tarif\index{cache tarifaire}.
+
+\textbf{Codex} écrit sous \verb|~/.codex/sessions/|, également en JSONL, mais
+ses compteurs arrivent dans des événements \texttt{token\_count} qui portent un
+cumul depuis le début de la session. On enregistre donc un delta, pas la valeur
+brute.
+
+\subsection{Mesurer les octets sans privilèges}
+\label{sec:ss}
+
+L'approche habituelle pour attribuer du trafic à un processus consiste à
+employer \texttt{nethogs}, ou à instrumenter le noyau via eBPF. Les deux
+exigent les droits administrateur.
+
+Or le noyau Linux\index{noyau Linux} tient déjà, pour chaque connexion TCP\index{socket TCP}, un compteur cumulé
+d'octets émis et reçus, et l'utilitaire \texttt{ss}\index{ss (utilitaire)} le restitue à l'utilisateur
+propriétaire du processus, sans privilège (extrait~\ref{lst:sortie-ss}) :
+
+\begin{lstlisting}[style=sh, label={lst:sortie-ss}, caption={Sortie de \texttt{ss -tinp}, extrait réel ; adresses, port et numéro de processus remplacés.}]
+ESTAB 0 0 192.0.2.10:50000 203.0.113.10:443 users:(("claude",pid=1234,fd=42))
+     ... bytes_sent:1869503 bytes_received:33485 ...
+\end{lstlisting}
+
+Tout y est : le processus, son identifiant, l'adresse distante, et les deux
+compteurs. Il suffit alors de sonder périodiquement et de différencier.
+
+\encadre{Le résultat qui débloque le projet}{La mesure du trafic par processus
+ne demande ni \texttt{sudo}, ni eBPF, ni service système --- seulement une
+lecture périodique d'une interface que le noyau expose déjà.}
+
+Le compteur du noyau joue le rôle d'un intégrateur. Nous le lisons à la période
+$T_e = 1$~s et formons la différence entre deux lectures successives :
+
+\begin{equation}
+\Delta_k(s) = C_k(s) - C_{k-1}(s).
+\end{equation}
+
+Trois limites suivent directement de cette méthode : une connexion ouverte et
+fermée entre deux sondages échappe à la mesure, la première observation d'une
+socket déjà active n'est pas comptée, et seuls les octets de charge utile TCP
+sont visibles.
+

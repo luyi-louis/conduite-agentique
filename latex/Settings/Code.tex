@@ -1,0 +1,30 @@
+\BeforeBeginEnvironment{lstlisting}{\noterblocapresitre\nopagebreak[4]\needspace{6\baselineskip}}
+
+\lstdefinestyle{py}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=7pt,
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, breakatwhitespace=true,
+  showstringspaces=false, tabsize=4,
+  columns=fullflexible, keepspaces=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1
+           {É}{{\'E}}1 {û}{{\^u}}1 {ù}{{\`u}}1 {ô}{{\^o}}1 {î}{{\^i}}1
+           {œ}{{\oe}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
+}
+\lstdefinestyle{sh}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\scriptsize,
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, showstringspaces=false,
+  columns=fullflexible, keepspaces=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1
+           {É}{{\'E}}1 {û}{{\^u}}1 {ù}{{\`u}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {œ}{{\oe}}1 {—}{{---}}1,
+}
+\lstset{style=py, captionpos=b}
+\renewcommand{\lstlistingname}{Extrait}
+

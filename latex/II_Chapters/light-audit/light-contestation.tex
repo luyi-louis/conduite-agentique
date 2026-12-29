@@ -1,0 +1,32 @@
+\subsection{Contester et terminer}
+\label{light:sec:audit-contestation}
+
+\paragraph{AUD-13 — Séparer accord et preuve.}
+Écrire critères de sortie et hypothèses réfutables avant l'implémentation.
+Poser aussi : quelle est la meilleure raison d'abandonner la solution actuelle ?
+Le relecteur cherche le contre-exemple le plus fort et explique les invariants
+examinés. Un point devient acquis par preuve reproductible ou choix de contrat
+explicite ; il devient fait après implémentation et rejeu. Publier aussi les
+limites assumées, points ouverts, conditions de réouverture et blocages.
+
+
+Dans une navette contradictoire, un tour unilatéral propose ; il ne lève pas seul un point bloquant et ne le déclare pas acquis.
+
+\paragraph{AUD-14 — Organiser une lecture indépendante.}
+Pré-enregistrer les attentes avant la lecture froide. Un consommateur de
+contrat indépendant n'importe pas les constantes du producteur : il recalcule
+depuis le document publié. Éprouver ce lecteur par contradictions injectées
+et contrats incomplets. Distinguer quatre issues : résultat cohérent,
+contradiction, refus de classer et panne du lecteur. Confronter aussi les
+attentes démenties par la lecture.
+
+\paragraph{AUD-15 — Entretenir la preuve et borner l'effort.}
+Conserver les sondes qui falsifient un contrat durable et les rejouer sur des
+entrées figées ; assumer les explorations jetables. Après chaque étape, compter
+champs, états, vocabulaires, gardes et exemptions ajoutés, puis vérifier que le
+défaut initial diminue. Arrêter les opérations concernées à leur condition de
+sûreté ou blocage. Terminer sur les critères annoncés, avec résultats, limites
+et prochains angles d'audit ordonnés ; l'accord des agents ne clôt pas la preuve.
+
+Épingler les entrées du rejeu ; une trace manquante échoue, une trace nouvelle entre par décision. Rejouer les règles proposées sur le corpus enregistré pour mesurer les faux arrêts. Attacher les preuves à l'état final du code et des tests, avec comparaison à l'état d'avant la série de corrections.
+

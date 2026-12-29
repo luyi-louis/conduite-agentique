@@ -1,0 +1,23 @@
+\chapter{Audit du code et vérification d'architecture}
+\label{chap:audit-code}
+\citationduchapitre{chap:audit-code}
+
+\begin{quote}\small
+Le compte rendu d'un agent n'est pas une preuve, même quand il est exact. Ce chapitre donne une méthode
+d'audit réutilisable~: définir le périmètre, cartographier les composants, identifier les règles
+centrales, repérer les frontières de confiance et convertir les constats humains
+en contrôles rejouables. Le cas \texttt{transporteurs.html} sert d'exemple
+concret, avec chaîne de traitement des données (en anglais \emph{pipeline}),
+règles tarifaires, fichiers générés et
+paramètres périssables. Les transporteurs y sont nommés A et B, et tous les chiffres
+de ce cas sont inventés.
+\end{quote}
+
+\minitoc
+\clearpage
+
+\input{II_Chapters/manuel-audit/01_introduction-et-principes-generaux.tex}
+\input{II_Chapters/manuel-audit/02_identification-des-regles-et-frontieres.tex}
+\input{II_Chapters/manuel-audit/03_verification-et-evaluation.tex}
+\input{II_Chapters/manuel-audit/04_production-des-constats-et-limites.tex}
+\lasuite{L'audit dit si le travail est juste. Il ne dit pas ce qu'il a coûté, ni si le même résultat était possible à moindre prix. Le chapitre~\ref{chap:agent-monitoring} compte.}

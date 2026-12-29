@@ -1,0 +1,314 @@
+\section{Découpage des tâches}
+\label{sec:decoupage}
+
+\subsection{La règle qui gouverne tout}
+
+\begin{avertissement}
+\regletag{decoupage}{Disjonction stricte des fichiers}
+\label{box:0169d09e2911}
+Deux agents qui tournent en même temps ne doivent \textbf{jamais} avoir le
+droit d'écrire dans le même fichier. Le système de fichiers étant l'unique
+support partagé, une écriture concurrente y est un conflit sans arbitre~:
+le dernier écrit gagne, silencieusement.
+\end{avertissement}
+
+La disjonction\index{disjonction des fichiers} ne se constate pas, elle se \textbf{construit}~: le
+découpage se fait fichier par fichier \emph{avant} le lancement, et se
+vérifie sur une matrice\index{matrice de propriété} (\textsection\,\ref{sec:matrice}). Deux dispositifs la rendent
+facile à obtenir~:
+
+\begin{itemize}
+    \item \textbf{le lot « fichiers neufs seulement »}~: un agent qui ne
+          crée que des fichiers nouveaux ne peut entrer en conflit avec
+          personne, par construction~;
+    \item \textbf{la propriété exclusive}~: quand un fichier existant doit
+          être modifié, il reçoit \emph{un} propriétaire par phase, et la
+          consigne de chaque agent interdit explicitement tout fichier hors
+          de son périmètre.
+\end{itemize}
+
+
+
+Entre deux sessions de même rang, sans orchestrateur ni matrice, qui doivent
+écrire les mêmes fichiers de coordination --- navette, journal, index ---, la
+disjonction se construit dans le temps~: une seule écrit à la fois~; son tour
+s'ouvre par une sauvegarde de ces fichiers et se clôt par un commit qui le
+nomme, et l'autre n'écrit qu'après ce commit, sur un arbre propre. Elle se
+prouve aussi~: entre deux commits de tour, le texte d'avant d'un fichier qui
+ne reçoit que des ajouts doit être un préfixe exact du texte d'après --- un
+compte des lignes retirées laisserait passer un ajout au milieu ---, et un
+ajout ne s'écrit que si le fichier porte encore l'empreinte relevée en début
+de tour.
+\subsection{Le découpage en phases}
+
+La campagne illustrée a utilisé trois phases, et ce schéma se transpose à
+la plupart des projets~:
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/phases_campagne_agentique.tex}
+\caption{Les trois phases de la campagne. La barrière entre les phases~1
+et~2 est justifiée~: P2-serve consomme les notes de \emph{toute} la
+phase~1. Sans cette dépendance, on préférerait une chaîne de traitement (chaque tâche
+avance dès qu'elle le peut) à une barrière (tout le monde attend le plus
+lent).}
+\label{fig:phases}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Phase 1 — fichiers neufs uniquement}~: tout ce qui peut
+          s'écrire dans des fichiers nouveaux (bibliothèques, scripts,
+          modules autonomes, rapports d'étude). Parallélisme maximal,
+          risque nul.
+    \item \textbf{Phase 2 — propriétaires exclusifs}~: les modifications
+          de fichiers existants, un propriétaire par fichier. Elle démarre
+          quand la phase~1 est finie si (et seulement si) elle en consomme
+          les notes.
+    \item \textbf{Phase 3 — intégration}~: un seul acteur (l'orchestrateur
+          lui-même, ou un agent unique) applique les notes restantes,
+          recoud les coutures, et exécute \textbf{tous} les tests ---
+          qu'aucun agent des phases précédentes n'a le droit de lancer.
+\end{itemize}
+
+\begin{avertissement}
+\regletag{decoupage}{Centraliser les tests dans une seule phase, jamais chez les agents en amont}
+\label{box:ab3468d3d5fd}
+Centraliser les tests a trois vertus~: les agents des phases 1--2 restent
+purement scripturaux (aucune exécution, donc aucun risque)~; l'état testé
+est l'état \emph{intégré}, le seul qui compte~; et les échecs de tests se
+corrigent à un endroit unique, par l'acteur qui a la vue d'ensemble.
+\end{avertissement}
+
+\subsection{La matrice de propriété}
+\label{sec:matrice}
+
+L'outil de vérification du découpage tient en un seul tableau (tableau~\ref{tab:matrice})~: fichiers en
+lignes, phases en colonnes~; chaque case nomme le propriétaire. \textbf{Un
+fichier avec deux propriétaires dans la même colonne est une erreur du plan},
+à corriger avant tout lancement --- pas une raison d'ajouter des verrous.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.2cm}cc>{\raggedright\arraybackslash}p{2.7cm}}
+\toprule
+\textbf{Fichier} & \textbf{Phase 1} & \textbf{Phase 2} & \textbf{Phase 3} &
+\textbf{Lu par (sans écrire)} \\
+\midrule
+nouveaux \nolinkurl{lib_*/probe_*/journal} & P1-* (chacun les siens) & --- & --- &
+P2-serve (notes de toute la phase~1) \\
+\nolinkurl{reports/*.md} & P1-serve-analyse, P1-essai & --- & --- & intégration \\
+\nolinkurl{lib_ANALYSER.py} & --- & P2-analyseur & intégration & intégration \\
+\nolinkurl{analyser.js} + son bloc HTML & --- & P2-analyseur & intégration & intégration \\
+\nolinkurl{overview.js} & --- & P2-overview & intégration & intégration \\
+\nolinkurl{serve.py} & --- & P2-serve & intégration & intégration \\
+\nolinkurl{CLAUDE.md}, \nolinkurl{help.html} & --- & --- & intégration & --- \\
+\bottomrule
+\end{tabularx}
+\caption{Matrice de propriété réelle de la campagne. Aucune case ne porte
+deux noms dans une même colonne~: la disjonction est prouvée avant le
+premier agent lancé. La colonne « lu par » est celle qui décide barrière\index{barrière (vs chaîne de traitement)} ou
+chaîne de traitement\index{chaîne de traitement (vs barrière)}\index{pipeline|see{chaîne de traitement}} (\textsection\,\ref{sec:decoupage})~: qui lit \emph{tout} un ensemble de notes
+avant d'agir justifie une barrière~; qui n'en lit qu'une justifie une
+chaîne de traitement. Ici, seul P2-serve lit l'ensemble de la phase~1 --- ce qui motive
+la barrière entre les phases~1 et~2 (fig.~\ref{fig:phases}).}
+\label{tab:matrice}
+\end{table}
+
+\begin{exemple}
+\exempletag{decoupage}{Un conflit désamorcé au moment du plan}
+\label{box:b3d56a1fe0af}
+Une nouvelle métrique, le rapport signal sur bruit, touchait la bibliothèque de l'analyseur ---
+et le contrôle d'identité de l'appareil aussi. Deux tâches logiquement
+distinctes, un même fichier~: le plan les a \textbf{confiées au même
+agent} (P2-analyseur), plutôt que d'inventer une synchronisation entre deux
+agents. Quand la matrice montre un conflit, on fusionne les tâches ou on
+les met en phases différentes --- jamais on ne fait cohabiter deux
+écrivains.
+\end{exemple}
+
+\subsection{Ce que la matrice ne voit pas}
+\label{sec:ressources-partagees}
+
+La matrice a des \emph{fichiers} en lignes, et c'est ce qui la rend
+insuffisante dès que les agents \textbf{exécutent} quelque chose. Le
+\textsection\,\ref{sec:architecture} pose que le système de fichiers est
+l'unique support partagé~: la phrase tient pour une flotte purement
+scripturale, et elle tombe pour une flotte qui lance des serveurs, des
+navigateurs ou des scripts.
+
+\begin{exemple}
+\exempletag{decoupage}{Le port en dur qui rend un vert sur l'arbre d'un tiers}
+\label{box:cd2abeae90e7}
+Un script de vérification portait une adresse \texttt{127.0.0.1:8000} en
+dur, héritée d'une campagne précédente. Pendant une campagne à quatre agents
+parallèles, l'un d'eux servait justement ce port~: les \emph{deux autres} ont
+lancé ce script et obtenu \textbf{67~contrôles verts sur 67 --- en mesurant
+l'arbre d'un tiers}. Ce n'est pas un faux rouge, qui se remarque~; c'est un
+\textbf{faux vert}. Et aucun fichier n'était partagé~: ce qui l'était, c'était
+un numéro de port.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{decoupage}{La disjonction couvre les ressources nommées, pas seulement les fichiers}
+\label{box:dc3b2190ef4b}
+La matrice énumère toutes les \textbf{ressources nommées}\index{ressource partagée nommée} que deux agents
+simultanés pourraient se disputer~: ports applicatifs, ports de pilotage du
+navigateur, profils de navigateur, répertoire de téléchargement, variables
+d'environnement, noms de processus. Une ressource nommée deux fois dans une
+même colonne est une erreur de plan, au même titre qu'un fichier à deux
+propriétaires.
+
+Corollaire opérationnel~: un script de test ne cite jamais un numéro de port
+ailleurs que dans sa \emph{valeur par défaut}. Un port écrit en dur ne rate
+pas seulement sa cible --- il en touche une autre, en silence, et rend un
+vert.
+\end{avertissement}
+
+\subsection{L'orchestrateur est une ligne de la matrice}
+\label{sec:orchestrateur-dans-la-matrice}
+
+La matrice énumère les agents. Elle omet, systématiquement, le seul
+intervenant qui n'a pas eu à demander sa case~: \textbf{celui qui l'a
+écrite}. Or l'orchestrateur écrit lui aussi --- instantanés, copies de
+sauvegarde, fichiers de travail, et surtout les \emph{contrôles négatifs}
+que le \textsection\,\ref{sec:guichet} lui demande de poser.
+
+\begin{exemple}
+\exempletag{decoupage}{Le contrôle négatif planté chez un agent}
+\label{box:f8bd0fa2cbeb}
+Campagne de six agents en lots disjoints --- disjonction vérifiée avant le
+lancement, aucun fichier cité deux fois. L'orchestrateur avait bâti une
+attestation centrale~: retirer l'en-tête des deux versions d'un fichier et
+exiger que le \emph{reste} soit identique à l'octet près, ce qui prouve
+qu'aucune ligne de code n'a bougé quel que soit le nombre de lignes gagnées
+par l'en-tête. Restait à prouver que cette attestation \emph{mord}~: il a
+donc planté une règle CSS en fin de fichier, dans une feuille de style
+\textbf{appartenant au lot d'un agent encore en cours}.
+
+Le contrôle a mordu --- et l'agent a vu la règle apparaître sous lui. Il
+l'a attribuée à un crochet (en anglais \emph{hook}) du harnais, l'a retirée, et a restauré la
+fin du fichier à l'octet près. Le résultat final était sain~: corps CSS
+d'une centaine de kilo-octets, identique des deux côtés. Mais son rapport contient une
+phrase qui impute l'écriture à une cause qui n'existe pas, et le seul
+agent capable de le détromper était celui qui avait écrit la règle.
+\end{exemple}
+
+\begin{avertissement}
+\regletag{decoupage}{Les écritures de l'orchestrateur entrent dans la matrice}
+\label{box:5280f5a48e1f}
+Un contrôle négatif vise une ressource \textbf{qu'aucun agent ne possède}~:
+sinon il ne teste pas seulement le harnais, il corrompt un lot. La règle de
+disjonction ne connaît pas de propriétaire exempté --- celui qui la fait
+respecter la respecte.
+
+\textbf{Corollaire, et c'est lui qui coûte le plus cher}~: pendant une
+campagne parallèle, ni \texttt{git status} ni les dates de modification
+n'attribuent une écriture à son auteur. Trois des six agents ont signalé
+spontanément « un autre processus écrit cet arbre »~; aucun ne pouvait
+dire qui. Un agent à qui l'on demande « as-tu touché autre chose~? » doit
+donc répondre par un test de \emph{contenu} sur \emph{ses} chemins nommés
+--- comparaison à la version de référence --- jamais par un filtre
+« fichiers récemment modifiés », qui sur-collecte tout le travail des
+autres.
+\end{avertissement}
+
+\subsection{Les coutures~: notes d'intégration}
+
+La disjonction crée mécaniquement des \emph{coutures}\index{coutures}~: l'agent qui écrit
+une bibliothèque neuve a besoin qu'une ligne soit ajoutée au registre du
+serveur --- fichier qu'il n'a pas le droit de toucher. La solution est une
+\textbf{boîte aux lettres sur disque}\index{boîte aux lettres (sur disque)}~:
+
+\begin{avertissement}
+\regletag{communication}{La note d'intégration propose, elle ne décide pas}
+\label{box:a9ee9b01e83e}
+Tout besoin de câblage hors périmètre s'écrit dans
+\texttt{integration-notes/<tâche>.md}\index{note d'intégration}~: ligne de registre proposée, crochet à
+poser, entrée du journal des modifications (\emph{changelog}), section de documentation. Le consommateur (un
+agent de la phase suivante, ou l'intégrateur) la lit, la \textbf{vérifie
+contre le code réel}, puis l'applique --- ou la refuse en le disant.
+\end{avertissement}
+
+La figure~\ref{fig:notes} suit trois de ces notes, de l'agent qui les écrit à celui qui les applique.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/flux_notes_integration.tex}
+\caption{Le flux des notes d'intégration~: les producteurs de la phase~1
+proposent, le propriétaire de la phase~2 dispose. Dans la campagne, les
+numéros de lignes de la note du journal étaient périmés de $\sim$600 lignes
+--- le consommateur les a re-vérifiés avant d'appliquer, comme sa consigne
+l'exigeait.}
+\label{fig:notes}
+\end{figure}
+
+\begin{attention}
+\attentiontag{verification}{Une note d'intégration est une proposition, pas une vérité}
+\label{box:090ba5637263}
+La note est écrite par un agent qui ne voit qu'une partie du système, et
+elle vieillit dès qu'un autre agent modifie le fichier cible. Le
+consommateur applique la règle du banc de test~: « un commentaire n'est
+pas une mesure » --- tout numéro de ligne, tout nom de fonction cité se
+revérifie contre le code au moment de l'application.
+\end{attention}
+
+\begin{avertissement}
+\regletag{verification}{Séparer le stable du périssable}
+\label{box:d8857d4a75db}
+Tout ce qui décrit la \emph{méthode} --- la disjonction des fichiers, la
+répartition en éventail\index{répartition en éventail}\index{fan-out|see{répartition en éventail}} en trois phases, le rôle des notes d'intégration --- reste vrai
+indépendamment de l'outil qui l'exécute. Tout ce qui décrit un
+\emph{réglage} de cet outil --- un plafond de concurrence, la syntaxe d'un
+en-tête YAML (\emph{front matter}), un nom de paramètre --- se périme avec la version. Dater et
+isoler explicitement le second, pour qu'un chiffre ou une syntaxe devenus
+faux se voient, plutôt que de contaminer silencieusement la méthode qui,
+elle, reste valable (même principe que les paramètres périssables du
+chapitre audit, \textsection\,\ref{sec:perissable}~: on ne relève pas une
+valeur qui bouge, on isole la règle qui la produit et on la revérifie au
+moment de s'en servir).
+\end{avertissement}
+
+\subsection{Restructurer un monolithe~: contrat gelé, extraction verbatim}
+\label{sec:monolithe}
+
+La disjonction stricte suppose des fichiers distincts. Quand tout converge
+sur un fichier central, il faut d'abord le scinder
+(\textsection\,\ref{sec:objectifs}, contre-indications) --- et la scission
+elle-même se découpe.
+
+\begin{exemple}
+\exempletag{decoupage}{Extraction verbatim, contrat gelé}
+\label{box:8f3c800cf12b}
+Second cas réel, en une seule session~: un serveur \texttt{serve.py} de
+près de 5\,800~lignes mêlait routage HTTP, logique par appareil, ouverture de
+sessions, export de fichiers et faux appareils de simulation. Objectif~:
+le scinder en un paquet \texttt{server/}, un module par famille, \emph{sans
+changer un seul comportement observable}. Douze agents d'extraction, un
+module chacun, reçoivent la même consigne~: copier les fonctions
+\emph{verbatim}, sans rien renommer ni « améliorer »~; chacun possède son
+fichier et lit les autres sans les écrire. Avant le lancement, les noms de
+champs, les signatures et les identifiants que les modules s'échangent sont
+\textbf{gelés} et transmis à tous~: personne n'a d'interface à négocier en
+route. L'intégration recâble ensuite \texttt{serve.py} en routeur pur, à
+partir des notes d'intégration où chaque extracteur a listé les symboles
+qu'il expose. La vérification tient en cinq étapes~: compilation propre du
+paquet~; un serveur simulé qui répond à chaque famille de routes~; un
+balayage complet de bout en bout~; la suite de régression du navigateur~; et
+le test « je casse un module »~: une erreur de syntaxe dans un seul module
+est nommée précisément pendant que tous les autres compilent encore.
+Résultat~: un routeur d'environ 1\,200~lignes, aucun changement de comportement.
+\end{exemple}
+
+Ce que le cas illustre dépasse le chiffre. Une extraction verbatim est une
+tâche idempotente, donc parallélisable et relançable sans risque. Le contrat
+gelé remplace la coordination~: douze agents avancent ensemble parce que
+leurs interfaces sont décidées avant, pas pendant. La note d'intégration est
+le seul canal entre un extracteur et celui qui recâble --- du disque, pas un
+contexte partagé. Et le test « je casse un module » est le critère
+d'acceptation \emph{structurel} de la restructuration~: sans lui, « ça
+compile » ne prouve pas l'isolation. La même recette, à plus petite échelle
+--- six agents à fichiers disjoints et un agent de vérification --- a livré
+une fonctionnalité de capture synchronisée.
+

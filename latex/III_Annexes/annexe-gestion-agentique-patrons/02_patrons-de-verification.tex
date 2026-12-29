@@ -1,0 +1,153 @@
+\section{Patrons de vérification}
+\label{sec:patrons-verification}
+
+Le cœur de cette annexe. Produire en parallèle est la partie facile~;
+c'est la vérification qui décide si une flotte livre du travail ou des
+affirmations. Chaque patron ci-dessous coûte des agents entiers~: pour
+chacun, on dit quand il vaut son prix et quand il est du gaspillage.
+
+\subsection{Vérification adverse (majorité de sceptiques)}
+
+\emph{Intention}~: ne garder un résultat que s'il survit à $N$ tentatives
+indépendantes de le \emph{réfuter}, avec la consigne explicite « en cas de
+doute, réfute »~; on retient ce qui survit à la majorité.
+\emph{Quand il vaut son coût}~: pour les affirmations plausibles mais
+invérifiables mécaniquement --- un protocole matériel déduit d'un manuel,
+une réponse d'appareil supposée --- là où le mode de défaillance dominant
+est le résultat inventé (annexe~\ref{chap:annexedefaillances}).
+\emph{Quand il est du gaspillage}~: pour tout ce qu'un test exécute et
+tranche --- un test vaut trois sceptiques et coûte moins cher~; et pour les
+faits triviaux, où les sceptiques convergent sans rien apporter.
+
+\begin{methode}
+\methodetag{verification}{En cas de doute, réfute}
+\label{box:4fbcc617c5b6}
+Un vérificateur à qui l'on demande « est-ce correct~? » a un biais de
+confirmation~: il cherche des raisons d'acquiescer. Le renversement de la
+consigne --- chercher activement à réfuter, et compter le doute comme une
+réfutation --- transforme le même agent en filtre. On ne garde que ce qui
+survit à une majorité de sceptiques indépendants.
+\end{methode}
+
+\subsection{Vérification à perspectives diverses}
+
+\emph{Intention}~: quand un résultat peut échouer de plusieurs façons,
+donner à chaque vérificateur une \emph{lentille} distincte --- correction,
+sécurité, performance, reproductibilité --- plutôt que $N$ sceptiques
+identiques. Des clones partagent le même angle mort~; c'est la leçon de la
+revue croisée entre sessions (\S\ref{sec:navettes})~: le regard utile est
+celui d'un pair au point de vue différent, pas celui d'un double.
+\emph{Quand il vaut son coût}~: livrable multi-dimensionnel (du code peut
+être correct et non reproductible, sûr et lent).
+\emph{Quand il est du gaspillage}~: quand une seule dimension compte
+vraiment --- autant y mettre tous les sceptiques.
+
+\subsection{Boucle jusqu'à tarissement}
+
+\emph{Intention}~: pour une découverte de taille \emph{inconnue} (bogues,
+occurrences, cas limites), relancer des chercheurs jusqu'à $K$ tours
+consécutifs sans rien de neuf. Un compteur fixe (« trouve dix bogues »)
+rate la traîne~; un budget fixe s'arrête au milieu d'un filon.
+\emph{Quand il vaut son coût}~: quand on ne sait pas combien il y a à
+trouver et que rater la traîne coûte cher.
+\emph{Quand il est du gaspillage}~: quand la taille est connue d'avance
+--- une liste fermée de cibles se traite en map, pas en boucle.
+
+\begin{attention}
+\attentiontag{detection}{Dédupliquer contre tout le vu, pas les seuls retenus}
+\label{box:602c6a43ab1a}
+Le piège de la boucle jusqu'à tarissement~: si la déduplication ne compare
+qu'aux résultats \emph{retenus}, tout résultat trouvé puis rejeté par le
+juge redevient « neuf » au tour suivant --- il est retrouvé, rejugé, rejeté,
+indéfiniment, et la boucle ne converge jamais. La mémoire de la boucle doit
+contenir tout ce qui a été \emph{vu}, y compris ce qui a été écarté.
+\end{attention}
+
+\subsection{Critique de complétude}
+
+\emph{Intention}~: un agent final chargé d'une seule question ---
+« qu'est-ce qui manque~? modalité non explorée, affirmation non vérifiée,
+source non lue~? » --- et dont les trouvailles deviennent le tour suivant.
+\emph{Quand il vaut son coût}~: en clôture d'une dispersion-collecte, pour
+rattraper la modalité qu'aucun chercheur n'avait dans son périmètre~; c'est
+le seul patron qui cherche les absences, là où tous les autres jugent des
+présences. \emph{Quand il est du gaspillage}~: sur une tâche dont le
+périmètre est une liste fermée déjà tracée --- la table de traçabilité
+(annexe~\ref{chap:annexetracabilite}) répond alors mécaniquement.
+
+\subsection{Escalade graduée}
+
+\emph{Intention}~: tenter chaque cible au palier de modèle le moins cher~;
+ne réorienter vers un palier supérieur que les cibles dont le verdict est
+« incertain ». Le coût se concentre là où c'est dur.
+\emph{Quand il vaut son coût}~: gros volume de cibles majoritairement
+faciles, où payer le palier haut partout reviendrait à payer le cas
+difficile sur chaque cas simple.
+\emph{Quand il est du gaspillage}~: si presque tout revient « incertain »,
+l'étage bas n'a été qu'un péage --- commencer directement au palier haut.
+
+\subsection{Auto-réparation}
+
+\emph{Intention}~: un agent produit, un agent teste~; si le test échoue, le
+producteur est relancé avec le rapport d'échec, jusqu'au vert ou jusqu'à un
+plafond de tours. \emph{Quand il vaut son coût}~: quand il existe un
+verdict \emph{fiable} et mécanique (un test qui s'exécute). C'est la
+condition absolue~: une boucle d'auto-réparation asservie à un contrôle qui
+ment (annexe~\ref{chap:annexedefaillances}) « répare » du code correct à
+chaque tour. \emph{Quand il est du gaspillage}~: sans oracle exécutable ---
+reboucler un producteur sur l'avis d'un juge incertain fait converger vers
+l'avis du juge, pas vers la vérité. Toujours borner le nombre de tours.
+
+\begin{avertissement}
+\regletag{verification}{Geler ce qui décide, ne bouger que les préconditions}
+\label{box:cff67dcb27bf}
+L'auto-réparation dit quand reboucler~; elle ne dit pas ce qu'on a le
+\emph{droit} de changer d'un tour à l'autre. C'est pourtant là que loge la
+façon la plus naturelle de se mentir~: ajuster l'oracle jusqu'à ce qu'il
+passe. La discipline tient en une phrase~: entre deux essais, \textbf{la formule
+exacte, les tolérances et les contre-prédictions restent gelées~; seules les
+préconditions bougent} --- et le gel se \textbf{prouve} (empreinte ou
+différence des constantes de décision), vérifié par quelqu'un d'autre que
+l'auteur. Une correction automatique de masse --- un même correctif
+appliqué par programme à de nombreux fichiers --- écrit de même, avant son
+lancement, son contrôle indépendant, sa condition d'arrêt et son angle
+mort, c'est-à-dire ce que ce contrôle ne peut pas voir\appelnoteencadre.
+
+Cas réel~: un oracle a demandé \emph{quatre} soumissions --- une exigence de
+protocole du navigateur, un fichier parasite qu'il déposait lui-même, une
+limite d'un téléchargement automatique par page, et un facteur de confusion
+où l'évènement mesuré tombait au bord d'une fenêtre temporelle qui s'allonge à
+chaque relevé. Quatre essais, quatre \emph{préconditions} corrigées, pas une
+tolérance touchée --- et c'est le guichet (\S\ref{sec:guichet}) qui l'a
+vérifié, pas l'auteur.
+
+Corollaire pour le seuil de bascule (\S\ref{sec:collaboration})~: on compte
+les relances \textbf{sans progrès mesurable}, pas les relances. Quatre essais
+qui nomment et retirent chacun un facteur de confusion sont une convergence~;
+seul le journal les distingue de l'entêtement, jamais le compteur.
+\end{avertissement}
+\footnotetext{Analogie~: chez la souris, une reprogrammation cellulaire
+induite dans tout l'organisme a produit des tératomes~\cite{abad2013}.}
+
+\subsection{Jury et tournoi}
+
+\emph{Intention}~: générer $M$ tentatives sous des angles différents, les
+faire noter par un jury parallèle, puis synthétiser à partir de la gagnante
+en greffant les meilleures idées des perdantes.
+\emph{Quand il vaut son coût}~: quand l'espace de solution est large ---
+une architecture, une formulation, un plan --- où ce patron bat « une
+tentative itérée ». \emph{Quand il est du gaspillage}~: quand la réponse
+est unique et mécaniquement vérifiable~; $M$ tentatives convergentes payent
+$M$ fois la même chose.
+
+\begin{avertissement}
+\regletag{mesure}{Concentrer le coût de vérification là où c'est dur}
+\label{box:e5c60f1ee474}
+Chaque patron de vérification multiplie le nombre d'agents. La règle
+d'économie traverse tous les patrons~: un test exécutable avant des
+sceptiques, des sceptiques avant un jury, le palier de modèle bas avant le
+haut --- et l'on ne monte d'un cran que sur les cibles restées incertaines
+au cran d'en dessous. Vérifier fort partout coûte comme une seconde
+campagne~; vérifier fort au bon endroit coûte quelques agents.
+\end{avertissement}
+

@@ -1,0 +1,171 @@
+\section{Nommer et ranger}
+\label{sec:nommer}
+
+Les sections précédentes corrigent ce que l'outil dit. Celle-ci corrige ce que
+le dépôt montre. La différence compte parce que le premier lecteur d'un projet
+n'est pas toujours celui qui l'a écrit : il ouvre le dossier, lit sept noms, et
+en déduit ce qu'il peut lancer. Trois de ces noms étaient faux.
+
+\subsection{Faille 9 --- Le chemin qui ment sans rien casser}
+
+Renommer un fichier casse trois sortes de références, et une seule est
+dangereuse.
+
+\begin{table}[htbp]
+\centering\sffamily\footnotesize
+\lignesalternees
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Qui résout le nom} & \textbf{Symptôme si le nom est faux} & \textbf{Coût} \\
+\midrule
+Python, à l'import        & \texttt{ImportError} au démarrage        & nul \\
+Le terminal, au lancement & « fichier introuvable », au 1\ier{} essai & faible \\
+Un humain, en lisant      & \emph{aucun}                              & indéterminé \\
+Le système, pour un \texttt{.desktop} & le double-clic ne fait rien   & faible \\
+
+Un agent, en lisant sa consigne & il cherche ailleurs, sans en nommer la cause & indéterminé \\
+Git et l'usage            & renommage impossible                      & --- \\
+\bottomrule
+\end{tabular}
+\caption{Classer une référence par ce qui la résout, et non par le fichier où
+elle se trouve, donne directement le coût d'un renommage.}
+\label{tab:classes-de-chemins}
+\end{table}
+
+Les deux premières lignes crient : une commande suffit à les constater. La
+troisième ne produit rien du tout. Et c'est celle-là qui avait déjà cédé,
+\emph{sans qu'aucun renommage n'en soit la cause} : ce manuel annonçait un
+fichier \texttt{agentmon/db.py} qui n'a jamais porté ce nom. Personne ne
+pouvait s'en apercevoir, parce qu'aucune exécution ne lit une phrase.
+
+La crainte de renommer est donc mal placée. Ce n'est pas le renommage qui est
+risqué : c'est la prose non vérifiée, qui l'était déjà avant.
+
+\textbf{Règle 10.} Un chemin écrit en français est une affirmation sur le dépôt,
+et se teste comme telle. \texttt{tests/test\_audit.py} extrait désormais chaque
+jeton ressemblant à un chemin du \texttt{README.md} et de ces sources ---~y
+compris ceux qu'il faut reconstruire depuis l'indentation d'une arborescence\index{arborescence}
+dessinée~--- et vérifie que le fichier existe. À sa première exécution, il a
+trouvé cinq affirmations fausses. La documentation ne peut plus mentir sans
+faire tomber la suite de tests.
+
+Deux précautions pour que ce contrôle ne devienne pas la faille~2, la règle qui
+ne se déclenche jamais. D'abord il s'est vu casser volontairement : une ligne
+inventée ajoutée au \texttt{README.md} le fait échouer. Ensuite, ce qu'il ne
+couvre pas est écrit : le manuel dissèque une \emph{autre} application, dont les
+noms de fichiers ne désignent rien ici, et un ancien nom cité à dessein --- pour
+expliquer pourquoi il a changé --- doit être inscrit explicitement dans une
+liste d'exemption. Un contre-exemple doit pouvoir être nommé sans qu'on exige
+son existence.
+
+
+
+\begin{methode}
+\methodetag{perimetre}{Déplacer un projet : inventorier ce qui lit son nom}
+\label{box:67fbdd4712cb}
+Pour des agents, déplacer ou fusionner un dossier de projet change une adresse
+que d'autres ont notée. On inventorie d'abord ce
+qui lit ce nom : règles, permissions et mémoires des agents, consignes et textes
+qu'un script fabrique pour eux, code qui calcule sa racine, scripts qui
+parcourent les dossiers, gardes des projets consommateurs. Puis, avant tout
+mouvement, le code est rendu indépendant de son emplacement, sur place, tests
+à l'appui, et ce qui dépend du chemin plutôt que des octets --- longueur face
+aux limites des outils, règles d'exclusion héritées d'un dossier parent ---
+reçoit sa preuve. Un seul script déplace ensuite, quand personne d'autre
+n'écrit, après un essai à blanc : il ne réorganise rien, renomme au lieu de
+copier, n'écrase rien, note chaque mouvement pour pouvoir l'annuler, et
+déplace le dépôt git en dernier. Trois relevés prouvent l'arrivée : des
+inventaires avant et après identiques, aux renommages déclarés près (chemin,
+taille, empreinte, statut suivi ou ignoré), aucun fichier suivi modifié ou
+manquant, et une vraie exécution de bout en bout, car un inventaire ne prouve
+que la forme. Dans un cas réel, le déplacement d'un outil vers un dossier
+d'archive a échoué deux fois à cause du chemin : une destination vérifiée
+libre était hors d'atteinte, git refusant un chemin trop long ; puis
+52~fichiers sont devenus suivis, leur règle d'exclusion restée dans le
+dossier d'origine --- la comparaison du statut suivi l'a vu.
+\end{methode}
+\subsection{Deux noms qui ne diffèrent que par un point}
+
+La façade en ligne de commande s'appelait \texttt{agentmon.py}, à côté du paquet
+\texttt{agentmon/}. Un lecteur y voit un doublon. Python, lui, y voit une
+collision, qu'une règle de priorité tranche en silence : en explorant un dossier
+de \texttt{sys.path}, le chercheur de modules regarde d'abord s'il existe un
+sous-dossier de ce nom contenant \texttt{\_\_init\_\_.py} --- un paquet ---, et
+seulement ensuite un fichier \texttt{.py}. Le paquet gagne.
+
+Vérifié plutôt que supposé, sur deux dossiers jumeaux ne différant que par la
+présence du \texttt{\_\_init\_\_.py} (tableau~\ref{tab:priorite-import}) :
+
+\begin{table}[htbp]
+\centering\sffamily\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{\texttt{import foo}} & \textbf{\texttt{from foo import audit}} \\
+\midrule
+Avec \texttt{foo/\_\_init\_\_.py}  & le paquet & le sous-module \\
+Sans                               & le script \texttt{foo.py} & \texttt{ImportError} \\
+\bottomrule
+\end{tabular}
+\caption{La collision ne se voit pas tant que le paquet gagne. Python 3.12.}
+\label{tab:priorite-import}
+\end{table}
+
+Tout fonctionnait donc, mais par priorité et non par construction. Le prix se
+paie au premier accident : que \texttt{agentmon/\_\_init\_\_.py} vienne à
+manquer et l'ordre s'inverse. Python charge le script, et l'import échoue sur
+\texttt{cannot import name 'audit' from 'agentmon'} suivi du chemin du
+\emph{script} --- un message qui accuse le mauvais fichier et envoie chercher le
+défaut là où il n'est pas.
+
+\textbf{Règle 11.} Un nom que seule une règle de priorité départage est un nom à
+changer, même quand il marche. La façade s'appelle \texttt{agent-monitoring.py} :
+un nom à tiret n'est pas un identifiant Python, donc ce fichier n'est importable
+sous aucun nom, donc aucune collision n'est plus possible. Un script qu'on lance
+et un paquet qu'on importe n'ont pas à se disputer un nom.
+
+Corollaire immédiat, et c'est ce qui rend la règle~10 tenable : aucun message ne
+doit écrire ce nom en dur. \texttt{argparse} lit \texttt{sys.argv[0]}, les
+exemples affichés par \texttt{verify} aussi. Un renommage ne peut donc pas
+rendre l'aide fausse.
+
+\subsection{Le lanceur qui s'ouvre au lieu de se lancer}
+
+Un outil destiné à être ouvert sans terminal doit tenir compte de ce que le
+système fait vraiment du geste attendu, et les trois systèmes ne le font pas
+pareil. Sous Windows, un double-clic sur un \texttt{.bat} l'exécute. Sous GNOME,
+un double-clic sur un \texttt{.sh} l'\emph{ouvre dans un éditeur} : le script
+est un fichier texte avant d'être un programme. Ce n'est pas une panne, c'est le
+réglage par défaut, et aucun nom de fichier ne le contourne.
+
+D'où deux décisions, l'une de nommage, l'autre de contenu.
+
+Le lanceur ne s'appelle pas \texttt{audit-double-clic.sh}, malgré la valeur
+pédagogique du nom : il décrirait un geste qui échoue sur la machine visée. Il
+s'appelle \texttt{open-audit.sh}, et le mode d'emploi --- clic droit,
+« Exécuter comme un programme », ou l'entrée de menu --- occupe ses premières
+lignes. Le raisonnement vaut d'être explicité, car il se généralise : l'échec le
+plus probable de ce fichier consiste à en afficher le contenu. Placer la notice
+en tête revient donc à faire de cet échec sa propre notice.
+
+Restait l'entrée de menu. Un fichier \texttt{.desktop} doit contenir le chemin
+\emph{absolu} du programme ; livré figé, il est juste sur une machine et faux
+partout ailleurs, y compris après un simple déplacement du dossier. Il n'est
+donc plus livré mais fabriqué, par \texttt{agentmon/audit/launchers/install-menu-entry.sh},
+à partir de l'endroit où le projet se trouve au moment où on l'installe.
+
+\begin{avertissement}
+\regletag{detection}{Un chemin absolu n'est pas universel}
+\label{box:6cbd5485065b}
+Un chemin absolu dans un fichier suivi par git est une valeur mesurée sur une
+machine et publiée comme si elle était universelle. C'est la faute que l'annexe
+de mesure appelle un relevé sans son contexte : le nombre est exact, la portée
+est fausse.
+\end{avertissement}
+
+\textbf{Vérification.} Le lanceur a été démarré depuis un autre répertoire que
+le sien, l'interface a répondu, puis un \texttt{SIGHUP} --- le signal qu'envoie
+un terminal qui se ferme --- a été envoyé au lanceur seul. Le serveur est mort
+avec lui et le port s'est refermé. Fermer la fenêtre arrête donc réellement
+l'outil, ce qui était l'exigence de départ : un service qui accepte des fichiers
+arbitraires ne doit pas survivre à la fenêtre qui permettait de l'arrêter.
+

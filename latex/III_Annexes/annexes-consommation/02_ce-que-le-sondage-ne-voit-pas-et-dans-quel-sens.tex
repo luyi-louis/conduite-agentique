@@ -1,0 +1,48 @@
+\section{Ce que le sondage ne voit pas, et dans quel sens}
+\label{sec:biais-sondage}
+
+Le chapitre~\ref{chap:agent-monitoring} énonce trois limites de la mesure par
+sondage de \texttt{ss}. Les énoncer ne suffit pas : une limite dont on ignore le
+\emph{sens} ne permet pas de lire le chiffre qu'elle affecte.
+Le tableau~\ref{tab:biais} donne ce sens.
+
+\begin{table}[htbp]\centering\sffamily\footnotesize
+\lignesalternees
+\begin{tabular}{@{}p{5.2cm}p{4.2cm}l@{}}
+\toprule
+\textbf{Limite} & \textbf{Ce qui échappe} & \textbf{Sens} \\
+\midrule
+Connexion ouverte et fermée entre deux sondages &
+la totalité de son trafic & sous-estimation \\
+Socket déjà active au premier sondage &
+tout ce qui a précédé le démarrage du collecteur & sous-estimation \\
+Seuls les octets de charge utile TCP sont visibles &
+en-têtes IP/TCP, retransmissions, TLS & sous-estimation \\
+QUIC/UDP non couvert &
+la totalité d'un transport alternatif & sous-estimation \\
+\bottomrule
+\end{tabular}
+\caption{Sens du biais de chaque limite. Les trois vont dans la même direction.}
+\label{tab:biais}
+\end{table}
+
+Les quatre biais vont dans le même sens. C'est une propriété forte, et elle
+mérite d'être écrite en tête des résultats plutôt qu'en fin de chapitre :
+\textbf{le trafic rapporté est un plancher.} Le trafic réel est supérieur,
+jamais inférieur.
+
+Cette unidirectionnalité change la lecture des deux résultats préliminaires.
+L'asymétrie $62{:}1$ entre octets émis et reçus est un plancher sur l'asymétrie
+réelle. La non-proportionnalité entre jetons et octets --- $1{,}83$ contre
+$1{,}85$ million de jetons pour $2{,}1$ contre $7{,}9$~Mo --- ne peut pas être
+un artefact de sous-comptage, puisqu'un sous-comptage ne peut pas créer un
+écart d'un facteur~$3{,}8$ là où il n'y en a pas.
+
+\begin{avertissement}
+\regletag{mesure}{Le sens du biais, pas juste son existence}
+\label{box:73443c3ddbfc}
+Déclarer qu'une mesure est imparfaite ne sert à rien. Déclarer
+le \emph{sens} de son biais la rend exploitable : une borne inférieure suffit à
+trancher toutes les questions de la forme « est-ce au moins autant que~\ldots~».
+\end{avertissement}
+

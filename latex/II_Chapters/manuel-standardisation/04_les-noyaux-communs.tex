@@ -1,0 +1,84 @@
+\section{Les noyaux communs}
+\label{sec:noyaux-communs}
+\index{noyau commun}
+\index{bibliothèque partagée|see{noyau commun}}
+\index{copie divergente}
+\index{réemploi du code}
+
+Lire un classeur, parler à un appareil, écrire un rapport~: plusieurs projets ont besoin des
+mêmes gestes. Tant que chacun garde sa copie, elles s'éloignent les unes des autres
+(figure~\ref{fig:noyau-commun}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\linewidth}{!}{\input{Figures/II_standardisation/tikz/noyau_commun.tex}}
+\caption{Le même défaut, trois copies~: l'une est corrigée, l'autre oubliée, la troisième a déjà
+changé. Avec un noyau, la question ne se pose plus.}
+\label{fig:noyau-commun}
+\end{figure}
+
+Le danger est mesuré. Dans cinq logiciels, dont quatre d'entreprises, la moitié des groupes de
+copies avaient divergé, et plus d'un quart de ces écarts étaient involontaires. Parmi
+ceux-là, un sur deux environ cachait un défaut~\cite{juergens2009clones}.
+
+Les agents aggravent la tendance~: ils écrivent vite, et chaque session ignore ce que la
+précédente a écrit. Sur des suites de cinq demandes, la moitié finissaient avec du code
+réécrit alors qu'il existait déjà. Le taux d'essais réussis, lui, ne bougeait presque
+pas~\cite{ma2026reporeuse}. Les essais ne voient donc pas ce défaut.
+
+\begin{methode}
+\methodetag{decoupage}{Extraire un noyau}
+\label{box:0ab5e83d6f21}
+\begin{enumerate}
+    \item \textbf{Attendre le deuxième besoin réel}, et un code qui ne bouge plus
+    (règle~\ref{box:5d0a71c3e902}). Un noyau écrit d'avance devine mal.
+    \item \textbf{Écrire son contrat avant son code}~: ce qu'il reçoit, ce qu'il rend, ce qu'il
+    refuse.
+    \item \textbf{Réunir les essais} des copies existantes. Chacune connaît un cas que les
+    autres ignorent.
+    \item \textbf{Remplacer les copies une à une}, un projet à la fois.
+    \item \textbf{Lui donner une version}, et noter dans chaque projet celle qu'il emploie.
+    \item \textbf{L'inscrire au catalogue} que les agents lisent.
+\end{enumerate}
+\end{methode}
+
+\begin{avertissement}
+\regletag{verification}{Corriger à la source}
+\label{box:b7f1c260e95a}
+Un défaut trouvé dans un projet, mais né dans le noyau, se corrige dans le noyau, avec un essai
+qui l'attrape. Le projet reprend ensuite la nouvelle version. Une retouche locale, même
+urgente, fabrique une copie de plus.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{communication}{Un noyau que l'agent ne voit pas est réécrit}
+\label{box:e4902d7ab6c3}
+Écrire le noyau ne suffit pas. Un agent réécrit ce dont il ignore l'existence, et il l'ignore
+souvent parce qu'il a mal cherché~: le gestionnaire de paquets ne le liste pas, ou
+l'environnement du projet ne le voit pas. Le catalogue dit donc comment vérifier sa présence.
+\end{attention}
+
+\begin{exemple}
+\exempletag{mesure}{La liste vaut mieux que le code}
+\label{box:3d6f8c01e7b9}
+\begin{itemize}
+    \item \textbf{Dans une étude}~: les agents réemployaient 30~\% de leurs propres fonctions.
+    Avec la liste de ces fonctions (nom, entrées, résultat), 68~\%. Avec leur code complet,
+    29~\%, comme sans rien. Revers~: munis de la liste, ils ouvraient deux fois moins de
+    fichiers et réemployaient un peu moins ce qu'elle ne citait
+    pas~\cite{ma2026reporeuse}. La consigne jointe à la liste les encourageait aussi au
+    réemploi, ce qui compte sans doute dans l'écart.
+    \item \textbf{Sur un poste de travail}~: cinq composants communs, rangés et documentés. En
+    2026.12, 123~scripts ponctuels sur un peu plus de 10\,600 en importaient un. Beaucoup n'en
+    avaient pas besoin, ou sont plus anciens qu'eux. Mais un autre script relisait un PDF à sa façon, alors
+    qu'un composant le faisait déjà~: son environnement ne le lui montrait pas.
+\end{itemize}
+\end{exemple}
+
+Le catalogue\index{catalogue de composants} tient en quelques lignes~: le besoin, le composant, la commande. Il doit être
+complet, puisque l'agent cesse de chercher ce qui n'y figure pas. Sa place est une compétence,
+chargée quand le besoin se présente (tableau~\ref{tab:place-consigne}).
+
+Un noyau a aussi son prix. Son défaut touche tous les projets à la fois. Il demande donc plus
+d'essais qu'un code isolé, et chaque projet choisit le moment où il change de version.
+

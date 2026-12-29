@@ -1,0 +1,43 @@
+\section{Quatre temps, un même sujet}
+
+Le livre suit la vie d'un travail confié à un agent~: ce qui le précède, son déroulement, sa
+vérification, et ce qu'on en retire pour le suivant. À chaque temps sa question.
+
+\subsection{Préparer (partie~\ref{part:preparer})}
+
+\emph{Que trouvera l'agent en arrivant, et que ne doit-il pas lire~?} Le
+chapitre~\ref{chap:standardisation} donne la même forme à tous les projets~: une
+arborescence, un noyau commun, un système de tickets. Le chapitre~\ref{chap:anonymisation}
+confie à un programme déterministe la copie anonymisée d'un document, avant que l'agent n'ouvre
+quoi que ce soit.
+
+\subsection{Conduire (partie~\ref{part:conduire})}
+
+\emph{Comment faire travailler un agent, puis plusieurs~?} Au
+chapitre~\ref{chap:gestion-agentique}, un agent principal\index{orchestrateur} décompose le
+travail en lots disjoints, délègue chaque lot à un sous-agent\index{sous-agent} autonome, puis
+intègre\index{intégrateur unique} et vérifie l'ensemble. Le cas suivi est une
+campagne\index{campagne (d'agents)} réelle~: onze agents, dix-huit tâches, et aucun n'a touché au
+matériel qu'ils pilotaient. Le chapitre~\ref{chap:sessions-couplees} en prolonge un cas limite~:
+des sessions qui s'écrivent directement, hors de tout protocole.
+
+\subsection{Vérifier (partie~\ref{part:verifier})}
+
+\emph{Est-ce juste, combien cela a-t-il coûté, est-ce mieux qu'avant~?} Le
+chapitre~\ref{chap:audit-code} transforme les hypothèses métier, les sorties générées et les
+frontières de confiance\index{frontière de confiance} d'une application en contrôles rejouables,
+et publie son propre périmètre~: « non lu » n'est pas « conforme ». Le
+chapitre~\ref{chap:agent-monitoring} met en regard les jetons facturés et les octets transmis,
+que les tableaux de bord\index{tableau de bord} existants ne rapprochent pas, et s'en sert pour
+arbitrer le compactage de contexte\index{compactage (du contexte)}. Le chapitre~\ref{chap:bancs}
+monte le banc d'essai qui départage deux façons de faire.
+
+\subsection{Améliorer (partie~\ref{part:ameliorer})}
+
+\emph{De quoi l'agent a-t-il vraiment besoin autour de lui~?} Le chapitre~\ref{chap:harnais}
+construit un harnais pièce par pièce, et dit lesquelles retirer. Le chapitre~\ref{chap:rag},
+seul chapitre sans mesure et annoncé comme tel, regarde plus loin~: aider l'agent à retrouver ce
+qu'il ignore dans un corpus.
+
+Le dernier temps ramène au premier. Un défaut trouvé en vérifiant devient une règle, un essai ou
+un outil, et le travail suivant part d'un terrain mieux préparé.

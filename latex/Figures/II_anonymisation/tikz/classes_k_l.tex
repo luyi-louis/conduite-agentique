@@ -1,0 +1,38 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    ligne/.style={rectangle, sharp corners, draw=black!40, minimum width=2.45cm, minimum height=0.5cm, inner sep=1pt},
+    sens/.style={rectangle, sharp corners, draw=black!40, minimum width=1.55cm, minimum height=0.5cm, inner sep=1pt},
+    classe/.style={draw=blue!60, thick, rounded corners=2pt},
+    titre/.style={font=\small\bfseries},
+    note/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+  \newcommand{\rangee}[5]{\node[ligne, fill=#5] at (#1,#2) {#3}; \node[sens] at (#1+1.95,#2) {#4};}
+  \rangee{0}{0}{34 ans, 75011}{grippe}{red!10}
+  \rangee{0}{-0.5}{36 ans, 75012}{grippe}{red!10}
+  \rangee{0}{-1.0}{39 ans, 75011}{grippe}{red!10}
+  \rangee{0}{-1.7}{52 ans, 69003}{asthme}{red!10}
+  \rangee{0}{-2.2}{55 ans, 69007}{grippe}{red!10}
+  \rangee{0}{-2.7}{58 ans, 69003}{rien}{red!10}
+  \node[titre] at (0.8,0.7) {$k = 1$};
+  \node[note] at (0.8,-3.45) {six lignes isolées~:\\l'âge et le code suffisent};
+  \rangee{5.6}{0}{\textbf{30--39 ans, Paris}}{grippe}{blue!8}
+  \rangee{5.6}{-0.5}{\textbf{30--39 ans, Paris}}{grippe}{blue!8}
+  \rangee{5.6}{-1.0}{\textbf{30--39 ans, Paris}}{grippe}{blue!8}
+  \draw[classe, red!70] (4.31,0.31) rectangle (8.39,-1.31);
+  \rangee{5.6}{-1.7}{\textbf{50--59 ans, Lyon}}{asthme}{blue!8}
+  \rangee{5.6}{-2.2}{\textbf{50--59 ans, Lyon}}{grippe}{blue!8}
+  \rangee{5.6}{-2.7}{\textbf{50--59 ans, Lyon}}{rien}{blue!8}
+  \draw[classe] (4.31,-1.39) rectangle (8.39,-3.01);
+  \node[titre] at (6.4,0.7) {$k = 3$, $\ell = 1$};
+  \node[note] at (6.4,-3.45) {personne n'est isolé, et la\\première classe dit « grippe »};
+  \rangee{11.2}{0}{\textbf{30--59 ans}}{grippe}{green!10}
+  \rangee{11.2}{-0.5}{\textbf{30--59 ans}}{grippe}{green!10}
+  \rangee{11.2}{-1.0}{\textbf{30--59 ans}}{grippe}{green!10}
+  \rangee{11.2}{-1.5}{\textbf{30--59 ans}}{asthme}{green!10}
+  \rangee{11.2}{-2.0}{\textbf{30--59 ans}}{grippe}{green!10}
+  \rangee{11.2}{-2.5}{\textbf{30--59 ans}}{rien}{green!10}
+  \draw[classe] (9.91,0.31) rectangle (13.99,-2.81);
+  \node[titre] at (12.0,0.7) {$k = 6$, $\ell = 3$};
+  \node[note] at (12.0,-3.45) {mieux caché,\\et bien moins utile};
+  \draw[thick, ->, >=pointe] (2.95,-1.35) -- node[note, above] {élargir} (4.2,-1.35);
+  \draw[thick, ->, >=pointe] (8.55,-1.35) -- node[note, above] {encore} (9.8,-1.35);
+\end{tikzpicture}

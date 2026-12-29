@@ -1,0 +1,43 @@
+\subsection{Contrôler le produit et l'instrument}
+\label{light:sec:audit-verification}
+
+\paragraph{AUD-05 — Diagnostiquer avant de corriger.}
+Rejouer les contrôles existants sur l'état initial et conserver commande,
+environnement, entrée et résultat. Distinguer défaut du produit, dépendance
+absente, test invalide et périmètre non couvert avant de modifier un test.
+Si l'exécution écrit dans la cible à préserver, travailler sur une copie
+cohérente ou un arbre détaché de la révision auditée. Un essai ne doit pas
+mesurer un fichier en cours d'édition.
+
+\paragraph{AUD-06 — Pré-enregistrer la mesure.}
+Avant une campagne de preuve, écrire l'affirmation atomique, sa source
+\path{fichier:ligne}, base et cible, préconditions, oracle et indépendance,
+témoin négatif, tolérance, répétitions, preuve attendue, arrêt de sûreté,
+règle de verdict et relecteur. Si cette fiche change après le début de la
+mesure, invalider la mesure et la recommencer sous le nouveau protocole.
+
+
+Ancrer l'inventaire hors de lui-même et nommer cet ancrage ; sans preuve de date, conclure « concordant, date non prouvée ». Imposer dans la sonde les conditions d'environnement étudiées, puis déclarer ce que cette simulation ne reproduit pas.
+
+\paragraph{AUD-07 — Faire échouer le contrôle.}
+Chaque détecteur ou garde doit reconnaître un cas positif et refuser son
+contre-exemple pour la raison prévue. Employer des cas jumeaux différant sur
+la propriété visée. Une sonde doit échouer si sa propriété manque ; imprimer
+un résultat ne suffit pas. Une mutation rouge par erreur de syntaxe ou plantage
+ne valide pas le détecteur. Vérifier diagnostic, sorties et code de retour.
+Retirer une métrique qui mesure autre chose que la propriété annoncée.
+
+
+Un témoin absent fait échouer la garde ; un zéro publié exige un cas positif de même portée. Muter le producteur autant que l'attendu. Lire le changement apporté aux tests avec celui du code et justifier chaque cas retiré. Compter les cas réellement sautés, pas seulement les lignes de saut. Éprouver les pannes aux frontières d'initialisation et de sortie, les identités et les types de chemins, les substitutions dans les exemptions et les variantes syntaxiques du correctif.
+
+\paragraph{AUD-08 — Qualifier chaque verdict sur cinq axes.}
+Conserver cinq valeurs indépendantes : vérité (confirmée, contredite,
+indéterminée), harnais (valide, invalide, non exécuté), provenance (suffisante,
+insuffisante), portée (dans le périmètre, hors périmètre, décision requise),
+répétition (stable, non reproductible, non répétée). « Confirmée » exige
+harnais valide, provenance suffisante et répétition stable ; sinon conclure
+« indéterminée » en nommant le champ dégradant. Un harnais invalide qualifie
+le test, jamais le produit. Limiter toute conclusion au périmètre publié.
+
+Une garde de forme ne prouve pas l'effet chez le consommateur. Pour un document, lire le rendu livré avec une mesure indépendante de celle de sa production ; caler un détecteur sur des pages vues, positives et négatives, et nommer ses limites. Un oracle qui recopie une formule établit la fidélité, pas la justesse de la grandeur.
+

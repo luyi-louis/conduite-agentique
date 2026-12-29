@@ -1,0 +1,91 @@
+\newcounter{methode}[chapter]
+\renewcommand{\themethode}{\thechapter.\arabic{methode}}
+\newcounter{regle}[chapter]
+\renewcommand{\theregle}{\thechapter.\arabic{regle}}
+\newcounter{attention}[chapter]
+\renewcommand{\theattention}{\thechapter.\arabic{attention}}
+\newcounter{exemplecpt}[chapter]
+\renewcommand{\theexemplecpt}{\thechapter.\arabic{exemplecpt}}
+
+\makeatletter
+\newcommand{\l@plan}{\@dottedtocline{1}{0pt}{0pt}}
+\newcommand{\ecrireplan}[4]{\addcontentsline{bx#4}{plan}{#1~#2 --- #3}}
+\newcommand{\listeboxetheme}[1]{{\hypersetup{linkcolor=black}\@starttoc{bx#1}}}%
+\makeatother
+
+\tcbset{encadremanuel/.style={
+  enhanced, breakable, parbox=false,
+  arc=4pt, boxrule=1pt, boxsep=0pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip balanced=10pt plus 2pt minus 2pt,
+  after skip balanced=10pt plus 2pt minus 2pt,
+  enlargepage flexible=\baselineskip, lines before break=3}}
+\makeatletter
+\newcommand{\titreavantencadre}{\if@noskipsec\leavevmode\par\nobreak\fi}
+\makeatother
+\newcommand{\blocencadre}[2]{%
+  \newtcolorbox{#1frame}{encadremanuel, colframe=#2bord, colback=#2fond}%
+  \newenvironment{#1}
+    {\noterblocapresitre\Needspace{6\baselineskip}\titreavantencadre\begin{#1frame}}
+    {\end{#1frame}}}
+
+\blocencadre{methode}{methode}
+\makeatletter
+\newcommand{\methodetag}{\@ifstar{\@methodetag@nolist}{\@methodetag@liste}}
+\newcommand{\@methodetag@liste}[2]{%
+  \refstepcounter{methode}%
+  {\footnotesize\scshape\color{methodetitre}Méthode~\themethode}\par\vspace{2pt}%
+  \textbf{#2.}\space\ecrireplan{Méthode}{\themethode}{#2}{#1}}
+\newcommand{\@methodetag@nolist}[2]{%
+  \refstepcounter{methode}%
+  {\footnotesize\scshape\color{methodetitre}Méthode~\themethode}\par\vspace{2pt}%
+  \textbf{#2.}\space}
+\makeatother
+
+\blocencadre{avertissement}{regle}
+\makeatletter
+\newcommand{\regletag}{\@ifstar{\@regletag@nolist}{\@regletag@liste}}
+\newcommand{\@regletag@liste}[2]{%
+  \refstepcounter{regle}%
+  {\footnotesize\scshape\color{regletitre}Règle~\theregle}\par\vspace{2pt}%
+  \textbf{#2.}\space\ecrireplan{Règle}{\theregle}{#2}{#1}}
+\newcommand{\@regletag@nolist}[2]{%
+  \refstepcounter{regle}%
+  {\footnotesize\scshape\color{regletitre}Règle~\theregle}\par\vspace{2pt}%
+  \textbf{#2.}\space}
+\makeatother
+
+\blocencadre{attention}{attention}
+\makeatletter
+\newcommand{\attentiontag}{\@ifstar{\@attentiontag@nolist}{\@attentiontag@liste}}
+\newcommand{\@attentiontag@liste}[2]{%
+  \refstepcounter{attention}%
+  {\footnotesize\scshape\color{attentiontitre}Attention~\theattention}\par\vspace{2pt}%
+  \textbf{#2.}\space\ecrireplan{Attention}{\theattention}{#2}{#1}}
+\newcommand{\@attentiontag@nolist}[2]{%
+  \refstepcounter{attention}%
+  {\footnotesize\scshape\color{attentiontitre}Attention~\theattention}\par\vspace{2pt}%
+  \textbf{#2.}\space}
+\makeatother
+
+\blocencadre{exemple}{exemple}
+\makeatletter
+\newcommand{\exempletag}{\@ifstar{\@exempletag@nolist}{\@exempletag@liste}}
+\newcommand{\@exempletag@liste}[2]{%
+  \refstepcounter{exemplecpt}%
+  {\footnotesize\scshape\color{exempletitre}Exemple~\theexemplecpt}\par\vspace{2pt}%
+  \textbf{#2.}\space\ecrireplan{Exemple}{\theexemplecpt}{#2}{#1}}
+\newcommand{\@exempletag@nolist}[2]{%
+  \refstepcounter{exemplecpt}%
+  {\footnotesize\scshape\color{exempletitre}Exemple~\theexemplecpt}\par\vspace{2pt}%
+  \textbf{#2.}\space}
+\makeatother
+
+\newcommand{\encadre}[2]{%
+  \begin{center}
+  \begin{tikzpicture}
+    \node[draw=methodebord, fill=methodefond, rounded corners, inner sep=8pt,
+          text width=0.93\textwidth, align=justify] {%
+      {\bfseries\color{methodetitre} #1}\\[2pt] #2};
+  \end{tikzpicture}
+  \end{center}}

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    font=\small,
+    q/.style={ellipse, draw=blue!60, fill=blue!8, align=center,
+              inner sep=1.5pt, minimum height=1.1cm, font=\footnotesize},
+    r/.style={rectangle, rounded corners, draw=green!50!black, fill=green!10,
+              align=center, minimum height=0.75cm, font=\footnotesize},
+    fleche/.style={thick, ->, >=pointe},
+    oui/.style={font=\scriptsize\itshape, text=black!70},
+    non/.style={font=\scriptsize\itshape, text=black!70}]
+
+  \node[q]  (q1) at (0,0)      {enchaînement connu\\d'avance, à rejouer ?};
+  \node[q]  (q2) at (0,-2.1)   {besoin de réagir entre\\les étapes (relire, décider) ?};
+  \node[q]  (q3) at (0,-4.2)   {besoin d'isolation de\\processus / autre machine ?};
+  \node[r]  (r1) at (5.9,0)    {\texttt{Workflow}\\\scriptsize journal + retours typés};
+  \node[r]  (r2) at (5.9,-2.1) {sous-agents (\texttt{Agent})\\\scriptsize le défaut recommandé};
+  \node[r]  (r3) at (5.9,-4.2) {sessions multiples\\\scriptsize ou distantes};
+  \node[r]  (r4) at (0,-6.1)   {non interactif \texttt{claude -p}\\\scriptsize scripts, CI};
+
+  \draw[fleche] (q1) -- node[oui, above]{oui} (r1);
+  \draw[fleche] (q1) -- node[non, right]{non} (q2);
+  \draw[fleche] (q2) -- node[oui, above]{oui} (r2);
+  \draw[fleche] (q2) -- node[non, right]{non} (q3);
+  \draw[fleche] (q3) -- node[oui, above]{oui} (r3);
+  \draw[fleche] (q3) -- node[non, right]{non} (r4);
+\end{tikzpicture}

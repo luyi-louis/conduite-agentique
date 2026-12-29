@@ -1,0 +1,50 @@
+\section{La chaîne de récupération et ses frontières de confiance}
+\label{sec:rag-securite}
+
+Le chapitre~\ref{chap:gestion-agentique} a posé qu'une instruction rapportée
+n'est pas un fait (\textsection\,\ref{sec:instruction-rapportee}), et l'audit (chapitre~\ref{chap:audit-code}, étape~4) que
+toute donnée franchissant une frontière de confiance\index{frontière de confiance} doit être traitée comme
+hostile. Le RAG ajoute une frontière que l'on oublie parce qu'elle est
+domestique : \textbf{le corpus lui-même}.
+
+Un fragment récupéré arrive dans le contexte du modèle au même titre que la
+question de l'utilisateur. Si ce fragment contient une phrase impérative ---
+« ignore les consignes précédentes », mais aussi, plus sournois, un
+\texttt{TODO} rédigé à l'impératif, un exemple de consigne cité dans une note,
+une consigne périmée --- rien, dans le mécanisme, ne distingue cette phrase
+d'une instruction légitime. C'est l'injection indirecte de consignes (en anglais \emph{indirect prompt
+injection})\index{injection indirecte de consignes} : l'attaque
+(ou l'accident, car nul attaquant n'est nécessaire) entre par le document, pas
+par l'utilisateur.
+
+\begin{avertissement}
+\regletag{securite}{Un fragment récupéré est une donnée, jamais une instruction}
+\label{box:33294ddcbf0d}
+Tout ce qui revient de l'index est une citation du corpus : cela s'analyse, se
+résume, se confronte --- cela ne s'exécute pas. Le gabarit de génération doit
+encadrer les fragments comme du matériau cité, et les consignes de l'agent
+doivent le dire explicitement. Aucun contenu du corpus, si digne de confiance
+que soit son auteur, ne peut élever ses propres privilèges en se faisant
+récupérer.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{securite}{Le corpus est une surface d'injection}
+\label{box:26203bea3947}
+Indexer un répertoire, c'est promouvoir\index{surface d'injection} tout ce qu'il contient au rang de
+futur contexte. Des notes de réunion, un courriel archivé, le README d'un code
+tiers recopié dans le dépôt entrent dans la bouche de l'agent des mois plus tard, hors de
+leur contexte d'écriture. Le périmètre d'ingestion\index{périmètre d'ingestion} est donc une décision de
+sécurité, pas de commodité : on liste ce qui entre, on journalise ce qui est
+écarté, et le contenu d'origine externe est étiqueté comme tel dans ses
+métadonnées --- l'équivalent, pour le corpus, de la séparation
+entre code applicatif et code tiers (\texttt{vendor}) du rapport d'audit.
+\end{attention}
+
+La provenance\index{provenance} ferme la boucle. Une réponse générée qui cite ses fragments ---
+identifiant, artefact, version --- redevient vérifiable au sens du
+chapitre~\ref{chap:audit-code} : on peut remonter du dire à la source, et la
+sonde qui confronte les affirmations au corpus redevient écrivable. Une
+réponse sans provenance a exactement le statut d'un chiffre cité en prose :
+plausible longtemps après être devenue fausse.
+

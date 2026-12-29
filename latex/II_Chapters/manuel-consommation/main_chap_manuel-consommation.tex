@@ -1,0 +1,29 @@
+\chapter{Mesurer les jetons et le trafic réseau}
+\label{chap:agent-monitoring}
+\citationduchapitre{chap:agent-monitoring}
+
+\begin{quote}\small
+Un travail juste peut avoir coûté trop cher sans que personne le voie. Ce chapitre décrit une preuve de concept d'observabilité locale pour agents de
+code. L'objectif est d'acquérir, dans une même base SQLite, les jetons facturés,
+le coût estimé et les octets réellement transmis par les processus Claude Code
+et Codex. La contribution principale est de montrer que la mesure réseau par
+processus peut être faite sans privilèges administrateur, puis d'utiliser cette
+mesure pour raisonner sur le compactage du contexte.
+\end{quote}
+
+\minitoc
+\clearpage
+
+
+\input{II_Chapters/manuel-consommation/01_le-probleme.tex}
+\input{II_Chapters/manuel-consommation/02_ce-qui-existe-deja.tex}
+\input{II_Chapters/manuel-consommation/03_principe-de-mesure.tex}
+\input{II_Chapters/manuel-consommation/04_architecture.tex}
+\input{II_Chapters/manuel-consommation/05_modele-de-donnees.tex}
+\input{II_Chapters/manuel-consommation/06_points-delicats-de-l-implementation.tex}
+\input{II_Chapters/manuel-consommation/07_etalonnage-contre-les-compteurs-du-fournisseur.tex}
+\input{II_Chapters/manuel-consommation/08_resultats-preliminaires.tex}
+\input{II_Chapters/manuel-consommation/09_quand-compacter-le-contexte.tex}
+\input{II_Chapters/manuel-consommation/10_limites.tex}
+\input{II_Chapters/manuel-consommation/11_perspectives.tex}
+\lasuite{On sait désormais juger un travail, et chiffrer son coût. Mais une mesure faite une fois sur une session ne départage pas deux façons de faire. Le chapitre~\ref{chap:bancs} la répète, dans des conditions connues.}

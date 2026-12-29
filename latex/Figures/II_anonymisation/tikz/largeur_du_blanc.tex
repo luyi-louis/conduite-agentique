@@ -1,0 +1,13 @@
+\begin{tikzpicture}[
+    font=\small,
+    note/.style={font=\scriptsize\itshape, text=black!65, align=left, anchor=west}]
+  \node[anchor=west, font=\small\bfseries] at (0,0.75) {Rectangle, texte retiré};
+  \node[anchor=west] (debut) at (0,0) {Le contrat a été signé par};
+  \node[anchor=west, fill=black!80, minimum width=1.8cm, minimum height=0.42cm, inner sep=0pt] (trou) at (debut.east) {};
+  \node[anchor=west] at (trou.east) {le 2026.03.03.};
+  \draw[<->, >=pointe, red!70] ([yshift=-0.22cm]trou.south west) -- ([yshift=-0.22cm]trou.south east);
+  \node[note] at (8.7,0) {la largeur reste~: le lecteur essaie\\les noms qui tiennent exactement dans le trou};
+  \node[anchor=west, font=\small\bfseries] at (0,-1.35) {Code de longueur fixe, texte recomposé};
+  \node[anchor=west] at (0,-2.1) {Le contrat a été signé par \texttt{PERSONNE\_7KQ2M9TX} le 2026.03.03.};
+  \node[note] at (9.6,-2.1) {même longueur pour tous les noms~:\\rien à mesurer};
+\end{tikzpicture}

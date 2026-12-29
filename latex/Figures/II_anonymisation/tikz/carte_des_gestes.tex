@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+    font=\small,
+    q/.style={rectangle, draw=black!50, fill=white, minimum width=5.0cm, minimum height=0.95cm, align=center},
+    g/.style={rectangle, draw=blue!60, fill=blue!8, minimum width=4.0cm, minimum height=0.95cm, align=center},
+    r/.style={font=\footnotesize, align=left, anchor=west, text width=3.5cm},
+    fam/.style={font=\small\bfseries, rotate=90, align=center},
+    fleche/.style={thick, ->, >=pointe}]
+  \node[font=\small\bfseries] at (0,1.0) {Le lecteur en a besoin pour\dots};
+  \node[font=\small\bfseries] at (5.4,1.0) {Le geste};
+  \node[font=\small\bfseries, anchor=west] at (7.75,1.0) {Ce qu'il apprend};
+  \fill[black!5] (-3.65,0.62) rectangle (11.4,-1.87);
+  \fill[black!5] (-3.65,-2.13) rectangle (11.4,-5.87);
+  \fill[black!5] (-3.65,-6.13) rectangle (11.4,-7.37);
+  \node[fam] at (-3.15,-0.62) {Noms, codes};
+  \node[fam] at (-3.15,-4.0) {Prix, mesures, dates};
+  \node[fam, font=\scriptsize\bfseries] at (-3.15,-6.75) {Illisible};
+  \foreach \y/\q/\g/\t/\r in {
+      0/{rien~: son travail se fait sans}/{Supprimer}/{ne rien mettre à la place}/{rien},
+      -1.25/{reconnaître la même chose\\d'une page à l'autre}/{Remplacer par un code}/{le même à chaque fois}/{qu'elle revient,\\et combien de fois},
+      -2.75/{voir la forme du document,\\écrire un programme}/{Tirer un nombre au hasard}/{indépendant du vrai}/{rien du nombre},
+      -4.0/{situer un ordre de grandeur}/{Donner un intervalle}/{« 10 à 20 », l'année seule}/{l'intervalle, exact},
+      -5.25/{juger un ensemble,\\pas une ligne}/{Donner un chiffre agrégé}/{effectif, moyenne, extrêmes}/{ce chiffre, exact},
+      -6.75/{image, macro, format inconnu}/{Retirer, ou refuser}/{le programme ne sait pas lire}/{rien}}
+    { \node[q] (a) at (0,\y) {\q};
+      \node[g] (b) at (5.4,\y) {\g\\\scriptsize \t};
+      \draw[fleche] (a) -- (b);
+      \node[r] at (7.75,\y) {\r}; }
+\end{tikzpicture}

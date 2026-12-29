@@ -1,0 +1,122 @@
+
+\section{Traçabilité des interventions : scripts et preuves}
+\label{sec:sandbox}
+\index{bac à sable}
+
+Un agent écrit beaucoup de code jetable~: scripts d'inspection, de
+construction, de vérification, petites commandes lancées d'un trait dans le
+terminal. Laissé dans le dossier temporaire de la session ou dans le seul fil
+de la conversation, ce code disparaît au premier nettoyage, et avec lui la
+réponse à la seule question qui compte après coup~: \emph{comment ce livrable
+a-t-il été produit, et à partir de quoi~?} La règle qui suit vaut pour toute
+intervention d'un agent sur les fichiers de l'utilisateur --- une campagne
+entière comme la retouche ponctuelle d'un seul fichier.
+Le bac à sable (\emph{sandbox}) désigne ici un dossier du projet --- \texttt{sandbox/}
+pour le code ponctuel ---, et non le mode d'exécution
+confiné que certains agents nomment de même~: le dossier garde la trace de ce
+qui a été fait, le confinement borne ce qui peut l'être
+(\textsection\,\ref{sec:securite}), et l'un ne remplace pas l'autre.
+
+\begin{avertissement}
+\regletag{communication}{Conserver le code ponctuel dans le bac à sable}
+\label{box:c33db90a113c}
+Tout script ponctuel qui lit, analyse, produit ou modifie des fichiers de
+l'utilisateur est d'abord écrit dans un fichier du dossier
+\nolinkurl{sandbox/} à la racine du projet, créé s'il manque, puis
+exécuté depuis ce fichier. Pas de code qui
+n'existe que dans la conversation, dans un \texttt{python -c}, un
+\emph{heredoc} ou le dossier temporaire de la session. Rien n'est supprimé du
+bac à sable~: un script qui a produit un livrable n'est plus réécrit, sa
+correction est un nouveau fichier. Les commandes de simple consultation
+(lister, hacher, lire) n'ont pas besoin de script~; toute commande qui copie,
+remplace ou supprime un fichier de l'utilisateur est notée au journal.
+\end{avertissement}
+
+Le bac à sable et ses scripts bougent parfois~; la règle les suit. Le déplacement,
+le renommage ou la fusion d'un bac à sable s'inscrit au journal d'arrivée et à
+celui de tout bac à sable qui en reçoit une part. Dans un cas réel, le journal et
+l'index d'un bac à sable sont partis d'un côté, ses six cent soixante-dix autres
+fichiers de l'autre, mêlés à ceux d'un autre bac à sable, sans une entrée nulle
+part~: l'auteur du déplacement n'a pas été identifié. À l'audit, un journal
+qui cite des fichiers absents, ou des fichiers qu'aucun journal ne cite,
+trahissent un tel déplacement.
+
+Un script promu en outil permanent (« Après la campagne ») sort du bac à sable,
+où ses versions successives restent intactes~: un nouveau fichier par
+correction ne suit plus un outil de plusieurs fichiers --- la boucle d'un
+orchestrateur en était à sa huitième copie, de 1~700 lignes. Le lien entre un
+livrable et le code qui l'a produit reste alors mécanique à deux conditions~:
+versionné par git, l'outil refuse lui-même de produire un livrable tant que
+ses fichiers ne sont pas enregistrés dans un commit, et chaque rapport comme chaque entrée du
+journal nomme son commit, avec l'empreinte des fichiers qui ont tourné.
+
+\begin{methode}
+\methodetag{communication}{Séparer les scripts des données de preuve}
+\label{box:c78d2964bf26}
+Le \texttt{sandbox/} à la racine du projet contient le code
+ponctuel, jamais une copie des données. Ses fichiers portent une date et un
+sujet (\texttt{AAAA-MM-JJ\_sujet.py}, le sujet en anglais, en minuscules, mots
+séparés par des tirets~: \texttt{2026-10-07\_count-sessions.py}), ainsi qu'un
+en-tête d'une ou deux lignes qui dit ce que le script cherche à établir et la
+discussion d'origine. Le nom \texttt{sandbox/} est commun aux deux postes
+depuis le 2026.12.23~; \texttt{sandbox-tooling/} désigne l'outillage
+durable d'une application, \texttt{sandbox-engine/} l'arbre de travail d'un
+moteur d'orchestration, et \texttt{sandbox-disposable/} l'ancien nom, gardé par
+un projet jusqu'à son alignement.
+Dans des emplacements de preuve distincts, le projet conserve~:
+\begin{itemize}
+    \item \texttt{JOURNAL.md}~: une entrée datée par demande, avec la demande
+          de l'utilisateur mot pour mot, les scripts lancés, chaque fichier de
+          l'utilisateur copié, remplacé ou supprimé avec son empreinte SHA-256
+          avant et après, les résultats des contrôles et les décisions prises~;
+    \item \texttt{README.md}~: l'index des scripts, par étape~;
+    \item les rapports texte des scripts, sous le nom du script qui les
+          produit~;
+    \item \texttt{backup/}~: la copie de chaque fichier de l'utilisateur avant
+          sa modification, suffixée \texttt{-before-}\emph{étape}.
+\end{itemize}
+Le journal relie ces pièces aux scripts sans recopier les données dans le
+bac à sable. Les sorties régénérables portent leur procédure ; les sauvegardes
+préservent aussi les états non enregistrés dans un commit, que Git ne
+protège pas. Le
+\texttt{sandbox/} est ignoré par Git dans un dépôt relié à un distant~: s'il ne
+l'est pas encore, l'agent l'ajoute au \texttt{.gitignore}~; les scripts y
+restent sur le disque et dans l'index transversal, pas dans l'historique. Un
+dépôt purement local le suit, sauf ses dossiers \texttt{backup/} et
+\texttt{work/}. L'index
+transversal des scripts est régénéré en fin de tâche lorsqu'un script a été
+créé ; il recense chemins, empreintes, intentions et imports des composants
+partagés, sans copier les codes ni les données.
+À l'usage, deux points se précisent~:
+\begin{itemize}
+    \item \textbf{l'acteur et le code}~: chaque entrée du journal nomme qui
+          a agi (agent, modèle, session), car plusieurs agents peuvent y
+          écrire, et donne le SHA-256 de chaque script lancé, preuve qu'il
+          n'a pas été réécrit après avoir produit~; un script qui écrit au
+          journal reçoit l'acteur au lancement, sans l'écrire en dur~;
+    \item \textbf{les sorties de modèle}~: consignes, réponses et flux
+          d'événements ne se régénèrent pas à l'octet près, et l'exception
+          ci-dessus ne les couvre pas. Ils sont conservés hors du bac à sable,
+          avec les restrictions de confidentialité appropriées. Leur
+          manifeste (chemin, taille, SHA-256) est lui aussi contrôlé avant
+          tout versionnement ; un rapport diffusé n'en reprend que des champs
+          choisis d'avance. L'empreinte est une identité, pas à elle seule
+          une preuve de date (\S\ref{sec:ancrage-preuves}).
+\end{itemize}
+\end{methode}
+
+\begin{attention}
+\attentiontag{communication}{Le dossier temporaire n'est pas une archive}
+\label{box:bc063a5148ae}
+\textbf{Cas possible.} La refonte d'un classeur
+produit en une journée une cinquantaine de scripts, plusieurs sauvegardes successives du
+classeur et les journaux de chaque étape --- le tout dans le dossier
+temporaire de la session, que le système peut vider à tout moment. Une partie
+des contrôles visuels est en plus lancée en ligne, sans fichier. Tout se
+rapatrie dans un \texttt{sandbox/} du projet, et les commandes en ligne se
+retrouvent dans la transcription de la session~; sans cette transcription,
+elles sont perdues. Mieux vaut l'ordre inverse~: le fichier d'abord, dans le
+bac à sable, l'exécution ensuite. Le rapatriement décrit ici est historique :
+la convention actuelle sépare les scripts, les sauvegardes et les journaux ;
+elle ne prescrit pas de déplacer silencieusement les archives existantes.
+\end{attention}

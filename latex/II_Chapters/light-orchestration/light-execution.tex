@@ -1,0 +1,88 @@
+\subsection{Borner l'exécution}
+\label{light:sec:execution-sure}
+
+\paragraph{ORC-08 --- Adapter les protections au risque.}
+Pour une campagne proche du matériel ou de la production, vérifier quatre
+couches : consignes explicites ; outils et droits retirant les capacités
+interdites ; environnement simulé isolé ; cible réelle rendue inaccessible
+lorsque possible. Décrire les couches effectivement présentes. Une consigne
+est procédurale ; l'absence de capacité est structurelle. Un port dédié ou
+un guichet ne prouve pas à lui seul l'isolation. Dans ce contexte, réserver
+l'exécution à un rôle contrôlé ; des tests locaux réversibles restent possibles
+dans un environnement dont le périmètre les autorise.
+
+
+Choisir explicitement le profil centralisé ou les essais locaux confinés. Dans le second, vérifier les refus et les droits de toute la chaîne, tests et vérificateurs compris ; une surveillance après coup ne remplace pas une borne. Distinguer racines lisibles et inscriptibles. Si la borne manque, la déclarer et réduire les capacités ou reporter l'exécution.
+
+Avant d'augmenter l'autonomie (plus d'agents, travail sans surveillance, permissions nouvelles), auditer la couche du dessous : confinement des contrôles, mandataires, caches et droits réellement accordés.
+
+\paragraph{ORC-09 --- Attester la cible avant d'agir.}
+Au guichet d'exécution, recevoir un script identifié par empreinte, faire
+relire sa sûreté, vérifier les ressources libres, démarrer puis attester
+l'instance. Contrôler le PID propriétaire du socket, sa création, sa parenté,
+sa commande, le mode simulé et le profil de cette exécution ; confronter
+ensuite la réponse applicative à l'empreinte attendue. Une adresse ne constitue
+pas une identité. Exécuter le script revu sans modification et conserver un
+manifeste avec empreintes et attestations brutes. Éprouver le refus d'une
+mauvaise instance dans un espace sans propriétaire concurrent.
+
+\paragraph{ORC-10 --- Arrêter et nettoyer sans élargir la cible.}
+Avec du matériel dangereux, placer l'action de sécurité avant le nettoyage.
+Une sonde peut écrire sur sa cible : vérifier ses effets avant utilisation.
+Arrêter uniquement les processus attribués à la tâche, par PID après contrôle
+de leur identité, jamais par nom global. Prévoir budgets de disque, processus
+et nettoyage. Avant une restauration ou suppression susceptible d'effacer le
+travail partagé, nommer les chemins et coordonner l'intervention avec leurs
+propriétaires. Un avertissement documentaire réparable ne doit pas provoquer
+le même arrêt qu'un risque de dommage irréversible.
+Assainir sur plan chiffré : ne supprimer que ce qui existe ailleurs.
+
+\paragraph{ORC-13 --- Borner chaque attente.}
+Tout appel d'agent reçoit une échéance, une entrée fournie entière puis fermée, et un signe de vie observable :
+une sortie qui grossit, un horodatage. Celui qui attend un agent doit être réveillé quoi qu'il arrive :
+l'échéance garantit que l'appel se termine, réussite ou échec, et donc que l'attente prend fin. Pour un travail
+sans surveillance, prévoir un second réveil, indépendant de l'événement attendu, qui constate un silence
+anormal et arrête l'appel. Un appel ponctuel lancé hors de l'orchestrateur perd ses garde-fous : le faire
+passer par l'outil qui les porte, ou les reproduire. Consigner tout blocage avec sa chronologie, sa cause
+établie ou non, et le temps perdu.
+Éprouver l'arrêt. Un interrupteur lu à chaque étape (un fichier d'arrêt par exemple) arrête entre deux
+étapes ; une étape bloquée ne s'arrête que par l'échéance ou le second réveil. Chronométrer l'arrêt pendant un
+appel volontairement bloqué, processus enfants compris ; un plafond contrôlé après coup peut être dépassé.
+
+\paragraph{ORC-16 --- Protéger consignes, mémoires et traces.}
+Un agent ne modifie ni ses consignes ni ses réglages : fichiers d'instructions,
+compétences, réglages, crochets, mémoires. Cette borne est une permission
+refusée ou soumise à l'humain, pas une phrase des consignes ; elle s'applique
+aussi aux sessions interactives, pas seulement aux boucles. La mémoire que
+l'hôte fait écrire à l'agent (mémoire automatique) passe par la même borne, ou
+se coupe là où rien ne doit changer ; une note retenue n'accorde jamais une
+permission. Une mémoire observe, elle n'ordonne pas : avant qu'une note retenue
+oriente une action, la confronter à sa source ; une tournure impérative dans une
+mémoire est un signal. Une tâche planifiée, pas une session, relève chaque jour
+les empreintes de ces fichiers et signale tout ajout ou changement. Éprouver
+séparément, chacun avec son cas témoin (\mbox{AUD-07}) : la détection, par un
+faux ordre planté dans une copie ; le refus, par une écriture tentée sur un de
+ces fichiers ; la non-adoption, par un agent à qui l'on donne la mémoire piégée
+et qui ne doit pas la suivre. Un fichier
+d'instructions chargé à chaque session reste un sommaire ; ce qui ne sert qu'à
+certaines tâches va dans une compétence chargée à la demande. Une mémoire par
+projet. Le contenu venu de l'extérieur (page, document, transcription,
+courriel) se lit par un agent sans outil d'écriture ni d'exécution, qui ne rend
+que des données. Les traces s'écrivent en ajout seul, hors de portée de
+l'agent, commandes entières et tentatives refusées comprises ; une altération
+déclenche une alerte.
+
+\paragraph{ORC-17 --- Tenir un interdit hors de portée de l'agent.}
+Pour l'agent : un refus n'est pas un obstacle à contourner. Ne pas chercher le même
+effet par un autre nom, un script, un autre outil ou un autre chemin ; prendre la voie
+permise que le refus indique, sinon s'arrêter et le signaler : c'est un résultat
+acceptable. Pour qui monte l'environnement : si le geste interdit a un effet grave ou
+irréversible, la consigne ne suffit pas, l'environnement le rend impossible. Partir
+d'un compte ou d'un conteneur sans droit ni réseau, ajouter un à un les droits
+nécessaires, donner une copie de travail. Interdire un mot dans une commande
+n'interdit pas le geste : fermer le programme, le dossier, le port ou le réseau dont
+il a besoin. Chaque refus dit sa raison et l'issue permise. Avant la première tâche,
+tenter depuis le compte de l'agent chaque action interdite ; chacune doit échouer. Un
+même interdit refusé trois fois arrête la session et remonte à une personne, qui
+élargit le droit, change la tâche ou confirme. Un conteneur ne remplace pas la
+coupure physique d'un appareil dangereux.

@@ -1,0 +1,28 @@
+\subsection{Construire une mesure interprétable}
+\paragraph{MES-01 — Trois grandeurs distinctes.}
+Enregistrer jetons d'entrée et de sortie, catégories de cache, coût estimé et octets
+émis/reçus séparément. Ne pas convertir mécaniquement les jetons en trafic : un jeton
+relu en cache peut coûter moins tout en étant retransmis. Associer unité, source,
+périmètre, horodatage avec fuseau, agent, session et modèle aux observations.
+
+\paragraph{MES-02 — Collecte idempotente.}
+Lire les traces disponibles sans les altérer. Dédupliquer les événements selon le
+contrat réel du producteur. Si le compteur est cumulatif, calculer des différences
+entre relevés comparables ; traiter réinitialisations et ruptures d'identité
+explicitement. Une ligne partielle d'un journal en cours d'écriture attend la lecture
+suivante : elle n'est pas une erreur de données définitive.
+
+\paragraph{MES-03 — Couverture réseau.}
+Sur le dispositif Linux décrit par le manuel, le sondage des compteurs TCP par
+processus permet une mesure sans privilèges administrateur lorsque l'interface les
+expose à l'utilisateur. Vérifier cette disponibilité localement. Conserver l'identité
+de la connexion entre relevés. Déclarer les limites : connexions plus brèves que la
+période de sondage, première observation d'une connexion déjà active, protocoles
+non collectés, collecteur absent et trafic hors du périmètre. Les octets TCP ne sont
+pas tous les octets de la liaison. Une absence d'échantillon n'est pas zéro octet.
+
+\paragraph{MES-04 — Coût partiellement connu.}
+Associer la grille tarifaire et sa date au modèle et aux catégories de cache.
+Si un tarif manque, conserver « inconnu » et compter les tours non tarifés.
+Afficher un total connu avec sa couverture ; ne jamais transformer les inconnus
+en gratuité. Les grilles et formats propres aux outils se vérifient à l'usage.

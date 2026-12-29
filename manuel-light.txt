@@ -687,7 +687,8 @@ seul vrai nombre connu rend les autres. Tirer un nombre d’après la clé et la
 commun. Une date se réduit à son année. Dire que ces nombres sont inventés, et n’en tirer aucun calcul.
 ANO-11 — Attaquer sa copie. Jouer contre la copie les attaques connues, et compter ce qu’elle donne de plus
 qu’un lecteur sans copie. Une attaque compte seulement si elle réussit d’abord sur une copie faible fabriquée exprès.
-Une attaque manquée ne prouve pas qu’une copie est sûre.
+Une attaque manquée ne prouve pas qu’une copie est sûre. Un texte s’attaque aussi par un agent neuf, qui ne sait rien
+de l’auteur, le devine et cite les mots qui le trahissent : après la recherche par programme, jamais avant.
 ANO-12 — Un chiffre se publie une fois, et se compte. Un total, une moyenne, un graphique tirés de données
 privées passent par un registre : question, empreinte des données, lecteur. Refuser un groupe sous le seuil, et tout chiffre
 qui ne diffère d’un précédent que par quelques lignes. Pas de bruit fait maison.
@@ -865,9 +866,9 @@ Rapport final : résultat utile en tête, puis changements, validation et limite
 leur méthode de mesure et leur couverture. Un contrôle non exécuté reste visible même si tous les autres passent.
 
 Correspondance et entretien
-Source éditoriale : Conduite agentique, version 2.00.1 du 2026.12.27. Les modules ci-dessous condensent ses règles ;
-leurs commentaires LaTeX localisent les fichiers sources. Le livre porte les décisions ; l’édition courte en maintient une
-présentation autonome.
+Source éditoriale : Conduite agentique, version 2.01.2 du 2026.12.29. Les modules ci-dessous condensent ses règles.
+Le livre porte les décisions ; l’édition courte en maintient une présentation autonome. Le tableau 1 dit où trouver chaque
+sujet dans le livre.
 
 15
 

@@ -1,0 +1,19 @@
+\subsection{Décrire et délimiter}
+\paragraph{RAG-01 — Artefacts auto-décrits.}
+Publier rôle, type, contenu, limites, version, date et provenance dans des champs
+analysables par programme. Documenter grammaire et vocabulaires. Identifier le corps utile, les
+sections et les données embarquées ; ne pas traiter code applicatif, dépendances
+et sorties générées comme un texte homogène. Valider l'en-tête contre le corps :
+une déclaration erronée ne devient pas vraie parce qu'elle est structurée.
+
+\paragraph{RAG-02 — Fragments autonomes et traçables.}
+Découper selon des unités de sens et conserver le lien vers l'artefact, sa version
+et l'emplacement du fragment. Garder la réserve avec l'énoncé qu'elle limite.
+Séparer les métadonnées de filtrage du texte indexé ; ne pas laisser le volume des
+artefacts masquer les petites sources pertinentes. L'intérêt de cette découpe
+sur le rappel doit être mesuré, pas déduit de sa seule propreté.
+
+\paragraph{RAG-03 — Périmètre d'ingestion.}
+Lister les sources admises et journaliser les exclusions avec leur motif. Étiqueter
+l'origine externe. Respecter confidentialité et droits d'accès lors de l'ingestion
+comme de la récupération. L'index n'autorise aucun accès supplémentaire.

@@ -1,0 +1,166 @@
+\section{Tenir le poste, et rendre compte}
+\label{sec:tenir-le-poste}
+
+Une campagne partage sa machine avec d'autres sessions, et son utilisateur avec un métier. Cette
+section borne ce qu'elle a le droit d'occuper~: la mémoire du poste, le temps de travail seul,
+l'attention de celui qui lit.
+
+\subsection{La charge du poste}
+\label{sec:charge-poste}
+\index{charge du poste}
+\index{porte de charge}
+
+Un poste de 16~Go de mémoire, sept ou huit sessions d'agents ouvertes en
+parallèle, et un antivirus qui inspecte chaque écriture~: le
+2026.11.06, la mémoire virtuelle s'est épuisée trois fois dans la
+journée, puis le poste s'est figé. La cause n'était ni le processeur ni le
+disque, mais l'empilement des essais automatiques de plusieurs projets ---
+suites complètes, navigateurs d'essai en parallèle, constructions de nuit ---
+sur le travail courant. Plus de mémoire n'était pas la réponse~: elle aurait
+été consommée de même.
+
+\begin{avertissement}
+\regletag{perimetre}{Une course lourde à la fois sur le poste}
+\label{box:c9e40b17f6a2}
+Une \textbf{course lourde} est une suite complète, un témoin sur toute une
+suite, une campagne de mutants, des rejeux répétés, une nuit de construction,
+et tout essai qui lance un navigateur.
+\begin{itemize}
+    \item \textbf{Pendant le travail}~: la construction et les essais visés des
+          fichiers touchés. La suite complète passe une fois, à la clôture
+          d'un lot ou au gel d'une version. Ce qui n'est pas fait s'écrit
+          « non fait » ou « non éprouvé ».
+    \item \textbf{Sur tout le poste}, tous projets et sessions confondus~: au
+          plus une course lourde à la fois et au plus deux navigateurs
+          d'essai~; une seule nuit lourde à la fois. Les agents restent libres
+          en nombre~: la limite porte sur les essais simultanés.
+    \item \textbf{Batterie}~: pas de course lourde sous 40~\% hors secteur~;
+          revérifier entre deux essais d'une longue course.
+    \item Un refus ou une attente s'écrit au journal (« non fait~: poste
+          occupé »)~; on ne lance jamais « quand même ».
+\end{itemize}
+\end{avertissement}
+
+La porte de charge (\nolinkurl{porte_charge_v1.py}, tableau~\ref{tab:outils-communs}) applique cette
+limite là où elle est branchée~: des verrous que Windows rend à la mort du processus qui
+les tient --- aucun verrou orphelin, aucune reprise sur l'âge d'un fichier ---,
+une attente bornée, et un journal de charge qui note, à chaque demande, la
+mémoire engagée, le disque, la batterie et les plus gros processus. Ailleurs,
+l'agent regarde avant de lancer (navigateurs et coureurs d'essai d'autres
+projets en cours) et attend son tour, l'attente bornée et notée.
+
+\begin{avertissement}
+\regletag{verification}{Les contrôles lourds se proportionnent au risque}
+\label{box:0b8f5e2a6d93}
+Les contrôles lourds de ce manuel --- témoin sur une version figée, jumeaux,
+mutants, relecture adverse ou à froid par un second agent, rejeux répétés,
+suite complète répétée --- ne passent que sur demande de l'utilisateur ou pour
+une classe de risque~: sûreté d'un appareil dangereux, intégrité des
+données, données confidentielles, porte de livraison. Une suggestion d'audit
+n'est pas une règle tant qu'elle n'est pas intégrée au manuel~; une suggestion
+qui ajoute de la vérification chiffre son coût machine (durée, mémoire,
+fichiers créés).
+\end{avertissement}
+
+\begin{methode}
+\methodetag{perimetre}{Les sorties d'essai ont une durée de vie}
+\label{box:f4a1c86e0d25}
+Le dossier \nolinkurl{sandbox/work/} est la seule exception à « rien n'est
+supprimé du bac à sable »~: il reçoit les sorties régénérables des essais
+(copies de l'application, profils de navigateur, données de serveurs simulés).
+Ce qu'un essai prouve passe dans un rapport du bac à sable (verdict,
+empreintes)~; le code de l'essai efface la copie d'un essai vert dès son
+verdict écrit. Tout ce qui a plus de deux jours sous \nolinkurl{sandbox/work/}
+est purgé, sauf ce qu'un plan en cours cite~; un essai rouge plus ancien
+s'inspecte en le relançant seul. La purge est un script tracé au journal, avec
+un manifeste par dossier (octets, fichiers, date, comment le régénérer) au lieu
+d'une empreinte par fichier. Une sortie d'essai créée hors du bac à sable
+(dossier temporaire, profil de navigateur) est effacée par l'essai quand il se
+termine~; au démarrage, l'exécuteur efface celles dont le processus est mort.
+Cas réel~: la première purge, le 2026.11.06, a rendu 36,8~Gio.
+\end{methode}
+
+\subsection{Le cadre d'un travail seul}
+\index{autonomie}
+
+L'utilisateur peut tout autoriser et ne plus vouloir de question~: l'agent
+décide alors par le plan, les règles et le bon sens, note ses décisions au
+journal et rend compte à la fin. Cette liberté a des bornes qui ne dépendent
+pas de lui.
+
+\begin{avertissement}
+\regletag{perimetre}{Durées et budgets sont des plafonds}
+\label{box:9a3d27c5e16f}
+\begin{itemize}
+    \item \textbf{Durée}~: l'utilisateur présent, au plus deux heures d'affilée
+          de travail seul (agents, workflow, boucle, longue suite de
+          commandes), puis un point avec lui~; « mains libres » donné en
+          journée, au plus six heures~; un lancement de nuit, au plus neuf
+          heures, tout fini, clos et committé avant neuf heures du matin.
+    \item \textbf{Budget} (dollars, jetons, durée, nombre de tours)~: celui de
+          l'utilisateur. L'agent ne l'augmente jamais de lui-même et ne
+          l'annonce jamais augmenté --- 65 au lieu de 50, c'est 30~\% de plus.
+          Quand il ne suffit pas, c'est le travail qui s'adapte~: moins de
+          tours, ou des tours plus courts.
+    \item Avant de lancer, l'agent estime la durée~; un travail plus long se
+          découpe, et la suite reste écrite sur le disque pour la plage
+          suivante. Un plan se plafonne d'avance par sa valeur pour
+          l'utilisateur, pas seulement par la taille de ses étapes.
+    \item Entre deux workflows, tout ce qui est durable est clos d'abord
+          (journal, commit, mémoire) et le script suivant est écrit sur le
+          disque~: l'utilisateur peut compacter la conversation sans rien
+          perdre.
+\end{itemize}
+\end{avertissement}
+
+\subsection{Rendre compte à l'utilisateur}
+\label{sec:comptes-rendus}
+\index{compte rendu}
+
+L'utilisateur de l'atelier n'est pas informaticien~; il conduit plusieurs sessions
+d'agents en parallèle, à côté de son métier, avec des
+dizaines de demandes par jour. Ce qu'il lit doit lui servir à décider, pas à
+suivre le travail~: la trace complète existe, dans les journaux, pour qui la
+cherche.
+
+\begin{avertissement}
+\regletag{communication}{Le compte rendu suit le métier du lecteur}
+\label{box:2e6c90b4f7a1}
+\begin{itemize}
+    \item \textbf{Code} (développement, boucle, correction, rangement)~: un
+          \emph{executive summary} --- où on en est, ce qui reste, ce qu'il
+          doit faire lui-même, le coût. Aucun détail de mise en œuvre. Les
+          décisions d'implémentation se prennent seules et se tracent
+          (journal, navette, message de commit)~; seules les décisions de
+          métier lui sont soumises.
+    \item \textbf{Le métier du lecteur} (ses mesures, ses calculs, ses
+          résultats)~: le détail complet --- valeurs et unités,
+          hypothèses, méthode, incertitudes.
+    \item Un \textbf{point d'étape} est toujours un executive summary, en mots
+          simples, sans nom interne ni abréviation que l'utilisateur n'a pas
+          employés lui-même~: on dit la chose elle-même.
+    \item Un \textbf{ticket} ne se nomme jamais seul~: son numéro et son
+          projet, la partie de l'application, la demande elle-même (ses mots
+          entre guillemets quand on les a) et sa date, puis où on en est et
+          pourquoi.
+\end{itemize}
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{communication}{Points rapides dans la conversation, rapports longs en page}
+\label{box:b85f1d3a29e0}
+Un point d'étape, le compte rendu d'un lot ou d'une session restent dans le
+message~: les doubler d'une page qui redit la même chose ne sert pas le
+lecteur. Seuls les rapports longs et techniques (analyse, bilan, feuille de
+route, plan à lire, audit) deviennent une page HTML --- jamais un fichier
+Markdown à lire --- et, hors de ce métier, ils restent au niveau d'un executive
+summary, le détail technique en annexe repliable. La page est tirée d'une
+source Markdown par \nolinkurl{rapport_html_v1.py} \texttt{rendre} (les mêmes octets pour
+la même source, aucune ressource externe), contrôlée par \texttt{verifier},
+puis remise en fichier, rangé dans le projet à côté de sa source. Rien n'est mis en ligne~:
+l'utilisateur garde le fichier, ou le supprime. Cas réel~: le 2026.11.07,
+le point de fin d'un lot, publié en page, redisait le message mot pour mot~;
+l'utilisateur~: « les points rapides comme dans le chat me vont très bien. ce
+sont juste les rapports longs et techniques ».
+\end{avertissement}
+

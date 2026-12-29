@@ -1,0 +1,260 @@
+\section{Rendre l'audit consultable}
+\label{sec:interface-audit}
+
+Un rapport qui ne vit que dans un terminal ne se relit pas, ne se joint pas à
+une revue et ne se compare pas à celui du mois précédent. L'étape suivante est
+donc de produire un artefact : une page HTML autonome, et un serveur local qui
+la rend en boucle courte.
+
+Cette étape a une conséquence que l'on n'attend pas : l'outil d'audit devient
+lui-même une application HTML autonome. Il tombe sous son propre barème. C'est
+la meilleure chose qui pouvait lui arriver --- le premier rapport passé à
+l'auditeur a révélé une huitième faille, de la même famille que la cinquième.
+
+\subsection{Faille 8 --- Confondre la mention et l'usage}
+
+Le rapport HTML \emph{cite} les motifs qu'il a trouvés : il contient les chaînes
+\lstinline|eval(|, \lstinline|new Function|, \lstinline|XMLHttpRequest|, en
+prose échappée, dans un document qui ne contient pas une seule balise de script.
+Passé à l'auditeur, il ressortait \textbf{\texttt{fail}, sur neuf erreurs
+inexistantes} (tableau~\ref{tab:mention-usage}) :
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{llr}
+\toprule
+\textbf{Constat émis} & \textbf{Où le motif se trouvait réellement} & \textbf{Nb} \\
+\midrule
+\texttt{[ERROR] Usage de eval détecté} & texte d'un paragraphe & 4 \\
+\texttt{[ERROR] Construction dynamique} & texte d'un paragraphe & 4 \\
+\texttt{[WARN] document.write à éviter} & texte d'un paragraphe & 3 \\
+\texttt{[WARN] Appel réseau XMLHttpRequest} & tableau de mesures & 8 \\
+\texttt{[ERROR] Promesse hors ligne violée} & déduit des huit précédents & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Constats produits par l'auditeur sur son propre rapport, avant
+correction. Aucun ne correspond à du code.}
+\label{tab:mention-usage}
+\end{table}
+
+La cause est la même qu'à la faille~5, appliquée cette fois au code plutôt qu'à
+la prose : les motifs étaient cherchés dans \emph{tout} le texte applicatif.
+Or \lstinline|eval(| est une construction JavaScript. La chercher dans du
+balisage revient à compter les fois où le mot est prononcé, pas les fois où la
+chose est faite.
+
+La correction ajoute au découpage des zones une seconde dimension. Chaque ligne
+est marquée \emph{code} ou \emph{balisage} selon qu'elle appartient ou non au
+corps d'un \lstinline|<script>| ; les motifs JavaScript ne sont cherchés que
+dans le code, les attributs \lstinline|on*| que dans le balisage. Les lignes
+portant la balise ouvrante ou fermante sont marquées des deux côtés : à
+granularité de ligne, mieux vaut une sur-approximation symétrique qu'un angle
+mort d'un seul côté.
+
+\begin{methode}
+\methodetag{detection}{Une balise citée n'est pas une balise}
+\label{box:a821a5269048}
+Ce découpage a lui-même livré une régression, découverte en écrivant l'en-tête
+documentaire du rapport. Cet en-tête mentionnait le mot
+\lstinline|<script>| en toutes lettres, dans un commentaire HTML. Le
+découpage y a vu l'ouverture d'une zone de code~; comme rien ne la refermait, le
+fichier entier a rebasculé en JavaScript et les neuf erreurs sont revenues. Une
+balise citée dans un commentaire n'est pas une balise : l'analyse saute désormais
+les commentaires HTML avant de chercher la suivante.
+\end{methode}
+
+\begin{avertissement}
+\regletag{detection}{Un motif se cherche dans le code}
+\label{box:1965c1b85763}
+Un motif de code se cherche dans du code. Un contrôle qui ne
+sait pas distinguer un usage d'une citation produira toujours des faux positifs
+là où l'on parle du sujet --- c'est-à-dire précisément dans la documentation et
+dans les rapports d'audit.
+
+L'erreur inverse se tait : un usage déguisé en mention. Une chaîne passée à un
+interpréteur est du code, et ses imports comptent comme les autres ; un
+contrôle qui ignore les chaînes ne les voit pas. De même, une dépendance se
+classe par l'effet mesuré de son absence sur la cible, jamais par la forme de
+son import : importée à la demande, une bibliothèque sans laquelle le résultat
+échoue reste requise.
+
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{detection}{L'outil de recherche a son propre périmètre}
+\label{box:9a9bbb36efd9}
+Les règles précédentes disent de chercher au bon endroit. Il en manque une
+au-dessus : \textbf{l'outil de recherche filtre lui aussi, et son filtre est
+invisible}. Trois mesures, une seule famille :
+
+\begin{itemize}
+    \item une recherche lancée sur un \emph{répertoire} peut hériter des
+    exclusions du gestionnaire de versions : sur un dossier ignoré elle rend
+    « aucune correspondance » en silence, quand un \emph{chemin de fichier
+    explicite} trouve les lignes. C'est le pire des cas --- une recherche
+    naïve \textbf{confirme une absence} ;
+    \item comparer des octets bruts au contenu stocké par le gestionnaire de
+    versions échoue \textbf{toujours} sur un fichier texte dès que la
+    conversion des fins de ligne est active : mesuré, 214\,496~octets sur
+    disque contre 211\,224 --- écart de 3\,272, exactement le nombre de
+    retours chariot --- et empreintes identiques après normalisation. Un
+    contrôle d'intégrité passe par la commande qui normalise, jamais par un
+    hachage brut ;
+    \item l'état du dépôt ne voit pas les artefacts \emph{ignorés} :
+    « l'arbre n'a pas bougé » exige une vérification du système de fichiers,
+    pas une vérification du gestionnaire de versions.
+\end{itemize}
+
+Règle : toute conclusion \textbf{négative} tirée d'une recherche déclare le
+périmètre de l'outil qui l'a produite, et se double d'un \textbf{témoin} --- un
+motif dont on sait qu'il est présent --- exactement comme un chemin témoin
+(\emph{pathspec}) passé à Git.
+La couche qui livre les octets n'est jamais neutre.
+\end{avertissement}
+
+Les failles 5 et 8 ont une parente, vue deux fois sur cet outil : la phrase qui
+affirme plus que ce que le code a établi. Un constat annonçait « 2~URL sur
+2~ligne(s) de commentaire » alors qu'aucune des deux n'était en commentaire ---
+l'appartenance à la catégorie venait d'un motif d'URL, sans qu'aucune
+vérification de commentaire ait eu lieu. Plus tard, un rôle et sa preuve,
+calculés par deux chemins séparés, ont divergé : le rôle disait « chargement »,
+le porteur répondait \texttt{help\_url} --- une sortie qui a la forme d'une
+observation et le contenu d'une déduction fausse.
+
+
+Hors de cet outil, la même faute est née sur des données, dans la phrase et non
+dans le calcul : de vingt et une lignes fautives réparties sur dix-huit
+dossiers, une sonde a conclu à « dix-huit dossiers jamais proposés », alors
+qu'une autre ligne en proposait neuf. Un compte de lignes dit combien
+d'entités sont touchées ; il ne dit combien sont perdues qu'après le retrait
+de celles que d'autres lignes rattrapent.
+\begin{avertissement}
+\regletag{identite}{Un énoncé ne doit pas être plus précis que son observation}
+\label{box:f57b98e0ad4d}
+Une phrase de rapport ne doit rien affirmer que le code n'a pas établi : un
+message qui dit « en commentaire » sans avoir vérifié le commentaire fabrique
+une preuve, et une phrase fausse dans un rapport d'audit coûte plus cher qu'un
+silence. Le corollaire est structurel : le rôle d'un constat et la preuve qui
+le porte doivent sortir d'une seule décision --- un tri qui se refait deux fois
+peut diverger de lui-même, et celui-ci divergeait déjà le jour où sa règle a
+été écrite.
+
+Une affirmation universelle --- « aucun », « jamais », « tous », « pas de
+règle » --- est la plus exposée : elle porte aussi sur ce qui n'a pas été lu.
+Son contre-exemple se cherche d'abord, et elle nomme ce qu'elle a couvert
+(consommateurs, filtres, ancrages) ou se borne : « aucun parmi \dots{} »,
+« aucune règle dominante, sauf \dots{} ». Dans un cas réel, « jamais relevé »
+désignait un dossier lu, que seul le filtre par défaut masquait.
+\end{avertissement}
+
+\subsection{Le contrat de l'interface : aucun JavaScript}
+
+L'interface affiche des extraits d'un fichier suspect. Si elle les insérait
+comme l'application auditée le fait --- interpolation dans
+\lstinline|innerHTML|, échappement à trous --- elle reproduirait la faille
+qu'elle dénonce. Une seule décision suffit à fermer la question :
+\textbf{aucun JavaScript}, ni dans le rapport produit, ni dans la page de dépôt.
+Un formulaire HTML nu envoie le fichier, le serveur répond une page complète
+rendue en Python.
+
+Cette contrainte n'est pas un renoncement, elle achète trois garanties :
+
+\begin{enumerate}
+    \item il n'existe qu'\textbf{un seul moteur de rendu}. Un rendu client
+    dupliquerait la logique du rendu serveur, et les deux divergeraient ;
+    \item l'\textbf{échappement se fait une fois}, avec
+    \lstinline|html.escape(..., quote=True)| --- la classe complète, guillemets
+    compris, exactement ce qui manquait au \lstinline|esc()| de l'application de
+    test analysée au chapitre~\ref{chap:audit-code} ;
+    \item la page \textbf{n'a besoin d'aucune ressource externe}. Elle emporte
+    sa propre \emph{Content-Security-Policy} et reste inerte, servie ou ouverte
+    depuis \texttt{file://}.
+\end{enumerate}
+
+\subsection{Ce que le serveur refuse par construction}
+
+Ce serveur lit des fichiers hostiles : c'est son métier. Ses restrictions ne
+sont donc pas des réglages, et aucune n'est exposée en option (tableau~\ref{tab:contrat-serveur}).
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{p{5.3cm}p{8.3cm}}
+\toprule
+\textbf{Restriction} & \textbf{Raison} \\
+\midrule
+Écoute sur \texttt{127.0.0.1}, sans option d'hôte &
+Un service qui accepte des fichiers arbitraires et rend du HTML n'a rien à faire
+sur une interface publique. Un \texttt{-\/-host} finit toujours par être utilisé. \\
+Aucune route ne reçoit de chemin &
+Le fichier ne remonte que dans le corps du POST : il n'y a pas de traversée de
+répertoire possible, parce qu'il n'y a pas de répertoire. \\
+Rien n'est écrit sur disque &
+Le contenu est analysé en mémoire puis abandonné. Seuls les huit derniers
+rapports survivent, en mémoire vive. \\
+Le nom de fichier envoyé n'est jamais un chemin &
+Il est affiché, échappé, et rien d'autre. \\
+Plafond vérifié sur \texttt{Content-Length} avant lecture &
+Un envoi démesuré est refusé, pas subi. \\
+Le fichier audité n'est ni rendu ni exécuté &
+Il n'est que du texte à analyser. \\
+Fermer la fenêtre arrête le serveur &
+Un service qui accepte des fichiers arbitraires ne doit pas survivre à la
+fenêtre qui permettait de l'arrêter. Le lanceur termine le serveur à sa sortie,
+y compris sur le \texttt{SIGHUP} d'un terminal qui se ferme. \\
+\bottomrule
+\end{tabular}
+\caption{Contrat de sécurité du serveur local.}
+\label{tab:contrat-serveur}
+\end{table}
+
+Le POST répond par une redirection 303 vers \texttt{/rapport/<jeton>} : l'URL du
+rapport est stable et rechargeable, et les filtres deviennent de simples liens.
+
+Un lanceur permet d'ouvrir l'outil sans passer par un terminal. Deux détails
+décident de son utilité : un port déjà pris fait glisser l'écoute sur le
+suivant --- lancé par double-clic, l'outil n'a personne pour lire un message
+d'erreur, et une seconde instance est un cas normal --- et la fermeture de la
+fenêtre termine le serveur, propriété qui relève du contrat de sécurité autant
+que du confort.
+
+\subsection{Un filtre est une troncature déguisée}
+
+L'interface offre de filtrer les constats par niveau. C'est confortable, et
+c'est la faille~4 sous une autre forme : un filtre qui masque sans le dire est
+une troncature silencieuse, en version interactive. La page affiche donc en
+permanence combien de constats le filtre courant retire, et le filtre actif est
+visible dans l'URL --- rien n'est caché dans un état de session.
+
+\subsection{La recette : l'outil s'audite lui-même}
+
+La règle~\ref{regle:tester-detection} demandait un cas de test positif pour chaque règle de détection. Les
+artefacts de l'interface en fournissent un jeu gratuit et permanent : la page de
+dépôt et un rapport rendu sont repassés à l'auditeur par la suite de tests (extrait~\ref{lst:auto-audit}).
+
+\begin{lstlisting}[style=sh, label={lst:auto-audit}, caption={La suite de tests repasse les pages de l'outil à l'auditeur.}]
+$ python3 -m unittest discover -s tests
+Ran 17 tests in 0.030s
+OK
+\end{lstlisting}
+
+Le critère porte sur les quatre familles génériques ---
+\texttt{structure}, \texttt{security}, \texttt{docs},
+\texttt{confidentiality} --- qui doivent ressortir \texttt{ok}, et sur le compte
+d'erreurs, qui doit être nul. Les familles \texttt{pipeline} et
+\texttt{business} sont exclues du critère : leurs marqueurs décrivent
+l'application de référence, et leur absence ailleurs est attendue --- ce que
+leurs mesures déclarent désormais explicitement, conformément à la faille~7.
+
+Le jour où quelqu'un ajoute un \lstinline|innerHTML| pour faire joli dans
+l'interface, le test tombe. C'est la seule forme de garantie qui survit au
+départ de celui qui a écrit la règle.
+
+\begin{avertissement}
+\regletag{verification}{L'auditeur doit s'auditer lui-même}
+\label{box:fb6bc90b1a18}
+Un outil d'audit qui ne s'applique pas à lui-même demande qu'on lui fasse
+confiance. Or c'est exactement ce qu'un audit refuse à son objet.
+\end{avertissement}
+

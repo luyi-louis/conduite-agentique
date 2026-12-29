@@ -1,0 +1,102 @@
+\section{Éprouver les contrats du harnais}
+\label{sec:contrats-harnais}
+
+Les cas ci-dessous prolongent le témoin et le jumeau de la
+section~\ref{sec:temoin-jumeau-limites}. Ils viennent d'une dizaine de
+suggestions issues des lectures froides de l'orchestrateur. Les sources décrivent tantôt une lecture, tantôt un essai ou une
+correction prévue ; cette annexe en retient le protocole réutilisable, sans
+transformer une correction annoncée en correction vérifiée ici.
+
+\subsection{Capacités, identité et temps}
+\label{sec:chaine-confinement}
+
+L'audit suit toute la chaîne qui exécute ce que l'agent écrit : commandes du
+rédacteur, suite de tests, générateurs, vérificateurs et crochets d'intégration.
+Pour chacun, la fiche nomme l'entrée exécutée, son identité, l'acteur et les
+droits effectifs. Un maillon plus privilégié peut annuler la borne du précédent.
+La surveillance après coup reste une détection : elle ne vaut pas refus avant
+l'effet. La lecture autorisée se décrit séparément de l'écriture autorisée.
+
+\begin{methode}
+\methodetag{securite}{Éprouver la ressource derrière son nom}
+\label{box:4b4e934f8e2f}
+Pour un verrou, essayer deux configurations qui désignent le même dossier :
+elles doivent partager l'exclusion ou être refusées comme ambiguës. Pour un
+contrôle de chemin, faire varier le relatif et l'absolu, la casse, les liens
+symboliques, jonctions et liens physiques, les volumes, partages réseau,
+variables et noms courts pertinents pour la plateforme. Chaque forme possède
+un cas refusé et un jumeau accepté ; les formes non essayées restent des
+limites nommées. Un validateur de dossier reçoit aussi un fichier ordinaire,
+un chemin absent et un lien redirigé entre validation et usage. Résoudre un
+nom ne prouve ni le type de l'objet ni la stabilité de sa cible.
+\end{methode}
+
+\subsection{Ce qu'une exemption cesse de lire}
+\label{sec:exemptions-evaluees}
+
+Une exemption de motif ou de chaîne reçoit un jumeau contenant une substitution
+de commande, une sous-expression, un échappement ou une variable modifiée que
+l'interpréteur évalue vers une cible interdite. Ce jumeau doit rester signalé.
+Le correctif reçoit ensuite les écritures équivalentes : avec ou sans espaces,
+guillemets simples et doubles, options avant et après, chaque position
+d'argument. Une occurrence corrigée ne prouve pas la famille syntaxique.
+
+Avant d'interdire une forme suggérée par un relecteur, la chercher dans un
+corpus épinglé de commandes réellement enregistrées. Lire chaque occurrence
+pour déterminer son effet et compter les faux arrêts qu'aurait causés la
+règle. Refaire ce rejeu après une modification du découpage des mots. Le
+corpus réel éprouve la pertinence ; il ne remplace pas les cas adverses absents
+de l'historique.
+
+\subsection{Les frontières d'un verdict et d'un rejeu}
+\label{sec:rejeu-identifie}
+
+Un contrat de codes de sortie reçoit des pannes avant le premier bloc protégé
+(configuration des flux, chargement), dans le corps, pendant l'écriture du
+verdict et à la terminaison (vidage final, disparition du lecteur). Chaque
+essai confronte le code et le verdict au motif attendu. Les seuls échecs du
+corps ne couvrent pas l'initialisation et la sortie.
+
+Le rejeu nomme ses entrées par liste et empreintes, ou par sélection datée et
+conservée. Une entrée manquante est une erreur nommée ; une nouvelle trace
+n'entre pas dans la preuve par sa seule présence dans un dossier vivant. Le
+rapport identifie aussi les fichiers de code et de test qui ont tourné. Après
+les dernières corrections, il est relancé sur cet état final et confronté à
+l'état d'avant toute la série, dont la sauvegarde est identifiée : le dernier
+commit peut déjà contenir une partie de la série.
+
+\subsection{Ancrer une preuve hors d'elle-même}
+\label{sec:ancrage-preuves}
+
+Un inventaire d'empreintes établit une concordance avec son contenu ; il ne
+prouve pas à lui seul sa date. À sa création, son empreinte est ancrée dans une
+trace distincte, de préférence un commit, avec les limites d'un historique
+local réinscriptible. Une nouvelle version n'écrase pas silencieusement
+l'ancienne. Le vérificateur nomme l'ancre et ce qu'elle permet d'affirmer. Si
+seule la date du fichier est disponible, il conclut « concordant, date non
+prouvée », et non « inchangé depuis ». Le journal ne se certifie pas lui-même :
+une entrée ultérieure ou un commit identifie son état précédent. Les fins de
+ligne de l'inventaire sont lues explicitement, afin qu'un retour chariot ne
+devienne pas une différence d'empreinte fictive.
+
+\section{Contrôler un document par ce que reçoit son lecteur}
+\label{sec:controle-rendu-independant}
+
+Deux suggestions issues d'un autre projet rapportent trois contrôles concordants qui
+réutilisaient tous les numéros de page fournis par Word, alors que l'export
+PDF décalait les figures. Ils comparaient donc les images aux mots d'une
+autre page. Le principe de l'oracle indépendant vaut aussi pour le rendu :
+au moins un contrôle final lit le livrable exporté sans reprendre la mesure
+intermédiaire utilisée pour le produire. Des contrôles partageant cette
+mesure ne constituent pas des confirmations indépendantes.
+
+Pour une modification de mise en page, comparer notamment les mots
+nouvellement masqués, les légendes hors feuille et leurs chevauchements avec
+le texte. Une boîte géométrique dans la structure du PDF peut dépasser la
+partie visible d'une image recadrée : les comptes d'un détecteur nouveau se
+calent sur des pages regardées, avec un vrai positif, un vrai négatif et une
+fausse alerte connue lorsqu'elle existe. Le rapport nomme ces pages et ses
+limites, dont les occultations partielles qu'un critère de fond peut manquer.
+Un déclenchement presque général demande une investigation, pas une
+publication immédiate du compte. L'inspection en pixels éprouve la visibilité ;
+ni le texte extrait ni la compilation ne la prouvent seuls.

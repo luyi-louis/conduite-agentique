@@ -1,0 +1,76 @@
+\section{Les petits modèles, asphyxiés}
+\label{sec:harnais-petits-modeles}
+
+Un petit modèle sur sa propre machine a de vrais avantages~: aucune donnée ne sort, aucun
+abonnement, et bien des tâches d'agent sont courtes et répétitives. Certains chercheurs y
+voient l'avenir des agents~; c'est une prise de position, pas une
+mesure~\cite{belcak2025slm}. Mais un harnais conçu pour un grand modèle l'étouffe.
+
+Le cas a été mesuré avec 28~outils, soit environ 11\,000~jetons de schémas, et de petits
+modèles locaux~\cite{sakizli2026tscg}. Dans une fenêtre de 8\,000~jetons, les schémas
+débordent à eux seuls~: 2,6~\% de réponses justes. En les abrégeant de moitié, sans changer
+de modèle, on gagne 20~points. Dans une fenêtre de 32\,000, l'écart disparaît presque
+partout. Ce n'est pas le modèle qui échouait, c'est la place qui manquait.
+
+Même quand tout tient, le choix devient difficile. Présenter seulement les outils utiles à la
+demande fait passer le bon choix de 14 à 43~\% dans un essai~\cite{gan2025ragmcp}, et réduit
+la durée jusqu'à 70~\% sur de petites machines~\cite{paramanayakam2024less}.
+
+\begin{attention}
+\attentiontag{mesure}{La fenêtre annoncée n'est pas la fenêtre utile}
+\label{box:8a4e3b07f2dc}
+« 128\,000~jetons » dit ce que le modèle accepte, pas ce qu'il sait utiliser. La mémoire de la
+machine peut aussi obliger à en ouvrir une plus petite, et certains programmes coupent alors
+le début du texte sans prévenir~: les consignes. On mesure sa propre fenêtre utile en
+plaçant une même information à plusieurs profondeurs, puis en la demandant avec d'autres
+mots.
+\end{attention}
+
+\begin{methode}
+\methodetag{mesure}{Un budget de contexte pour un petit modèle}
+\label{box:c60d9f18e5a7}
+\begin{enumerate}
+    \item Partir de la fenêtre \emph{utile}, mesurée, et la partager d'avance
+    (tableau~\ref{tab:budget-contexte}).
+    \item Garder quatre outils au plus, à la description d'une ligne. Une tâche qui en
+    demande d'autres devient une autre session.
+    \item Remplacer la consigne par un programme partout où c'est possible~: un refus coûte
+    une ligne, le jour où il sert.
+    \item Couper les sorties d'outil. Garder le début, la fin, et le chemin du fichier
+    complet.
+    \item Une tâche, une session. Le passage de l'une à l'autre se fait par un fichier
+    court, pas par l'historique.
+\end{enumerate}
+\end{methode}
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Poste} & \textbf{Jetons} & \textbf{Part [\%]} \\
+\midrule
+Consignes et règles & 1\,000 & 3 \\
+Schémas de quatre outils & 1\,500 & 5 \\
+Demande et extraits utiles & 6\,000 & 19 \\
+Sorties d'outils, coupées & 12\,000 & 37 \\
+Réponses du modèle & 6\,000 & 19 \\
+Marge & 5\,500 & 17 \\
+\midrule
+Total & 32\,000 & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Un partage de départ pour une fenêtre utile de 32\,000~jetons. Proposition à
+ajuster par la mesure, pas un résultat.}
+\label{tab:budget-contexte}
+\end{table}
+
+\begin{avertissement}
+\regletag{mesure}{Le harnais tient dans un dixième de la fenêtre}
+\label{box:14f9b6a0d73e}
+Avant la première tâche, consignes et outils n'occupent pas plus d'un dixième de la fenêtre
+utile. Au-delà, on retire des pièces, ou l'on change de modèle. Ce seuil est un point de
+départ prudent~; aucune étude lue ici ne le fixe.
+\end{avertissement}
+

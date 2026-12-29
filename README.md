@@ -8,8 +8,8 @@ Un livre gratuit, en français, et son édition courte, faite pour être lue par
 
 | | Pour qui | |
 |---|---|---|
-| **Le livre** | une personne | en PDF, bientôt ici : dernière relecture en cours |
-| **L'édition courte** | un agent, ou quelqu'un de pressé | [`manuel-light.txt`](manuel-light.txt) |
+| **Le livre** | une personne | [Conduite-agentique.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf) |
+| **L'édition courte** | un agent, ou quelqu'un de pressé | [Conduite-agentique-courte.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-courte.pdf), ou [`manuel-light.txt`](manuel-light.txt) |
 
 ## Ce qu'il y a dedans
 
@@ -54,4 +54,4 @@ Onglet **Issues** : la page et la phrase suffisent.
 
 ## Licence
 
-Apache 2.0, ℓouis : voir [LICENSE](LICENSE) et [NOTICE](NOTICE). Usage, modification et redistribution libres, y compris dans un cadre commercial, à condition de garder la licence et les mentions, et de dire ce qui a été changé.
+Apache 2.0, ℓouis : voir [LICENSE](LICENSE) et [NOTICE](NOTICE). Usage, modification et redistribution libres, y compris dans un cadre commercial, à condition de garder la licence et les mentions, et de dire ce qui a été changé. Les sources LaTeX du livre sont dans [`latex/`](latex/) : `cd latex && latexmk -r latexmkrc main.tex`.

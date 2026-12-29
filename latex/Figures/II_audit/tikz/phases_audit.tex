@@ -1,0 +1,22 @@
+\begin{tikzpicture}[
+    font=\small,
+    phase/.style={rectangle, rounded corners, draw=blue!60, fill=blue!8,
+                  minimum width=2.7cm, minimum height=1.15cm, align=center},
+    fleche/.style={thick, ->, >=pointe},
+    etapes/.style={font=\scriptsize, text=black!65, align=center}]
+
+  \node[phase] (p1) at (0,0) {Cadrer\\\scriptsize périmètre, cartographie};
+  \node[phase] (p2) at (3.5,0) {Identifier\\\scriptsize règles, frontières};
+  \node[phase] (p3) at (7,0) {Vérifier\\\scriptsize contrôles, critères};
+  \node[phase, fill=orange!10, draw=orange!70!black] (p4) at (10.5,0)
+       {Produire\\\scriptsize constats, limites};
+
+  \draw[fleche] (p1) -- (p2);
+  \draw[fleche] (p2) -- (p3);
+  \draw[fleche] (p3) -- (p4);
+
+  \node[etapes] at (0,-1.05) {étapes 1--2};
+  \node[etapes] at (3.5,-1.05) {étapes 3--4};
+  \node[etapes] at (7,-1.05) {étapes 5--6};
+  \node[etapes] at (10.5,-1.05) {étapes 7--10};
+\end{tikzpicture}

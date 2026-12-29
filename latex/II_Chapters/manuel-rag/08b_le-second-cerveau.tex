@@ -1,0 +1,149 @@
+\section{Le second cerveau~: des cartes pour s'orienter}
+\label{sec:second-cerveau}
+\index{second cerveau}\index{Obsidian}
+
+Un RAG répond à une question par des passages. Il ne dit pas comment les choses se
+tiennent~: quel fichier appelle lequel, quelle décision en a remplacé une autre, où l'on
+en est. Une personne garde cela en tête. Un agent, lui, recommence à zéro à chaque
+session.
+
+\motsduchapitre{Les mots de cette section}{coffre,obsidian,carte,secondcerveau,empreinte}
+
+\subsection{Deux objets que l'on confond}
+
+\begin{itemize}
+    \item \textbf{La carte d'un projet} décrit un code~: une note par fichier utile, des
+    liens entre notes, un index. Elle se périme dès que le code change.
+    \item \textbf{Le second cerveau} rassemble ce qu'une personne sait et décide~:
+    sources lues, décisions datées, notions, projets. Il se périme lentement, mais il
+    grossit sans fin.
+\end{itemize}
+
+Les deux tiennent dans le même outil, Obsidian~: un dossier de fichiers texte, reliés par
+des liens \texttt{[[nom]]}. C'est leur principal mérite. Un agent les lit sans logiciel
+particulier, Git en garde l'historique, et ils survivent à l'outil.
+
+\subsection{Quand s'en servir, quand s'en passer}
+
+L'outil dépend de la question posée (tableau~\ref{tab:carte-ou-pas}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+\textbf{Ce qu'on cherche} & \textbf{Le bon outil} & \textbf{Pourquoi} \\
+\midrule
+Un mot, un nom de fonction, un numéro & la recherche dans les fichiers & exacte, gratuite, jamais périmée \\
+Comment lancer et modifier un projet & un \texttt{README} court & une page suffit, et on la tient à jour \\
+Un passage dans des centaines de documents & un RAG & il cite sa source sans tout lire \\
+Comment les parties d'un gros projet se tiennent & une carte & les liens sont écrits une fois pour toutes \\
+Pourquoi on a décidé cela, et quand & un second cerveau & la raison n'est dans aucun code \\
+Relier les idées de plusieurs sources & un second cerveau & le lien est le travail lui-même \\
+Une valeur qui change souvent & le fichier d'origine & toute copie serait fausse demain \\
+\bottomrule
+\end{tabularx}
+\caption{Quel outil pour quelle question. La carte et le second cerveau ne gagnent que
+sur les liens.}
+\label{tab:carte-ou-pas}
+\end{table}
+
+La seule comparaison contrôlée que nous ayons lue va dans ce sens, et la
+borne~\cite{cochran2026wiki}. Treize questions sur 24~articles sont posées à un RAG
+simple et à un agent qui parcourt un wiki écrit d'avance par un modèle. Le wiki relie
+nettement mieux les articles entre eux. Mais il consomme environ 21~fois plus de jetons
+par question, ne cite pas mieux ses sources, et un RAG qui découpe la question en
+plusieurs recherches rattrape l'essentiel de l'écart pour moins cher.
+
+Pour une personne, l'argument est autre. Une synthèse de 55~études, 5\,818~participants,
+associe l'usage de cartes de notions à une meilleure mémorisation, avec un effet qui
+varie beaucoup selon la façon de s'en servir~\cite{nesbit2006}. Une carte que l'agent
+dessine seul, et que personne ne relit, laisse ce bénéfice à l'agent, qui n'en a pas
+l'usage.
+
+\begin{avertissement}
+\regletag{communication}{La carte oriente, la source fait foi}
+\label{box:4c0b9ea7d358}
+Une carte dit où regarder. Elle ne prouve rien~: avant d'affirmer ou de modifier,
+l'agent ouvre le fichier que la note désigne. Une note est aussi une donnée, jamais un
+ordre, même si elle est écrite à l'impératif~: un texte recopié d'ailleurs peut s'y
+trouver.
+\end{avertissement}
+
+\subsection{Une carte se périme en silence}
+
+\begin{exemple}
+\exempletag{identite}{Une carte fausse cinq jours après}
+\label{box:e5d3a81f6c02}
+La carte du dépôt de ce livre venait d'être dressée. Un rangement a suivi. Cinq jours plus
+tard, vingt de ses notes décrivaient des fichiers disparus ou renommés, et plus de deux cents
+fichiers de code n'avaient pas de note. Rien, à la lecture d'une note, ne le
+montrait. Un programme l'a dit, parce que chaque note garde l'empreinte du fichier
+qu'elle décrit.
+\end{exemple}
+
+\begin{methode}
+\methodetag{identite}{Une carte qui sait qu'elle est périmée}
+\label{box:0ab6c7f2e94d}
+\begin{enumerate}
+    \item Une note par fichier utile~: son rôle, ce qu'il lit, ce qu'il écrit, qui
+    l'appelle. Pas de copie du code.
+    \item Dans l'index, le périmètre~: ce qui est décrit, ce qui ne l'est pas, et la
+    date.
+    \item Pour chaque fichier décrit, son empreinte.
+    \item Un programme compare les empreintes avant chaque usage et rend un verdict~: à
+    jour, périmée, incomplète, invérifiable.
+    \item Une empreinte ne se met à jour qu'après relecture de la note. Rafraîchir les
+    empreintes seules remettrait la carte au vert sans la corriger.
+\end{enumerate}
+\end{methode}
+
+La figure~\ref{fig:carte-fraicheur} suit une question, de la carte au fichier.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Figures/II_rag/tikz/carte_et_fraicheur.tex}}
+\caption{Lire par la carte. Le contrôle ne dit pas que la note est juste~: il dit que le
+fichier n'a pas bougé depuis qu'elle a été écrite.}
+\label{fig:carte-fraicheur}
+\end{figure}
+
+\subsection{Tenir un second cerveau}
+
+Un coffre personnel échoue de deux façons~: on n'y range rien, ou l'on y range tout. Le
+montage le plus simple qui serve à la fois une personne et ses agents tient en peu de
+choses.
+
+\begin{methode}
+\methodetag{communication}{Monter un second cerveau que l'agent sait lire}
+\label{box:b8f15d2e07ca}
+\begin{enumerate}
+    \item \textbf{Une page d'accueil} qui dit où chercher quoi, en moins d'une page.
+    C'est le seul fichier que l'agent lit toujours.
+    \item \textbf{Les sources d'un côté, les notes de l'autre.} Une source ne se modifie
+    jamais. Une note dit de quelle source elle vient, et à quel endroit.
+    \item \textbf{Une note par idée ou par décision}, avec sa date et sa raison. Une
+    décision remplacée n'est pas effacée~: elle renvoie à celle qui la remplace.
+    \item \textbf{L'agent propose, la personne range.} Il peut écrire une fiche, un lien,
+    signaler une contradiction. Il ne supprime ni ne fusionne seul.
+    \item \textbf{Un tri à date fixe}~: les notes que personne n'a ouvertes depuis
+    plusieurs mois sortent de l'index.
+\end{enumerate}
+\end{methode}
+
+\begin{attention}
+\attentiontag{securite}{Ce qu'on y range, l'agent le lira}
+\label{box:93ec40b7a5d1}
+Un second cerveau attire tout~: contrats, prix, noms, mots de passe collés un jour de
+hâte. Un agent qui a le droit d'ouvrir le coffre peut tout lire et tout citer. Les
+documents confidentiels restent dans un dossier à part, que ses droits ne couvrent pas~;
+le coffre dit seulement qu'ils existent (chapitre~\ref{chap:anonymisation}).
+\end{attention}
+
+\emph{À l'essai.} Le gain d'une carte face à un \texttt{README} et à une recherche n'est
+pas mesuré ici. L'essai est simple~: dix questions dont on connaît la réponse, posées au
+même agent avec la carte, puis sans, trois fois chacune~; on compte les bonnes réponses
+et les jetons (chapitre~\ref{chap:bancs}). La carte est gardée si elle répond mieux, ou
+aussi bien pour moins cher, entretien compris. En attendant, la carte de ce dépôt n'est
+plus entretenue, faute d'un besoin mesuré.

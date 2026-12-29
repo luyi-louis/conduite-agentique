@@ -1,0 +1,29 @@
+\section{Ce qui existe déjà}
+
+L'écosystème compte plusieurs tableaux de bord\index{tableau de bord} matures. Aucun ne mesure le
+trafic\index{trafic réseau}. Le tableau~\ref{tab:etat} résume l'examen des trois candidats sérieux.
+
+\begin{table}[htbp]\centering\sffamily\footnotesize
+\begin{tabular}{@{}llrll@{}}
+\toprule
+\textbf{Projet} & \textbf{Technologie} & \textbf{Lignes} &
+\textbf{Agents couverts} & \textbf{Trafic} \\
+\midrule
+\texttt{token-meter}      & Python, biblio.\ standard & $19\,500$ &
+  Claude, Codex, Cursor, Kiro & non \\
+\texttt{token-dashboard}  & Python, biblio.\ standard & $1\,200$ &
+  Claude seul & non \\
+\texttt{TokenTracker}     & Node/TypeScript, Tauri & --- &
+  31 outils & non \\
+\bottomrule
+\end{tabular}
+\caption{Bases candidates examinées. Toutes sont sous licence MIT.}
+\label{tab:etat}
+\end{table}
+
+Le choix s'est porté sur \texttt{token-meter} comme base future de l'interface
+graphique : il n'utilise que la bibliothèque standard de Python et couvre déjà
+les deux agents utilisés. La preuve de concept décrite ici a néanmoins été
+écrite de façon autonome, afin de valider le principe de mesure avant une
+éventuelle reprise de code.
+

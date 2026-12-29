@@ -1,0 +1,52 @@
+\section{Anatomie d'un artefact auto-décrit}
+\label{sec:rag-anatomie}
+
+S'il fallait décrire le document de corpus idéal, il suffirait de relire le
+rapport d'audit tel que l'annexe~\ref{chap:annexes-audit} l'a reconstruit
+(\S\ref{sec:rapport-machine}). Chacune de ses huit décisions de format, prises
+pour qu'un agent correcteur le consomme sans son auteur, est une décision de
+conception de corpus.
+
+\textbf{L'identité n'est pas la formulation.} Un constat s'identifie par
+\texttt{rule}, jamais par sa phrase française, qui a été reformulée deux fois
+dans la séance qui l'a écrite. Transposé : un fragment qui n'a pour identité
+que son texte change d'identité à chaque reformulation, et toute la mémoire
+qui pointait vers lui --- citations, évaluations, invalidations --- pointe
+alors vers rien.
+
+\begin{avertissement}
+\regletag{identite}{En RAG, un fragment se cite par identifiant, pas par phrase}
+\label{box:6a61fa620185}
+Ce qui doit être cité, recoupé ou invalidé porte un identifiant stable\index{identité stable},
+dérivé de déclarations (artefact, section, version) et non du texte. Une phrase
+se reformule ; un identifiant ne se reformule pas sans que la rupture se voie.
+\end{avertissement}
+
+\textbf{La réserve est indissociable du verdict.} Le verdict du rapport est un
+objet qui porte ses propres limites (\texttt{applies\_to}, puis les trois
+aveux) ; il ne peut pas être cité sans elles. Transposé : un fragment extrait
+d'un document qui disait « ceci ne vaut que pour la première version » et qui
+voyage sans cette clause devient faux par extraction. Les clauses de portée
+doivent vivre dans le fragment, ou dans des métadonnées que la génération est
+tenue de restituer.
+
+\textbf{Les vocabulaires voyagent dans le document.} Le rapport embarque les
+tables par lesquelles il se décrit --- niveaux, statuts, catégories de
+limites --- si bien que « le contrat se lit sans lire le code qui l'a
+produit » (tableau~\ref{tab:vocabulaires}). Et sa \texttt{format\_policy}
+prescrit la conduite face à un format inconnu : refuser de classer plutôt
+qu'interpréter. Transposé : un corpus dont chaque format publie son propre
+mode d'emploi peut être ingéré par un indexeur écrit par quelqu'un d'autre,
+plus tard, sans archéologie ; et un indexeur qui rencontre un majeur de format
+inconnu doit écarter l'artefact en le journalisant, pas l'ingérer de travers.
+
+\textbf{Trois aveux séparés.} \texttt{not\_covered}, \texttt{not\_understood},
+\texttt{not\_proven} : ce que le rapport n'a pas lu, ce qu'il a lu sans
+l'ouvrir, ce que sa méthode ne peut pas prouver. Un index honnête doit tenir
+la même comptabilité : les fichiers écartés à l'ingestion, les artefacts
+ingérés dont une charge n'a pas été ouverte, et les classes de questions
+auxquelles la récupération ne peut structurellement pas répondre. La leçon de
+la décision~7 du rapport vaut ici sans changement : une catégorie de réserve
+manquante ne produit pas une réserve mal rangée, elle produit une réserve
+absente --- et l'absence ressemble à une absence de problème.
+

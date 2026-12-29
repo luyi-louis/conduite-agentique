@@ -1,0 +1,123 @@
+\geometry{a4paper, inner=2.6cm, outer=1.8cm, top=2.5cm, bottom=2cm}
+
+\makeindex[noautomatic, intoc, title=Index, columns=3, columnsep=6mm]
+\indexsetup{level=\titreindex, toclevel=chapter, firstpagestyle=fancy, headers={Index}{},
+  othercode={\footnotesize\parskip=0pt\relax\raggedcolumns\let\item\entreeindex\let\subitem\sousentreeindex}}
+
+\setcounter{tocdepth}{1}
+\setcounter{minitocdepth}{1}
+\renewcommand{\contentsname}{Sommaire général}
+\renewcommand{\mtctitle}{Sommaire du chapitre}
+\renewcommand{\mtifont}{\large\sffamily\upshape\bfseries}
+\renewcommand{\mtcfont}{\small\sffamily}
+\renewcommand{\mtcSfont}{\small\sffamily}
+\renewcommand{\mtcSSfont}{\small\sffamily}
+\renewcommand{\mtcSSSfont}{\small\sffamily}
+
+\captionsetup{font={sf,footnotesize}, labelfont={sf,bf}}
+\captionsetup[table]{position=bottom, skip=8pt}
+\captionsetup[lstlisting]{position=bottom, skip=4pt}
+
+\raggedbottom
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+
+\setlist[itemize,1]{label=\textbullet}
+\setlist[itemize,2]{label=\textbullet}
+\setlist[itemize,3]{label=\textbullet}
+
+\setlist[itemize]{before=\nopagebreak[4]}
+\setlist[enumerate]{before=\nopagebreak[4]}
+
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{1em}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-4.6ex \@plus -1ex \@minus -.2ex}{2.5ex \@plus .2ex}{\normalfont\Large\bfseries\raggedleft}}
+\makeatother
+
+\makeatletter
+\newcount\manuel@titre
+\newcount\manuel@besoin
+\newcommand{\manuel@extra}[1]{%
+  \ifcsname manuel@suivi@#1\endcsname\csname manuel@suivi@#1\endcsname\else0\fi}
+\newcommand{\manuel@noter}[2]{%
+  \immediate\write\@auxout{\string\global\string\@namedef{manuel@suivi@#1}{#2}}}
+\newcommand{\manuel@protegertitre}[1]{%
+  \global\advance\manuel@titre\@ne
+  \manuel@besoin=\numexpr #1+\manuel@extra{\the\manuel@titre}\relax
+  \ifmanuel@justetitre
+    \manuel@noter{\the\numexpr\manuel@titre-1\relax}{\the\manuel@besoin}%
+  \fi
+  \Needspace{\manuel@besoin\baselineskip}}
+\newif\ifmanuel@justetitre
+\apptocmd{\@afterheading}{\global\manuel@justetitretrue}{}{%
+  \PackageError{manuel}{Suivi des titres impossible}{Verifier la definition de \string\@afterheading.}}
+\AddToHook{para/begin}{\ifx\@captype\@undefined\global\manuel@justetitrefalse\fi}
+\newcommand{\noterblocapresitre}{%
+  \ifmanuel@justetitre\manuel@noter{\the\manuel@titre}{6}\fi}
+\pretocmd{\chapter}{\global\advance\manuel@titre\@ne}{}{%
+  \PackageError{manuel}{Comptage des titres de chapitre impossible}{Verifier la definition de chapter.}}
+\pretocmd{\section}{\manuel@protegertitre{6}}{}{%
+  \PackageError{manuel}{Protection des titres de section impossible}{Verifier la definition de section.}}
+\pretocmd{\subsection}{\manuel@protegertitre{5}}{}{%
+  \PackageError{manuel}{Protection des titres de sous-section impossible}{Verifier la definition de subsection.}}
+\makeatother
+
+\makeatletter
+\newcommand{\titreindex}[1]{{\sffamily\LARGE\bfseries\color{methodetitre}#1\par}\vspace{5mm}}
+\newcommand{\lettreindex}[1]{\par\addvspace{2mm}{\sffamily\bfseries\color{methodetitre}#1\par}\nobreak}
+\newcommand{\entreeindex}{\par\noindent\hangindent=2.5mm\relax}
+\newcommand{\sousentreeindex}{\par\noindent\hspace*{2.5mm}\hangindent=5mm\relax}
+\newcommand{\pagesindex}[1]{\enspace{\hypersetup{linkcolor=black!60}\color{black!60}%
+  \expandafter\ifx\@car#1\@nil\see #1\else\hyperpage{#1}\fi}}
+\makeatother
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\sffamily\footnotesize Conduite agentique}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{\sffamily\scriptsize\color{black!55}Version \manuelversion}
+\fancyfoot[R]{\sffamily\scriptsize\color{black!55}\manueldate}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\makeatletter
+\AtBeginDocument{%
+  \let\manuel@schapter\@schapter
+  \renewcommand{\@schapter}[1]{\markboth{#1}{}\manuel@schapter{#1}}}
+\makeatother
+\definecolor{lieninterne}{HTML}{0B5394}
+\definecolor{liencitation}{HTML}{00695C}
+\definecolor{lienadresse}{HTML}{9A3B00}
+\hypersetup{colorlinks=true, linkcolor=lieninterne, citecolor=liencitation, urlcolor=lienadresse}
+\makeatletter
+\AtBeginDocument{\let\manuel@minitoc\minitoc
+  \renewcommand{\minitoc}{\begingroup\hypersetup{linkcolor=black}\manuel@minitoc\endgroup}}
+\makeatother
+\hypersetup{pdftitle={Conduite agentique, version \manuelversion},
+  pdfauthor={ℓouis}, pdfsubject={Version \manuelversion\ du \manueldate, licence Apache 2.0}}
+
+\makeatletter
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside
+    \ifodd\c@page\else
+      \hbox{}\thispagestyle{empty}\newpage
+      \if@twocolumn\hbox{}\newpage\fi
+    \fi
+  \fi}
+\makeatother

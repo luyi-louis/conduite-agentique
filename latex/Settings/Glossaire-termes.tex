@@ -1,0 +1,165 @@
+
+\nouveauterme{arborescence}{fichiers}{Arborescence}{La façon dont les dossiers et les fichiers d'un projet sont rangés les uns dans les autres, avec leurs noms.}
+\nouveauterme{archive}{fichiers}{Archive}{Fichier unique qui en contient d'autres, le plus souvent compressés. Un document Word, Excel ou PowerPoint récent est une archive ZIP~: on y trouve le texte, mais aussi les commentaires, les images et les propriétés, chacun dans sa partie.}
+\nouveauterme{base64}{fichiers}{Base64}{Façon d'écrire n'importe quelle donnée avec 64~caractères ordinaires (lettres, chiffres, deux signes). « Dupré » s'y écrit \texttt{RHVwcsOp}~: ce n'est pas un secret, c'est une autre écriture, mais une recherche du mot « Dupré » ne la voit pas.}
+\nouveauterme{codage}{fichiers}{Codage}{Convention qui dit comment un caractère s'écrit dans un fichier. Le même « é » devient \texttt{\&eacute;} dans une page web et \texttt{\%C3\%A9} dans une adresse.}
+\nouveauterme{crlf}{fichiers}{CRLF}{\sigle{Carriage Return, Line Feed} Les deux caractères qui terminent une ligne sous Windows~; Linux n'en écrit qu'un. Deux fichiers au texte identique peuvent donc différer d'un octet par ligne.}
+\nouveauterme{css}{fichiers}{CSS}{\sigle{Cascading Style Sheets} Le langage qui décrit l'aspect d'une page web~: couleurs, marges, forme du curseur.}
+\nouveauterme{csv}{fichiers}{CSV}{\sigle{Comma-Separated Values} Un tableau écrit en texte brut~: une ligne par ligne, les cases séparées par une virgule ou un point-virgule.}
+\nouveauterme{dom}{fichiers}{DOM}{\sigle{Document Object Model} La page web telle que le navigateur la tient en mémoire~: un arbre d'éléments qu'un programme lit et modifie.}
+\nouveauterme{ficheprojet}{fichiers}{Fiche de projet}{Un petit fichier, à la racine du projet, qui le décrit pour un programme~: son nom, sa version, la commande de ses essais.}
+\nouveauterme{gabarit}{fichiers}{Gabarit}{Un modèle à remplir~: le texte fixe est écrit, les places vides sont marquées.}
+\nouveauterme{html}{fichiers}{HTML}{\sigle{HyperText Markup Language} Le langage qui décrit le contenu d'une page web.}
+\nouveauterme{json}{fichiers}{JSON, JSONL}{\sigle{JavaScript Object Notation} Des dictionnaires et des listes, comme ceux de Python, écrits en texte pour passer d'un programme à l'autre. JSONL en met un par ligne~: on ajoute à la fin sans relire le reste.}
+\nouveauterme{macro}{fichiers}{Macro}{Petit programme enregistré dans un document de bureau, qui s'exécute quand on l'ouvre ou qu'on le demande.}
+\nouveauterme{metadonnees}{fichiers}{Métadonnées}{Ce qu'un fichier dit de lui-même, à côté de son contenu~: auteur, date, logiciel, titre.}
+\nouveauterme{octet}{fichiers}{Octet}{L'unité dans laquelle un fichier est écrit~: un nombre de 0 à~255. « Lire les octets » d'un fichier, c'est le lire tel qu'il est sur le disque, sans l'interpréter.}
+\nouveauterme{pdf}{fichiers}{PDF}{\sigle{Portable Document Format} Un document en pages. Il place des lettres à des positions~; il garde aussi des annotations, des signets et parfois d'anciennes versions.}
+\nouveauterme{sarif}{fichiers}{SARIF}{\sigle{Static Analysis Results Interchange Format} Format commun aux outils qui cherchent des défauts dans un code sans l'exécuter.}
+\nouveauterme{serialiser}{fichiers}{Sérialiser}{Écrire une donnée de la mémoire, un dictionnaire par exemple, sous forme de texte ou d'octets, pour la relire plus tard.}
+\nouveauterme{xlsx}{fichiers}{XLSX}{L'extension des classeurs Excel~; comme \texttt{.docx} et \texttt{.pptx}, une archive ZIP.}
+\nouveauterme{yaml}{fichiers}{YAML}{\sigle{YAML Ain't Markup Language} Format de réglages en texte, plus lisible que JSON pour une personne.}
+\nouveauterme{zip}{fichiers}{ZIP}{Le format d'archive compressée le plus répandu. Une fois compressé, un mot n'est plus lisible dans les octets du fichier.}
+
+\nouveauterme{api}{programmes}{API}{\sigle{Application Programming Interface} Les fonctions qu'un programme offre aux autres programmes. Pour un serveur, ce sont des adresses que l'on appelle comme des fonctions.}
+\nouveauterme{worktree}{programmes}{Arbre de travail}{Le dossier où Git pose les fichiers d'une version pour qu'on les modifie. Un second arbre, détaché, donne à un agent sa propre copie.}
+\nouveauterme{artefact}{programmes}{Artefact}{Un fichier produit par un programme~: une page, un paquet, un rapport. Il se refait à partir de ses sources.}
+\nouveauterme{ast}{programmes}{AST}{\sigle{Abstract Syntax Tree} Un code lu comme un arbre d'instructions, et non comme du texte~: un mot dans un commentaire ne s'y confond plus avec un appel.}
+\nouveauterme{cdp}{programmes}{CDP}{\sigle{Chrome DevTools Protocol} Ce qui permet à un programme de piloter un navigateur sans l'afficher.}
+\nouveauterme{ci}{programmes}{CI}{\sigle{Continuous Integration} Intégration continue~: un serveur relance tous les essais à chaque envoi du code.}
+\nouveauterme{codesortie}{programmes}{Code de sortie}{Le nombre qu'un programme rend en se terminant. Par usage, 0~veut dire « tout va bien »~; les autres nombres nomment un échec. Un autre programme peut le lire et décider.}
+\nouveauterme{catalogue}{programmes}{Catalogue}{La liste des composants communs~: à quel besoin chacun répond, et comment l'appeler.}
+\nouveauterme{commit}{programmes}{Commit}{Un état du projet enregistré dans Git, avec son auteur, sa date et un message. L'historique est la suite des commits.}
+\nouveauterme{concurrence}{programmes}{Concurrence}{Deux programmes qui travaillent en même temps sur la même chose. S'ils écrivent le même fichier, le dernier efface l'autre.}
+\nouveauterme{consommateur}{programmes}{Consommateur}{Celui qui utilise un résultat~: une personne, un autre programme, un agent.}
+\nouveauterme{conteneur}{programmes}{Conteneur}{Un petit système isolé du reste de la machine~: le programme qui y tourne ne voit que les fichiers et le réseau qu'on lui a donnés.}
+\nouveauterme{copiedivergente}{programmes}{Copie divergente}{Un morceau de code recopié, puis modifié d'un côté et pas de l'autre.}
+\nouveauterme{cors}{programmes}{CORS}{\sigle{Cross-Origin Resource Sharing} Règle des navigateurs~: une page ne lit les données d'un autre site que si ce site l'accepte.}
+\nouveauterme{depot}{programmes}{Dépôt}{Un projet suivi par Git, avec tout son historique. Un fichier retiré aujourd'hui reste lisible dans les anciens commits.}
+\nouveauterme{deterministe}{programmes}{Déterministe}{Se dit d'un programme qui, pour les mêmes entrées, rend toujours exactement le même résultat, à l'octet près. Une fonction sans tirage au hasard et sans lecture de l'heure l'est.}
+\nouveauterme{es5}{programmes}{ES5}{\sigle{ECMAScript 5} Version de 2009 du langage JavaScript, la seule que comprennent certains moteurs anciens.}
+\nouveauterme{git}{programmes}{Git}{Le logiciel qui garde toutes les versions d'un projet et permet de les comparer.}
+\nouveauterme{http}{programmes}{HTTP}{\sigle{HyperText Transfer Protocol} Les questions et réponses entre un navigateur, ou un programme, et un serveur. HTTPS en est la version chiffrée.}
+\nouveauterme{idempotent}{programmes}{Idempotent}{Se dit d'un geste qu'on peut refaire sans rien changer de plus~: le jouer deux fois donne le même état que le jouer une fois.}
+\nouveauterme{interpreteur}{programmes}{Interpréteur}{Le programme qui exécute un code source, comme \texttt{python.exe}. Un poste peut en avoir plusieurs, avec des bibliothèques différentes.}
+\nouveauterme{invariant}{programmes}{Invariant}{Une propriété qui doit rester vraie tout au long d'un calcul, par exemple « le total ne change pas ».}
+\nouveauterme{ip}{programmes}{IP}{\sigle{Internet Protocol} Ce qui donne une adresse à chaque machine d'un réseau et achemine les paquets de l'une à l'autre.}
+\nouveauterme{js}{programmes}{JS}{\sigle{JavaScript} Le langage de programmation des pages web.}
+\nouveauterme{lan}{programmes}{LAN}{\sigle{Local Area Network} Le réseau local~: les machines d'un même bâtiment, sans passer par Internet.}
+\nouveauterme{noyaucommun}{programmes}{Noyau commun}{Le code que plusieurs projets partagent, gardé en un seul exemplaire. Ne pas confondre avec le noyau de Linux, le cœur du système d'exploitation.}
+\nouveauterme{pid}{programmes}{PID}{\sigle{Process IDentifier} Le numéro que le système donne à un programme en cours d'exécution.}
+\nouveauterme{port}{programmes}{Port}{Un numéro qui distingue les serveurs d'une même machine. Deux serveurs ne peuvent pas prendre le même.}
+\nouveauterme{processus}{programmes}{Processus}{Un programme en cours d'exécution, avec sa mémoire et son numéro.}
+\nouveauterme{quic}{programmes}{QUIC}{Un transport récent, posé sur UDP, que les navigateurs emploient à la place de TCP.}
+\nouveauterme{regression}{programmes}{Régression}{Un défaut nouveau, introduit par une modification, dans ce qui marchait. Sans rapport avec la régression linéaire.}
+\nouveauterme{serveur}{programmes}{Serveur}{Un programme qui attend des demandes et y répond. Il peut tourner sur la machine même de celui qui l'interroge.}
+\nouveauterme{socket}{programmes}{Socket}{Le bout d'une connexion réseau, vu par un programme~: il y écrit et y lit comme dans un fichier.}
+\nouveauterme{tcp}{programmes}{TCP}{\sigle{Transmission Control Protocol} Transport qui garantit que tout arrive, et dans l'ordre, au prix d'accusés de réception.}
+\nouveauterme{mutation}{programmes}{Test par mutation}{On introduit exprès une erreur dans le code~; si aucun essai n'échoue, ce sont les essais qui ne valent rien.}
+\nouveauterme{tls}{programmes}{TLS}{\sigle{Transport Layer Security} Le chiffrement des connexions~: le « s » de HTTPS.}
+\nouveauterme{udp}{programmes}{UDP}{\sigle{User Datagram Protocol} Transport sans garantie d'arrivée, plus léger que TCP.}
+\nouveauterme{ui}{programmes}{UI}{\sigle{User Interface} L'interface~: ce que l'utilisateur voit et manipule.}
+\nouveauterme{url}{programmes}{URL}{\sigle{Uniform Resource Locator} L'adresse d'une page ou d'un fichier sur un réseau.}
+\nouveauterme{utc}{programmes}{UTC}{Temps universel coordonné, l'heure de référence commune, sans heure d'été.}
+
+\nouveauterme{essais}{empreintes}{Attaque par essais}{Essayer toutes les valeurs possibles jusqu'à trouver la bonne. Un numéro à cinq chiffres n'a que cent mille valeurs~: un ordinateur les passe toutes en un dixième de seconde.}
+\nouveauterme{cle}{empreintes}{Clé}{Une longue suite d'octets tirée au hasard, gardée secrète, qu'un calcul prend en entrée. Qui n'a pas la clé ne peut pas refaire le calcul.}
+\nouveauterme{collision}{empreintes}{Collision}{Deux valeurs différentes qui reçoivent le même code. Plus les codes sont courts et les valeurs nombreuses, plus c'est probable.}
+\nouveauterme{empreinte}{empreintes}{Empreinte}{Le résultat d'un hachage~: une suite de caractères de longueur fixe, propre au contenu. Deux fichiers de même empreinte ont le même contenu. Elle identifie, comme une empreinte digitale~; à elle seule, elle ne cache pas.}
+\nouveauterme{hachage}{empreintes}{Hachage}{Le calcul qui, d'un texte ou d'un fichier de n'importe quelle taille, tire une empreinte courte. Il va dans un seul sens~: aucune formule ne remonte de l'empreinte au texte. Mais rien n'interdit de refaire le calcul sur tous les textes possibles.}
+\nouveauterme{hmac}{empreintes}{HMAC}{\sigle{Hash-based Message Authentication Code} Un hachage qui mélange une clé secrète au texte. L'empreinte obtenue se nomme \emph{empreinte à clé}~: sans la clé, on ne peut plus refaire le calcul, donc plus rien essayer.}
+\nouveauterme{sha}{empreintes}{SHA-256}{\sigle{Secure Hash Algorithm} Le hachage le plus employé. Son empreinte fait 256~bits, écrits en 64~caractères. HMAC-SHA-256 est la version à clé du même calcul.}
+
+\nouveauterme{agent}{agents}{Agent}{Un modèle de langage à qui l'on a donné des outils~: il lit des fichiers, lance des commandes, écrit, et recommence d'après ce qu'il obtient.}
+\nouveauterme{bacasable}{agents}{Bac à sable}{Un endroit où un programme ou un agent peut se tromper sans rien abîmer~: ses écritures n'en sortent pas.}
+\nouveauterme{cache}{agents}{Cache}{Le début d'un contexte que le fournisseur garde de quelques minutes à une heure~: s'il revient à l'identique, il est relu et facturé moins cher.}
+\nouveauterme{carte}{agents}{Carte (de projet)}{Un petit ensemble de notes reliées qui décrit un projet~: un index, puis une note par fichier utile. On la lit pour s'orienter, avant d'ouvrir le code.}
+\nouveauterme{coffre}{agents}{Coffre}{Le dossier de notes que l'on ouvre dans Obsidian. Chaque note y est un simple fichier texte.}
+\nouveauterme{compactage}{agents}{Compactage}{Remplacer une longue conversation par son résumé, pour libérer du contexte. Ce que le résumé oublie est perdu pour l'agent.}
+\nouveauterme{competence}{agents}{Compétence}{Une page d'instructions qu'un agent charge quand la tâche s'y prête. Elle dit quoi lancer, et quoi faire du résultat.}
+\nouveauterme{consigne}{agents}{Consigne}{Le texte donné à un agent pour décrire sa tâche~; en anglais, \emph{prompt}.}
+\nouveauterme{contexte}{agents}{Contexte}{Tout ce que le modèle a sous les yeux au moment de répondre~: consignes, échanges, fichiers lus. Sa taille est bornée.}
+\nouveauterme{contrat}{agents}{Contrat d'interface}{Ce que deux programmes conviennent de s'échanger~: le nom des champs, leur forme, leur version.}
+\nouveauterme{crochet}{agents}{Crochet}{Un programme que le harnais lance de lui-même à un moment fixé, avant chaque commande par exemple~; en anglais, \emph{hook}.}
+\nouveauterme{codesregles}{agents}{CTR, MES, AUD, ORC, RAG, ANO, BAN, HAR, STD}{Les familles de règles qui ouvrent ce livre~: contrat, mesure, audit, orchestration, récupération, anonymisation, bancs, harnais, standardisation. \mbox{ANO-04} est la quatrième règle de la dernière.}
+\nouveauterme{echafaudage}{agents}{Échafaudage}{Une pièce du harnais qui aide le modèle à réussir~: un plan imposé, un outil tout fait. Elle devient inutile quand le modèle sait faire seul.}
+\nouveauterme{fenetre}{agents}{Fenêtre de contexte}{La taille maximale du contexte, en jetons. Au-delà, l'appel échoue, ou une partie du texte est retirée.}
+\nouveauterme{fragment}{agents}{Fragment}{Un morceau de document assez court pour être retrouvé et cité seul~; en anglais, \emph{chunk}.}
+\nouveauterme{cadrepublic}{agents}{Cadre public}{Un ensemble de commandes, de textes et d'étapes, publié par d'autres, qui organise le travail d'un agent~; en anglais, \emph{framework}.}
+\nouveauterme{harnais}{agents}{Harnais}{Le programme qui entoure le modèle~: il lui donne ses outils, ses permissions, ses limites, et garde la trace de ce qu'il fait.}
+\nouveauterme{ia}{agents}{IA}{Intelligence artificielle. Dans ce livre, presque toujours un modèle de langage.}
+\nouveauterme{injection}{agents}{Injection de consignes}{Une phrase cachée dans un document lu par l'agent, qui la prend pour un ordre.}
+\nouveauterme{jeton}{agents}{Jeton}{L'unité de texte que lit et écrit un modèle~: un mot court ou un morceau de mot. Le coût et la taille du contexte se comptent en jetons.}
+\nouveauterme{modele}{agents}{Modèle de langage}{Un réseau de neurones entraîné à prolonger un texte. Deux réponses à la même question peuvent différer~: il n'est pas déterministe.}
+\nouveauterme{navette}{agents}{Navette}{Un document que deux agents se passent à tour de rôle~: l'un écrit, l'autre critique, et chaque tour reste lisible.}
+\nouveauterme{obsidian}{agents}{Obsidian}{Un éditeur de notes gratuit. Il relie les notes par des liens \texttt{[[nom]]} et dessine le réseau de ces liens.}
+\nouveauterme{oracle}{agents}{Oracle}{Ce qui dit si un résultat est juste, et que celui qu'on juge ne peut pas modifier~: un essai, une valeur connue, une mesure.}
+\nouveauterme{petitmodele}{agents}{Petit modèle}{Un modèle assez petit pour tourner sur un ordinateur de bureau, sans serveur distant. Sa fenêtre de contexte utile est souvent courte.}
+\nouveauterme{plongement}{agents}{Plongement vectoriel}{Un texte transformé en un vecteur de quelques centaines de nombres, pour que deux textes de sens voisin aient des vecteurs voisins.}
+\nouveauterme{provenance}{agents}{Provenance}{D'où vient une affirmation~: le fichier, la section, la personne, la date.}
+\nouveauterme{rag}{agents}{RAG}{\sigle{Retrieval-Augmented Generation} Chercher d'abord les passages utiles dans un ensemble de documents, puis les donner au modèle avec la question.}
+\nouveauterme{reclassement}{agents}{Reclassement}{Un second tri, plus lent et plus juste, des passages qu'une recherche a trouvés~; en anglais, \emph{reranking}.}
+\nouveauterme{schemaoutil}{agents}{Schéma d'outil}{La description d'un outil envoyée au modèle~: son nom, ses paramètres, ce qu'il fait. Elle repart à chaque appel, que l'outil serve ou non.}
+\nouveauterme{secondcerveau}{agents}{Second cerveau}{Un coffre de notes tenu pour qu'une personne et ses agents y retrouvent les décisions, les sources et les liens entre elles.}
+\nouveauterme{sousagent}{agents}{Sous-agent}{Un agent lancé par un autre, pour une tâche bornée, avec son propre contexte.}
+\nouveauterme{specification}{agents}{Spécification}{Un texte qui dit ce que le programme doit faire et pourquoi, sans dire comment.}
+\nouveauterme{tableaudebord}{agents}{Tableau de bord}{Une page qui résume l'état de tous les projets, calculée à partir de leurs fichiers~; en anglais, \emph{dashboard}.}
+\nouveauterme{ticket}{agents}{Ticket}{Une demande ou un défaut, écrit dans un fichier avec un numéro, une date et un état.}
+\nouveauterme{todo}{agents}{TO-DO}{La liste de tâches en vrac qui a déclenché la campagne racontée au chapitre~\ref{chap:gestion-agentique}.}
+
+\nouveauterme{agrege}{donnees}{Agrégé (chiffre)}{Un nombre calculé sur un groupe et non sur une ligne~: effectif, total, moyenne, minimum, maximum.}
+\nouveauterme{anonymiser}{donnees}{Anonymiser}{Faire en sorte que personne ne puisse plus être isolé, relié ni deviné. C'est un résultat que l'on constate, pas une commande que l'on lance.}
+\nouveauterme{cachette}{donnees}{Cachette}{Un endroit d'un document où une valeur est présente sans se voir à l'écran~: commentaire, feuille masquée, propriétés, nom du fichier.}
+\nouveauterme{caviarder}{donnees}{Caviarder}{Rendre un passage illisible. Bien fait, le texte est retiré du fichier~; mal fait, il est seulement couvert d'un rectangle noir.}
+\nouveauterme{casse}{donnees}{Casse}{Le choix entre majuscules et minuscules. Une recherche qui \emph{ignore la casse} tient « DUPRÉ » et « Dupré » pour le même mot~; une recherche qui la \emph{respecte} les distingue.}
+\nouveauterme{champ}{donnees}{Champ}{Une rubrique d'une donnée structurée~: la colonne d'un tableau, une case d'un formulaire.}
+\nouveauterme{classe}{donnees}{Classe}{Les lignes d'un tableau qui portent exactement les mêmes quasi-identifiants, et que le lecteur ne peut donc pas distinguer.}
+\nouveauterme{confdiff}{donnees}{Confidentialité différentielle}{Garantie obtenue en ajoutant un bruit au résultat publié~: la réponse serait presque la même si une personne quelconque était absente des données.}
+\nouveauterme{detecteur}{donnees}{Détecteur}{Un programme qui cherche des valeurs à taire dans un fichier et dit lesquelles il trouve, et où.}
+\nouveauterme{dictionnaire}{donnees}{Dictionnaire (des valeurs)}{La liste des valeurs à taire. Chaque entrée donne le genre de la valeur, sa forme principale et ses variantes. Rien à voir avec un \texttt{dict} de Python, même s'il se range bien dans un \texttt{dict}.}
+\nouveauterme{regex}{donnees}{Expression régulière (regex)}{\sigle{Regular Expression} Un motif de recherche. Il ne décrit pas un mot, mais une forme~: « trois chiffres, un tiret, deux lettres ». Python les traite avec le module \texttt{re}.}
+\nouveauterme{formeprincipale}{donnees}{Forme principale}{L'écriture de référence d'une valeur qui s'écrit de plusieurs façons. « M.~Dupré », « DUPRE Jean » et « J.~Dupré » ont pour forme principale « Jean Dupré ».}
+\nouveauterme{garde}{donnees}{Garde}{Un contrôle automatique placé avant un geste risqué, enregistrer ou envoyer par exemple. La \emph{garde des mots interdits} cherche dans les fichiers les mots d'une liste, et bloque si elle en trouve un.}
+\nouveauterme{genre}{donnees}{Genre}{La sorte de chose que désigne une valeur~: personne, client, produit, numéro de série.}
+\nouveauterme{k}{donnees}{$k$, $k$-anonymat}{La taille de la plus petite classe d'un tableau. Avec $k=5$, chaque ligne se confond avec au moins quatre autres~; avec $k=1$, une ligne au moins est seule de son espèce.}
+\nouveauterme{l}{donnees}{$\ell$}{Le plus petit nombre de valeurs secrètes différentes dans une classe. Avec $\ell=1$, une classe entière partage le même secret~: on le connaît sans savoir qui est qui.}
+\nouveauterme{masquer}{donnees}{Masquer}{Remplacer toutes les valeurs d'un genre par un même signe~: « XXX a commandé la pompe XXX ».}
+\nouveauterme{nonjuge}{donnees}{Non jugé}{Le verdict d'un programme sur ce qu'il n'a pas su lire. Ce n'est pas « rien trouvé ».}
+\nouveauterme{normaliser}{donnees}{Normaliser un texte}{L'écrire d'une seule façon avant de comparer~: sans casse, sans accents ni caractères invisibles, avec un seul tiret. « DUPRÉ » et « Dupre » deviennent tous deux « dupre ».}
+\nouveauterme{pseudonymiser}{donnees}{Pseudonymiser}{Remplacer chaque valeur par un code, toujours le même pour la même valeur. Le lecteur suit une personne sans savoir qui elle est~; celui qui tient la clé peut revenir au nom.}
+\nouveauterme{quasi}{donnees}{Quasi-identifiant}{Une donnée ordinaire qui ne nomme personne, mais désigne quelqu'un une fois jointe à d'autres~: date de naissance, code postal, métier.}
+\nouveauterme{refus}{donnees}{Refus}{Le programme s'arrête, n'écrit aucune copie et dit pourquoi. S'il en avait commencé une, il la détruit.}
+\nouveauterme{segment}{donnees}{Segment}{En anglais \emph{run}. Dans un fichier Word, un morceau de paragraphe d'une seule mise en forme. Un mot à moitié en gras occupe deux segments.}
+\nouveauterme{supprimer}{donnees}{Supprimer}{Retirer la valeur sans rien mettre à la place.}
+\nouveauterme{t}{donnees}{$t$}{L'écart entre ce que montre une classe et ce que montre le tableau entier. Petit, il dit qu'appartenir à une classe n'apprend presque rien.}
+\nouveauterme{valeurataire}{donnees}{Valeur à taire}{Ce que le lecteur ne doit pas apprendre~: un nom, un client, un code de produit, un numéro de série, un prix.}
+
+\nouveauterme{ablation}{mesure}{Ablation}{Retirer une seule pièce, refaire la même mesure, et regarder ce qui a changé.}
+\nouveauterme{acp}{mesure}{ACP}{Analyse en composantes principales (en anglais, PCA). Elle cherche les quelques directions d'un nuage de points qui en portent presque toute la variation. Quand les colonnes d'un tableau sont liées, peu de directions suffisent.}
+\nouveauterme{banc}{mesure}{Banc d'essai}{Des tâches dont on sait juger le résultat, données à plusieurs agents dans les mêmes conditions~; en anglais, \emph{benchmark}.}
+\nouveauterme{bit}{mesure}{Bit d'information}{Ce qu'apprend la réponse à une question par oui ou par non à égalité de chances. Treize bits départagent $2^{13}$, environ 8\,000~candidats.}
+\nouveauterme{laplace}{mesure}{Bruit de Laplace}{Un tirage au hasard centré sur zéro, dont les grandes valeurs sont plus fréquentes que dans une loi normale. Son \emph{échelle} dit de combien il s'écarte d'habitude.}
+\nouveauterme{casessai}{mesure}{Cas (d'un banc)}{Une tâche du banc~: la demande, l'état de départ, et l'oracle qui juge le résultat.}
+\nouveauterme{jumeau}{mesure}{Cas jumeau}{Un essai presque identique au premier, dont la bonne réponse est inverse. Il prouve que le contrôle sait dire oui et non.}
+\nouveauterme{contamination}{mesure}{Contamination}{Le modèle a déjà vu la tâche, ou sa solution, pendant son entraînement~: il récite au lieu de résoudre.}
+\nouveauterme{etalonner}{mesure}{Étalonner}{Présenter à un instrument une valeur connue, pour savoir ce que valent ses réponses. Un détecteur s'étalonne sur des fichiers où l'on a soi-même caché les valeurs.}
+\nouveauterme{graine}{mesure}{Graine}{Le nombre de départ d'un tirage au hasard par ordinateur. La même graine redonne la même suite de nombres~: le hasard se rejoue. Qui ne la connaît pas ne peut pas prévoir la suite.}
+\nouveauterme{heuristique}{mesure}{Heuristique}{Une règle simple qui tombe souvent juste, sans garantie.}
+\nouveauterme{intervalle}{mesure}{Intervalle de confiance}{Les valeurs compatibles avec ce qu'on a mesuré. Huit réussites sur dix sont compatibles avec un taux réel de 49 à 94~\%~: à ce compte, on ne sait presque rien.}
+\nouveauterme{juge}{mesure}{Juge}{Un modèle de langage chargé de noter le résultat d'un autre, quand aucun programme ne sait le faire.}
+\nouveauterme{mad}{mesure}{MAD}{\sigle{Median Absolute Deviation} La médiane des écarts à la médiane~: une dispersion que quelques valeurs aberrantes ne changent pas.}
+\nouveauterme{matriceorthogonale}{mesure}{Matrice orthogonale}{Une matrice $M$ telle que $M^{T}M = I$~: une rotation, avec ou sans symétrie. Elle garde les longueurs, les distances et les produits scalaires.}
+\nouveauterme{mediane}{mesure}{Médiane}{La valeur du milieu, une fois les nombres rangés~: la moitié est au-dessous, la moitié au-dessus.}
+\nouveauterme{anniversaires}{mesure}{Paradoxe des anniversaires}{Dans un groupe de 23~personnes, deux ont le même anniversaire une fois sur deux. De même, des codes tirés au hasard se rencontrent bien plus tôt qu'on ne croit.}
+\nouveauterme{reserve}{mesure}{Réserve}{Des cas gardés de côté, qu'on ne regarde pas pendant la mise au point, et qui servent une fois, à la fin.}
+\nouveauterme{sonde}{mesure}{Sonde}{Un petit programme écrit pour répondre à une seule question sur un système, sans rien y changer.}
+\nouveauterme{temoin}{mesure}{Témoin}{Dans un essai, un cas dont la réponse est connue d'avance. Sans rien à trouver, une alerte y est une fausse alerte~; avec quelque chose à trouver, un silence y dénonce le contrôle.}
+\nouveauterme{trace}{mesure}{Trace}{L'enregistrement complet d'une exécution~: la demande, les outils appelés, les réponses, la durée, les jetons.}
+
+
+\nouveauterme{cepd}{droit}{CEPD}{Comité européen de la protection des données (en anglais, EDPB). Il réunit les autorités nationales, dont la CNIL, et publie des lignes directrices. Il a remplacé en 2018 le groupe de travail « Article~29 ».}
+\nouveauterme{insee}{droit}{Insee}{Institut national de la statistique et des études économiques.}
+\nouveauterme{mit}{droit}{Licence MIT}{Licence de logiciel libre très courte~: tout est permis, à condition de garder la mention de l'auteur.}
+\nouveauterme{nsa}{droit}{NSA}{\sigle{National Security Agency} L'agence américaine du renseignement électronique, qui publie aussi des guides de sécurité.}
+\nouveauterme{rgpd}{droit}{RGPD}{Règlement général sur la protection des données, applicable depuis 2018.05 dans l'Union européenne. Il protège les données des personnes, pas les secrets d'une entreprise~; son article~4 définit la pseudonymisation.}
+\nouveauterme{ttc}{droit}{TTC}{Toutes taxes comprises.}

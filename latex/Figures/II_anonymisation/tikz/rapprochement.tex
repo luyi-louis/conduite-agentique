@@ -1,0 +1,18 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    c/.style={rectangle, draw=black!40, minimum height=0.52cm, inner sep=1pt, minimum width=#1},
+    t/.style={font=\scriptsize\bfseries},
+    fleche/.style={thick, ->, >=pointe},
+    note/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+  \node[font=\small\bfseries] at (2.0,1.15) {La copie, sans noms};
+  \foreach \x/\w/\n in {0.35/1.5cm/naissance, 1.85/1.3cm/code, 3.4/1.6cm/maladie} \node[t] at (\x,0.55) {\n};
+  \foreach \y/\a/\b/\m/\f in {0/{1961.03.03}/{75011}/{asthme}/white, -0.52/{1972.05.09}/{69003}/{grippe}/blue!12, -1.04/{1980.06.04}/{13002}/{rien}/white}
+    { \node[c=1.5cm, fill=\f] at (0.35,\y) {\a}; \node[c=1.3cm, fill=\f] at (1.85,\y) {\b}; \node[c=1.6cm, fill=\f] at (3.4,\y) {\m}; }
+  \node[font=\small\bfseries] at (10.0,1.15) {Un fichier que le lecteur possède};
+  \foreach \x/\n in {8.35/naissance, 9.85/code, 11.6/nom} \node[t] at (\x,0.55) {\n};
+  \foreach \y/\a/\b/\m/\f in {0/{1955.04.02}/{75011}/{Mme A}/white, -0.52/{1972.05.09}/{69003}/{M.~B}/blue!12, -1.04/{1990.08.01}/{31000}/{M.~C}/white}
+    { \node[c=1.5cm, fill=\f] at (8.35,\y) {\a}; \node[c=1.3cm, fill=\f] at (9.85,\y) {\b}; \node[c=2.0cm, fill=\f] at (11.6,\y) {\m}; }
+  \draw[thick, <->, >=pointe, blue!70] (4.3,-0.52) -- node[note, above=1pt, text=blue!70] {mêmes naissance\\et code~: une seule ligne} (7.5,-0.52);
+  \node[c=5.2cm, draw=red!60, fill=red!8, minimum height=0.75cm, font=\small] (r) at (5.9,-2.35) {M.~B a la grippe};
+  \draw[fleche, red!60] (5.9,-0.75) -- (r);
+\end{tikzpicture}

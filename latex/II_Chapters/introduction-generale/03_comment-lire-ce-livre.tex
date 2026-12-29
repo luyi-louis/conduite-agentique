@@ -1,0 +1,105 @@
+\section{Comment lire ce livre}
+
+Les premières pages, « Règles pour agents de code », sont écrites pour un agent~: les règles seules,
+sans leurs raisons. Une personne commence ici, et n'y revient que pour citer une règle.
+
+Le \textbf{manuel} (parties~\ref{part:preparer} à~\ref{part:ameliorer}) se lit dans l'ordre, sans
+prérequis~: chaque chapitre pose le problème, expose la méthode, l'illustre
+sur un cas réel, signale ses propres limites, et dit en une phrase ce que le suivant apporte.
+
+Les \textbf{annexes} (partie~\ref{part:annexes}) répondent au manuel
+chapitre par chapitre, mais ne se lisent pas dans l'ordre~: on y va
+chercher un point précis --- ce qu'une mesure a d'abord donné de faux, le
+texte intégral d'une consigne, une table de traçabilité --- une fois que le
+manuel en a donné le contexte. Leur volume n'est pas un défaut~: c'est là
+que vit le détail qui rendrait le manuel illisible s'il y restait. Les chapitres et les annexes s'ouvrent sur une page de présentation avec
+un résumé et un sommaire local ; leurs sections commencent à la page suivante.
+
+\subsection{Les encadrés}
+\label{sec:encadres}
+
+Cinq encadrés reviennent tout au long du livre, chacun réservé à un usage.
+Méthodes, règles et attentions sont numérotées par chapitre, comme le
+seraient des définitions ou des théorèmes~: on peut les citer (« la
+règle~4.2 ») sans reformuler leur énoncé.
+
+\encadre{Encadré}{un résultat ou une question qui compte, en une phrase ---
+ce qu'il faut retenir même si l'on saute le reste du paragraphe.}
+
+\begin{methode}
+\methodetag*{communication}{Titre de la méthode}
+Une étape d'une méthode générale --- ce qu'il faut \emph{faire}.
+\end{methode}
+
+\begin{avertissement}
+\regletag*{communication}{Titre de la règle}
+Une contrainte à respecter --- ce qu'il ne faut \emph{jamais} faire.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag*{communication}{Titre de l'incident}
+Un incident, ou une façon dont les choses peuvent mal tourner --- pas
+une contrainte à suivre, une mise en garde à connaître.
+\end{attention}
+
+\begin{exemple}
+\exempletag*{communication}{Titre du cas}
+Un cas concret, tiré d'une mesure ou d'une campagne --- ce qui s'est passé,
+sauf s'il s'ouvre sur \textbf{Cas possible}.
+\end{exemple}
+
+Un \textbf{cas possible}\index{cas possible} est une situation plausible, racontée sans lieu ni date. Sa leçon vient de la
+pratique~; ses circonstances sont changées ou tues, et ses nombres ne servent qu'au raisonnement~: ils
+ne se citent pas comme des mesures.
+
+Hors des encadrés, un paragraphe ouvert par \emph{À l'essai} décrit une
+pratique que le livre propose sans l'avoir encore éprouvée~: il dit ce que
+l'essai mesurera et ce qui la fera garder ou retirer, et la pratique ne
+reçoit pas de numéro tant que l'essai n'a pas conclu.
+
+\subsection{Par usage}
+\label{sec:guide-lecture}
+
+\begin{itemize}
+    \item \textbf{Pour une première lecture} : lire les chapitres du
+    manuel dans l'ordre, du~\ref{chap:introduction-generale}
+    au~\ref{chap:rag}. Ignorer les annexes.
+    \item \textbf{Pour appliquer une méthode} :
+          \begin{itemize}
+              \item mesure de consommation $\rightarrow$
+              chapitre~\ref{chap:agent-monitoring} et
+              annexe~\ref{chap:annexes-consommation} ;
+              \item audit d'architecture\index{audit d'architecture} $\rightarrow$
+              chapitre~\ref{chap:audit-code} et
+              annexe~\ref{chap:annexes-audit} ;
+              \item orchestration $\rightarrow$
+              chapitre~\ref{chap:gestion-agentique} et
+              annexes~\ref{chap:annexecampagne},
+              \ref{chap:annexepatrons}, \ref{chap:annexedefaillances}
+              et~\ref{chap:annexetracabilite} ;
+              \item sessions qui s'écrivent directement, avec ou sans
+              orchestration $\rightarrow$
+              chapitre~\ref{chap:sessions-couplees} ;
+              \item projets qui dépendent l'un de l'autre $\rightarrow$
+              \textsection\,\ref{sec:projets-interdependants} ;
+              \item empêcher un agent de sortir de son périmètre $\rightarrow$
+              \textsection\,\ref{sec:environnement-controle} ;
+              \item construction d'un RAG $\rightarrow$
+              chapitre~\ref{chap:rag} ; carte ou second cerveau dans Obsidian
+              $\rightarrow$ \textsection\,\ref{sec:second-cerveau} ;
+              \item document à transmettre à un agent, à un dépôt ou à un
+              tiers $\rightarrow$ chapitre~\ref{chap:anonymisation} ;
+              \item comparer deux modèles ou deux réglages $\rightarrow$
+              chapitre~\ref{chap:bancs} ;
+              \item construire ou alléger un harnais, installer un petit modèle
+              $\rightarrow$ chapitre~\ref{chap:harnais} ;
+              \item choisir entre son propre harnais et un cadre public comme
+              Spec Kit $\rightarrow$ \textsection\,\ref{sec:cadre-public} ;
+              \item donner la même arborescence, le même noyau et les mêmes
+              tickets à plusieurs projets $\rightarrow$
+              chapitre~\ref{chap:standardisation}.
+          \end{itemize}
+    \item \textbf{Pour trouver une règle} : le « Plan des méthodes,
+    règles, attentions et exemples » qui suit le sommaire les classe par
+    thème\index{plan thématique} plutôt que par ordre d'apparition.
+\end{itemize}

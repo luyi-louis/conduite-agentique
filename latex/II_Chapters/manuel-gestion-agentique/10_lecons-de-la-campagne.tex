@@ -1,0 +1,191 @@
+\section{Leçons de la campagne}
+\label{sec:lecons}
+
+Cette section consigne ce que la campagne a réellement appris --- y compris
+sur la méthode elle-même. Chaque leçon est formulée pour être réutilisable
+hors de ce projet.
+
+\subsection{Les documents mentent~; les agents dédiés le découvrent}
+
+Les quatre manuels lus ont chacun invalidé une hypothèse~: liaison
+par le réseau au lieu du câble prévu (oscilloscope), réglage imprévu (multimètre),
+aucun protocole texte documenté (balance), mauvais modèle et mauvais
+dialecte (analyseur). \textbf{Leçon}~: donner à chaque document son agent,
+avec l'obligation de \emph{citer la preuve} (page, section) et de marquer
+\texttt{UNVERIFIED} tout le reste. Le coût d'un agent-lecteur est
+négligeable devant celui d'un pilote écrit sur une hypothèse fausse ---
+le projet en avait déjà payé le prix une fois (quatre hypothèses fausses
+sur un capteur, avant l'ère agentique).
+
+\subsection{Les coutures sont le vrai travail de l'orchestrateur}
+\label{sec:truthy}
+
+Le travail \emph{dans} les lots s'est déroulé quasiment sans incident ---
+le découpage y a pourvu. Tout ce qui a demandé du jugement s'est logé
+\textbf{entre} les lots~:
+
+\begin{exemple}
+\exempletag{verification}{La divergence « present: unknown »}
+\label{box:82b01a4b052a}
+Le serveur (P2-serve) rapporte trois états de détection~: présent, absent,
+\emph{inconnu} (les appareils en liaison série, jamais sondés). Le client
+(P2-overview), écrit en parallèle, testait la présence par simple véracité
+JavaScript --- or la chaîne « unknown » est \emph{vraie} en JavaScript~:
+l'alimentation se serait affichée « détectée » sans avoir jamais été interrogée.
+Les deux agents avaient raison dans leur périmètre~; le mensonge naissait
+à la couture. Attrapé en phase 3 parce que (i) les deux notes décrivaient
+leur contrat, (ii) P2-serve avait explicitement signalé la divergence,
+(iii) un test d'interface vérifiait le badge. Trois filets --- il en
+fallait au moins un.
+\end{exemple}
+
+\begin{exemple}
+\exempletag{verification}{La convention qui n'était vraie qu'à moitié}
+\label{box:3e740cd5767e}
+Les instructions du projet affirmaient~: « ajouter un appareil = une
+ligne de registre, l'interface construit l'onglet et la tuile ». Vrai pour
+la tuile~; faux pour l'onglet, qui exige un panneau dans le balisage HTML et une
+entrée dans une liste codée en dur. Aucun agent n'a menti~: la
+\emph{documentation} était optimiste. Découvert en ouvrant la vraie page.
+\textbf{Leçon}~: les conventions écrites se testent comme le code, et la
+phase 3 est l'endroit où elles avouent.
+\end{exemple}
+
+\subsection{Diagnostiquer avant de corriger --- même ses propres tests}
+
+Le test de verrouillage des ports a d'abord échoué. La fonctionnalité
+était correcte~; le menu inspecté était vide pour une raison
+\emph{préexistante} à la campagne (les menus des tuiles ne sont repeuplés
+qu'avec leur propre adresse après un rafraîchissement --- exprès, pour ne
+pas interroger à nouveau tous les appareils). Corriger « au symptôme » aurait dégradé un
+comportement voulu. \textbf{Leçon}~: un test rouge accuse d'abord le test~;
+l'enquête (ici~: inspection du DOM, puis relecture du code) départage.
+Corollaire agentique~: l'intégrateur doit savoir distinguer « cassé par
+la campagne » de « découvert par la campagne » --- et documenter le second
+sans le « réparer ».
+
+\subsection{Ce que les agents ont trouvé qu'on ne leur demandait pas}
+
+Un agent chargé d'une spécification a exhumé, dans une autre application du
+dépôt, la note d'un essai ancien, avec des \textbf{seuils déjà mesurés} --- et a
+fondé sa spécification dessus plutôt que d'inventer. L'agent d'analyse des serveurs a découvert que deux
+scripts « de référence » étaient déjà cassés, ce qui changeait le coût
+d'une option. \textbf{Leçon}~: donner aux agents le droit (et la consigne)
+d'explorer autour de leur sujet~; exiger seulement que toute trouvaille
+soit \emph{citée} (chemin, contenu) pour être vérifiable.
+
+\subsection{L'honnêteté documentaire se planifie}
+
+Trois pratiques, peu coûteuses pendant, précieuses après\index{honnêteté documentaire}~:
+
+\begin{itemize}
+    \item les entrées du journal des modifications « documenté tardivement »~: quand du
+          code a été livré avant d'être consigné, l'écrire tel quel ---
+          un historique embelli est un historique faux~;
+    \item les décisions \emph{négatives} consignées~: « pas de fake pour
+          la balance --- un dialecte inventé serait de la fiction »~;
+          « les jobs ne sont PAS journalisés, exprès »~; sans trace, la
+          campagne suivante « corrige » ces choix~;
+    \item le rapport final par point du plan initial (fait / corrigé /
+          reporté-banc)~: c'est lui qui permet de dire \emph{fini} sans
+          agiter les mains.
+\end{itemize}
+
+\emph{À l'essai.} Tenir, à côté des décisions négatives, un registre des
+contournements acceptés~: pour chacun, ce qui n'est pas rétabli, la date où
+il a été accepté et la condition de sa reprise\footnote{Analogie~: chez
+l'adulte, la réparation d'une plaie aboutit le plus souvent à une
+cicatrice, qui la referme sans rétablir le tissu
+d'origine~\cite{gurtner2008}.}. L'essai regarde, quand on reprend un
+module, si l'on retrouve ses contournements par le registre ou par
+surprise~: le registre reste s'il les donne avant qu'on les rencontre, il
+part si on les découvre encore en travaillant.
+
+\emph{À l'essai.} Laisser à l'endroit même de chaque réparation --- dans le
+fichier corrigé, près de la ligne --- une note datée et signée~: le
+symptôme, ce qui n'a pas été corrigé, la décision d'origine\footnote{Analogie~:
+une cellule porte sur sa chromatine, à l'endroit des gènes qu'elles règlent,
+des marques épigénétiques dont les altérations s'accumulent avec
+l'âge~\cite{lopezotin2023}.}. L'essai vérifie que chaque note porte sa date
+et son auteur, qu'elle est revérifiée ou retirée quand le fichier change, et
+que la reprise suivante s'en sert~; qu'une note expire avec sa raison d'être
+reste une hypothèse de l'essai, et la pratique part si les notes vieillissent
+sans être revues.
+
+\subsection{Le protocole est lui-même un objet à auditer}
+\label{sec:protocole-audite}
+
+Une campagne d'audit menée sur ce même dépôt (annexe~\ref{chap:annexeaudit})
+a produit une leçon qui ne portait ni sur le code ni sur les agents, mais sur
+le \emph{document} qui les gouvernait.
+
+\begin{avertissement}
+\regletag{verification}{Un protocole qui se contredit s'applique au plus strict, et le dit}
+\label{box:cc072ae47136}
+Deux clauses du même plan avaient deux portées~: un invariant n'interdisait
+que l'\emph{exécution} avant la phase de sûreté, quand la consigne de cette
+phase écrivait qu'aucune \emph{autre phase} ne démarrait. Traitement retenu~:
+appliquer la lecture la plus stricte, puis \textbf{publier la contradiction}
+et versionner la rédaction corrigée --- plutôt que de la résoudre en silence.
+Un protocole qu'un exécutant réinterprète sans le dire n'est plus auditable~;
+c'est, au niveau du protocole, le jumeau du « contrôle qui ment » de
+l'annexe~\ref{chap:annexedefaillances}.
+\end{avertissement}
+
+\begin{attention}
+\attentiontag{mesure}{Un protocole trop lourd déplace le risque au lieu de le réduire}
+\label{box:fb89f46ae34f}
+Ce livre va, chapitre après chapitre, vers \emph{plus} de protocole ---
+vocabulaires publiés, gardes à l'import, étages de vérification --- et chaque
+ajout est justifié par un défaut réel. Le contrepoids doit être écrit, parce
+qu'il ne se voit qu'à l'usage~: le plan de la campagne d'audit portait
+\textbf{43 exigences pour 19 affirmations} à vérifier. Un protocole dont
+l'exécution correcte est elle-même difficile à auditer \textbf{déplace} le
+risque, il ne le réduit pas. Le « coût de complexité » que
+l'annexe~\ref{chap:annexes-audit} impose à un format de rapport vaut
+identiquement pour un protocole de campagne~: après chaque durcissement,
+redire le problème qu'il résout.
+\end{attention}
+
+\subsection{Tableau de bord et anti-patrons}
+\label{sec:tableau-de-bord}
+\index{tableau de bord}
+
+Surveiller une flotte, c'est regarder six signaux~:
+\begin{itemize}
+    \item l'état de chaque agent --- en cours, terminé, mort, en file~;
+    \item son rendu réel, lu et non présumé~: un résultat en cache n'est pas
+          forcément non vide~;
+    \item les notes d'intégration sur le disque~: un fichier attendu et
+          absent est un agent qui a échoué en silence~;
+    \item les conflits~: une écriture qui échoue, deux propriétaires pour un
+          fichier --- un défaut du plan, à corriger avant de relancer, pas à
+          contourner~;
+    \item le budget~: jetons dépensés contre objectif, et la file de
+          concurrence~;
+    \item les troncatures~: toute borne de couverture se journalise, jamais en
+          silence.
+\end{itemize}
+Six erreurs reviennent~: rendre le travail dans le rapport au lieu de
+l'écrire sur le disque, ce qui sature l'orchestrateur~; des consignes qui ne se
+suffisent pas (« continue ce qu'on disait »)~; deux agents sur un même
+fichier, en parallèle~; une barrière entre étapes par réflexe, quand une
+chaîne de traitement suffit~; compter sur une interdiction écrite dans la consigne
+pour empêcher une action dangereuse, au lieu de retirer l'outil
+(\textsection\,\ref{sec:securite})~; et des arbres de travail « au cas où » sur des
+fichiers déjà disjoints.
+
+\subsection{Bilan chiffré, en une phrase}
+
+Onze agents, trois phases, environ 1,3~million de jetons de sous-agents et
+une heure et demie de mur d'horloge ont produit 36~fichiers (13 modules et
+scripts Python neufs, 9 notes, 2 rapports d'étude, le reste en
+modifications), vérifiés par 54~tests automatiques plus cinq suites de
+régression --- zéro contact matériel, et une liste de vérification de banc explicite
+pour tout ce qui en dépend (détail en annexe~\ref{chap:annexecampagne}).
+
+Pour reconnaître plus vite la prochaine défaillance de flotte --- avant
+qu'elle ne coûte le temps qu'a coûté chacune de celles listées ici --- la
+taxonomie symptôme~/~détection~/~remède de
+l'annexe~\ref{chap:annexedefaillances} rassemble celles-ci et d'autres,
+observées hors de cette seule campagne.

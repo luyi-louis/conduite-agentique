@@ -1,0 +1,25 @@
+\chapter{Audit du code}
+\label{chap:annexes-audit}
+
+\begin{quote}\small
+Le manuel du chapitre~\ref{chap:audit-code} a été traduit en outil. L'outil
+s'est trompé --- de neuf manières distinctes, dont aucune n'était une faute de
+frappe : chacune est un piège de la démarche d'audit elle-même, reproductible
+par quiconque écrit un vérificateur. La dernière ne porte pas sur ce que l'outil
+dit, mais sur ce que son dépôt montre : un nom mal choisi et un chemin faux
+égarent un lecteur aussi sûrement qu'un constat erroné. Ce chapitre les expose,
+les corrige, et en tire des règles transposables à tout outil de contrôle
+automatique. Des retours ultérieurs les prolongent par des cas sur les témoins,
+les contrats du harnais et le rendu effectivement livré.
+\end{quote}
+
+\minitoc
+\clearpage
+
+\input{III_Annexes/annexes-audit/01_auditer-l-auditeur.tex}
+\input{III_Annexes/annexes-audit/02_rendre-l-audit-consultable.tex}
+\input{III_Annexes/annexes-audit/03_un-rapport-lisible-par-une-machine.tex}
+\input{III_Annexes/annexes-audit/04_nommer-et-ranger.tex}
+\input{III_Annexes/annexes-audit/05_garde-fous-contre-le-consensus-agentique.tex}
+
+\input{III_Annexes/annexes-audit/06_eprouver-les-contrats-du-harnais.tex}

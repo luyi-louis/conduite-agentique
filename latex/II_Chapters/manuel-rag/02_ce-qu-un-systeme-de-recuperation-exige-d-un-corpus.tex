@@ -1,0 +1,49 @@
+\section{Ce qu'un système de récupération exige d'un corpus}
+\label{sec:rag-exigences}
+
+Le principe technique tient en quatre opérations, et il suffit ici de les
+nommer sans choisir d'outil. \textbf{Découper} : le corpus est fragmenté en
+unités de récupération, les fragments (en anglais \emph{chunks}).\index{fragment}\index{chunk|see{fragment}} \textbf{Représenter} : chaque
+fragment reçoit une représentation qui rend la similarité calculable --- un
+vecteur de plongement (\emph{embedding})\index{plongement vectoriel}\index{embedding|see{plongement vectoriel}}, un index lexical, ou les deux.
+\textbf{Récupérer} : à la requête, les fragments les plus proches sont
+retrouvés, éventuellement reclassés par un second passage plus coûteux
+(\emph{reranking})\index{reclassement}\index{reranking|see{reclassement}}. \textbf{Générer} : le modèle répond en s'appuyant sur les
+fragments fournis, idéalement en les citant. La figure~\ref{fig:rag-pipeline} les met bout à bout.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_rag/tikz/pipeline_recuperation_rag.tex}
+\caption{La chaîne de récupération. Chaque flèche est une opération
+technique~; chaque étiquette du bas est l'exigence que cette opération pose
+au corpus, développée section par section dans ce chapitre.}
+\label{fig:rag-pipeline}
+\end{figure}
+
+Chacune de ces opérations adresse au corpus une exigence précise. C'est la
+liste qui gouverne tout le chapitre :
+
+\begin{enumerate}
+    \item \textbf{des frontières de découpe}\index{frontière de découpe} : un fragment doit être un tout
+    intelligible hors de son fichier. Couper au milieu d'une table de tarifs ou
+    d'un journal des modifications produit des fragments qui ressemblent à une réponse sans en
+    être une ;
+    \item \textbf{des métadonnées}\index{métadonnées (RAG)} : version, date, rôle, licence --- tout ce
+    qui permet de filtrer avant de chercher, et de citer après avoir trouvé ;
+    \item \textbf{une identité stable}\index{identité stable} : un fragment doit pouvoir être cité,
+    recoupé\index{recoupement} et invalidé ; une phrase reformulée ne le permet pas, un
+    identifiant le permet ;
+    \item \textbf{une fraîcheur datée}\index{fraîcheur (du corpus)} : le corpus vieillit ; l'index doit
+    pouvoir savoir \emph{quand} chaque fragment a cessé d'être le dernier
+    état ;
+    \item \textbf{une provenance}\index{provenance} : la réponse générée doit pouvoir dire d'où
+    elle tient ce qu'elle affirme, fichier et section, pas « du corpus ».
+\end{enumerate}
+
+Rien dans cette liste n'est propre au RAG. Le lecteur du
+chapitre~\ref{chap:audit-code} l'aura reconnue : ce sont les exigences déjà
+formulées pour qu'un rapport d'audit soit consommable par un agent sans son
+auteur (\S\ref{sec:rapport-machine}). C'est le premier indice de la thèse du
+chapitre : les consommateurs non humains d'un artefact --- indexeur, auditeur,
+orchestrateur\index{orchestrateur} --- demandent tous la même chose.
+

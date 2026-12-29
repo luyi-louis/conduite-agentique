@@ -1,0 +1,87 @@
+\section{Deux orchestrations couplées}
+\label{sec:deux-orchestrations}
+
+Dans la troisième configuration, deux sessions conduisent chacune une
+orchestration~: deux paires Claude--Codex, deux chefs de boucle, et
+l'utilisateur. Elle n'a pas été observée. Ce qui suit est lu dans le code du
+programme (\texttt{engine/loop.py}, \texttt{engine/init.py}, dans la version
+étudiée) ou déduit, et le dit.
+
+\subsection{Ce que le programme garantit déjà}
+
+\begin{itemize}
+    \item \textbf{Un verrou par projet} (lu). Une boucle prend un verrou à
+    son nom de projet~; une seconde boucle sur le même projet est refusée.
+    Deux boucles sur deux projets distincts tournent ensemble.
+    \item \textbf{Des entrées fermées} (lu). Le rédacteur n'a pas accès aux
+    messages, Codex non plus~; la demande est reçue comme la parole de
+    l'utilisateur, citée mot pour mot. Un chef de boucle qui respecte cette
+    règle ne fait entrer dans sa paire l'information d'une autre session
+    qu'une fois que l'utilisateur l'a faite sienne. Tant que les chefs
+    respectent la règle et n'écrivent pas dans les projets, la configuration
+    stable du \textsection\,\ref{sec:n-corps} tient~: l'humain au centre,
+    les paires reliées par lui. Le programme ne vérifie pas l'auteur de la
+    demande~; un chef qui y recopierait le message d'une autre session
+    ouvrirait la paire au canal direct sans que rien ne le signale.
+    \item \textbf{Des arrêts sûrs} (lu). Un changement du projet fait
+    pendant le tour du critique et encore présent quand le programme reprend
+    l'empreinte arrête la boucle~; avant d'écrire la navette, le
+    programme compare \texttt{HEAD}, les empreintes de la navette et du
+    journal, et l'arbre à ce qu'il a vu.
+    \item \textbf{Une veille des voisins} (lu). Autour du tour du rédacteur et
+    de la suite qui le suit, le programme relève l'état des dossiers voisins
+    du projet, avant et après~; le tour du critique ne surveille que le
+    projet. Un changement daté hors des fenêtres de ses agents est compté
+    comme activité concurrente~; un changement daté pendant une suite non
+    confinée est suspect et arrête la boucle~; pendant les commandes
+    confinées du rédacteur ou une suite confinée, il est noté comme
+    concurrent, sans arrêt. Deux paires dont les projets sont voisins se
+    voient ainsi l'une l'autre, le plus souvent, comme un bruit de fond
+    enregistré.
+\end{itemize}
+
+\subsection{Ce qu'il ne garantit pas}
+
+\begin{itemize}
+    \item \textbf{L'attribution pendant le tour du rédacteur} (lu~; F7). Un
+    chef B qui modifie un fichier ordinaire du projet A pendant le tour du
+    rédacteur A voit son changement versionné au nom de ce rédacteur.
+    \item \textbf{Des noms de rapport uniques} (lu~; F17). Le nom du
+    rapport d'une boucle ne porte que l'heure de son lancement, à la seconde.
+    Le programme vérifie au départ qu'aucun rapport de ce nom n'existe (il
+    ajoute alors un suffixe), mais ne l'écrit qu'à la fin~: deux boucles de
+    deux projets lancées dans la même seconde peuvent recevoir le même nom,
+    et la seconde à finir écrase le rapport de la première.
+    \item \textbf{Le dépôt de l'outil} (lu, déduit). Les deux boucles
+    partagent le dépôt du programme~: l'enregistrement d'un nouveau projet y
+    ajoute un commit, et chaque chef y tient le journal de ses boucles. Deux
+    chefs qui y écrivent en même temps se disputent l'index et entrelacent le
+    journal.
+    \item \textbf{Un registre commun} (déduit). Chaque navette tient ses
+    propres points. Une décision de la paire A qui touche la paire B n'a aucun
+    statut dans la navette B~; rien ne dit qu'elle y est attendue, prise ou
+    contredite.
+    \item \textbf{Un terme commun} (déduit~; F13). Le plafond de tours de
+    chaque boucle ne compte que ses propres tours. Une chaîne d'objections qui
+    passe d'une paire à l'autre par les chefs n'a pas de plafond.
+    \item \textbf{Un budget commun} (déduit~; F8). Chaque boucle a son
+    plafond de dépense pour Claude~; aucune ne voit la dépense de l'autre, et
+    les deux tirent sur les mêmes fenêtres d'abonnement et sur le même quota
+    de Codex.
+\end{itemize}
+
+\begin{methode}
+\methodetag{decoupage}{Coupler deux paires par leurs chefs, entre deux boucles}
+\label{box:a4fbccd1cfac}
+Chaque paire possède un projet, et aucun fichier n'appartient aux deux. Si
+la paire B a besoin d'un produit de la paire A, elle le lit à un commit
+nommé, déclaré dans les dossiers qu'elle peut lire~: une entrée figée, pas un
+arbre qui bouge. Les chefs ne s'écrivent qu'entre deux boucles, ou boucle
+arrêtée~; jamais pour peser sur un tour en cours. Une information destinée à
+une paire y entre par la demande d'une nouvelle boucle, que l'utilisateur
+écrit ou reprend mot pour mot~: elle figure alors dans le mandat de la
+navette, sous les yeux du critique. Le rédacteur et le critique ne reçoivent
+aucun message. Chaque chef consigne dans son plan les messages échangés et
+ce qu'ils ont décidé. Les deux chefs fixent d'avance le nombre d'échanges au
+terme duquel la question remonte à l'utilisateur.
+\end{methode}

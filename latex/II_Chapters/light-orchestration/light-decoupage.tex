@@ -1,0 +1,62 @@
+\subsection{Découper et déléguer}
+\label{light:sec:decoupage}
+
+\paragraph{ORC-01 --- Choisir un découpage rentable.}
+Déléguer lorsque plusieurs lots bornés peuvent avancer indépendamment, ou
+lorsqu'une lecture volumineuse mérite un contexte séparé. Traiter directement
+une correction courte ou une chaîne entièrement séquentielle. Pour une
+exploration ouverte, identifier d'abord la question et les sorties attendues.
+L'orchestrateur conserve la responsabilité du suivi, des dépendances et de
+l'intégration. Toute délégation supplémentaire doit rester visible et suivie.
+Vérifier les capacités effectives du système : héritage du contexte,
+permissions, notifications, persistance et reprise. Ne pas les supposer.
+
+\paragraph{ORC-02 --- Attribuer toutes les ressources.}
+Avant le lancement, établir une matrice : ressource, propriétaire par phase,
+lecteurs, dépendances. Inclure fichiers existants et nouveaux, ports, profils
+de navigateur, téléchargements, processus et configuration partagée.
+L'orchestrateur y inscrit aussi ses sauvegardes et contrôles négatifs.
+Un seul écrivain par ressource pendant une même phase ; fusionner ou ordonner
+les lots en conflit. Réserver des chemins distincts aux preuves et aux
+expériences. Comparer le contenu des chemins attribués à leur référence pour
+contrôler le périmètre : les dates et l'état Git global n'identifient pas
+l'auteur d'une écriture concurrente.
+
+
+Deux noms d'une même ressource doivent partager son exclusion. Pour des fichiers de coordination partagés, sérialiser les tours et vérifier l'empreinte avant l'ajout ; un fichier déclaré append-only conserve l'ancien texte comme préfixe exact.
+
+\paragraph{ORC-03 --- Organiser les dépendances.}
+Lancer chaque étape dès que ses propres entrées sont prêtes. Imposer une
+barrière seulement si l'étape suivante consomme tous les résultats pour
+fusionner, comparer ou dédupliquer. Désigner un intégrateur pour les fichiers
+communs et la validation de l'état assemblé. Tout raccord hors périmètre
+devient une note d'intégration : contrat exposé, contrat attendu, modification
+proposée, incertitudes. Le destinataire vérifie cette proposition contre le
+code actuel avant application ; les noms et lignes cités peuvent avoir vieilli.
+
+\paragraph{ORC-04 --- Rendre la consigne autosuffisante.}
+Fournir objectif, critères d'acceptation, sources localisées, chemins autorisés,
+livrables nommés, dépendances, pièges connus, permissions et format du rapport.
+Transmettre les règles communes applicables et les limites d'exécution.
+Le test : un agent privé de la conversation précédente peut-il commencer sans
+inventer une prémisse ? Exiger une preuve localisée pour toute affirmation
+technique et une rubrique d'incertitudes. Marquer \texttt{UNVERIFIED} les
+hypothèses documentaires encore non éprouvées sur leur cible. Les gabarits du
+section~\ref{light:chap:contrats} servent de contrats de sortie.
+
+Tester le texte effectivement transmis à l'agent, notamment les cibles des renvois produits par un script. Un chemin écrit dans une consigne est une adresse de lecture, pas une simple mention.
+
+\paragraph{ORC-15 --- Gagner l'autonomie sur preuves.}
+Toute délégation d'un type de tâche nouveau commence par un essai borné :
+processus répétitif et mesurable, sans donnée sensible, critères
+d'acceptation, durée et condition d'arrêt écrits avant l'essai. Une tâche qui
+ne s'y prête pas (exploration ouverte, données sensibles) reste suivie par
+l'humain, sans travail sans surveillance ni action sortante, ou passe par un
+essai sur un jeu représentatif assaini que l'humain autorise. Étendre ensuite
+le volume, les permissions, le travail sans surveillance ou les actions
+sortantes une marche à la fois : l'humain décide chaque marche, dans un
+périmètre écrit, sur les preuves de l'essai et non sur l'impression qu'il
+laisse ; les preuves seules n'autorisent rien. Jusque-là, une action sortante
+non couverte reste préparée en pause (\mbox{CTR-02}). Avant chaque marche,
+auditer la couche du dessous (\mbox{ORC-08}).
+

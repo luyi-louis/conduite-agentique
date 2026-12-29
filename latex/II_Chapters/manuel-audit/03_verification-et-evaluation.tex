@@ -1,0 +1,744 @@
+\section{Vérification et évaluation}
+
+\subsection{Étape 5 -- Rejouer les contrôles existants}
+
+\begin{methode}
+\methodetag{verification}{Exécuter les contrôles avant de les croire}
+\label{box:d428c236a242}
+Une architecture documentée n'est pas forcément une architecture valide. Il faut
+exécuter les contrôles\index{rejouer les contrôles} disponibles et noter leur portée exacte. Un test qui passe
+ne prouve que ce qu'il couvre.
+
+
+Lancé sur le poste de développement, un essai de portabilité\index{portabilité}
+peut lui emprunter ce que la cible n'aura pas. Un essai qui qualifie un
+livrable publie l'origine de chaque ressource chargée (interpréteur,
+bibliothèques, chemins de recherche, bibliothèques natives) et échoue si l'une
+vient du poste ; relancé avec l'environnement du poste, il doit échouer : c'est
+son témoin. Dans un cas réel, ce témoin a nommé treize ressources venues du
+poste, quand la première version du contrôle n'en voyait que six.
+La méthode recommandée est :
+
+\begin{enumerate}
+    \item lister les tests et scripts de vérification ;
+    \item les exécuter sans modifier les sources ;
+    \item conserver les résultats utiles ;
+    \item distinguer échec réel, dépendance absente et périmètre non couvert ;
+    \item noter les contrôles manquants.
+\end{enumerate}
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+Les commandes de l'extrait~\ref{lst:etat-reel}, lancées depuis le dossier de l'application, ont servi
+à établir l'état réel du projet.
+
+\begin{lstlisting}[language=bash, label={lst:etat-reel}, caption={Lire l'état réel du projet.}]
+rg --files ..
+ls -la
+sed -n '1,220p' transporteurs.html
+sed -n '521,980p' transporteurs.html
+rg -n "<script|function |innerHTML|fetch|eval|localStorage" transporteurs.html
+\end{lstlisting}
+
+Les scripts de validation ont ensuite été exécutés (extrait~\ref{lst:trois-controles}) :
+
+\begin{lstlisting}[language=bash, label={lst:trois-controles}, caption={Les trois contrôles de validation.}]
+.venv/bin/python scripts/verifier_csv.py
+.venv/bin/python scripts/verifier_comparaison.py
+.venv/bin/python sandbox/tester_page.py
+\end{lstlisting}
+
+Les dépendances nécessaires aux contrôles complets ont été installées dans un
+environnement virtuel local, \texttt{.venv/}, ignoré par Git :
+\texttt{dukpy} pour rejouer le JavaScript de la page, \texttt{PyMuPDF} pour
+exécuter l'extraction du PDF de A, et \texttt{openpyxl} pour les classeurs. Les trois
+contrôles passent désormais.
+
+La chaîne de traitement complète a aussi été rejouée après correction (extrait~\ref{lst:chaine-complete}) :
+
+\begin{lstlisting}[language=bash, label={lst:chaine-complete}, caption={La chaîne de traitement complète.}]
+.venv/bin/python scripts/extract_a.py
+.venv/bin/python scripts/build_carte_data.py
+.venv/bin/python scripts/build_tarifs_data.py
+.venv/bin/python scripts/build_html_zones.py
+\end{lstlisting}
+
+La passe suivante a ajouté des contrôles de cohérence plus proches du métier (extrait~\ref{lst:coherence-metier}) :
+
+\begin{lstlisting}[language=bash, label={lst:coherence-metier}, caption={Les contrôles de cohérence métier.}]
+.venv/bin/python scripts/build_correspondance.py
+.venv/bin/python sandbox/inspect_zones.py
+.venv/bin/python sandbox/inspect_comparaison.py
+\end{lstlisting}
+
+Ces contrôles ont confirmé la reconstruction des \texttt{30} correspondances
+pays, l'absence de divergence sur les \texttt{210} valeurs comparées avec le
+CSV de référence, et l'absence de problème géométrique sur la carte. Ils ont
+aussi fait ressortir les points qui restent des décisions métier : pays à
+plusieurs entrées chez B, zones postales, variantes du Royaume-Uni, poids volumétrique
+non appliqué et délais non comparés.
+
+
+\begin{avertissement}
+\regletag{verification}{Une garde de forme ne prouve pas l'effet}
+\label{box:441fd1c87661}
+Une garde qui contrôle la forme d'un livrable\index{garde de forme} --- ses
+noms, sa disposition, son inventaire, le code de retour de l'outil qui l'a
+produit --- ne prouve pas ce que le livrable fait : un contenu complet et bien
+rangé peut encore ne pas marcher. La preuve d'un effet se prend en exécutant
+l'artefact livré, chez son consommateur réel : le paquet publié s'importe dans
+un processus neuf où il est seul sur le chemin d'import ; le document modifié
+s'ouvre dans l'application qui le met en page ; la sortie d'un programme
+externe se compare à celle d'une référence passée par le même programme, et non
+à son code de sortie. Quand un faux succès\index{faux succès} est établi,
+l'audit dit quelle porte en aval l'attrape, ou qu'aucune ne le fait, et il
+nomme à part les chemins chargés à la demande, que les contrôles de
+construction sautent.
+
+Deux cas réels. Un empaqueteur a accepté un paquet réduit à des modules de
+réexportation : tous les noms attendus étaient là, la construction a annoncé
+un succès, et le premier import a échoué sur la dépendance que le paquet ne
+livrait plus. Une porte de conformité validait une navette sur son titre et
+quelques sous-chaînes d'en-tête : une réponse vide de toutes les obligations du
+protocole passait. Pour un texte, l'effet attendu est son contrat : il se
+déclare, et un consommateur froid le relit (annexe,
+\S\ref{sec:annexe-anti-consensus}, règle « Valider le contrat, pas l'historique
+des bogues »).
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{verification}{Un test modifié avec le code qu'il garde change le contrat}
+\label{box:87e081549283}
+Quand un changement touche à la fois le code et les tests qui le
+surveillent\index{test modifié}, le changement apporté aux tests se lit avant
+de rejouer la suite : il ne retouche pas des détails, il modifie le contrat que ces tests
+gardent. Chaque cas retiré ou remplacé est nommé, justifié par écrit, et
+remplacé par un cas au moins aussi strict --- sinon la suite passe parce
+qu'elle ne vérifie plus ce qu'elle promettait. Corriger un test faux reste
+légitime : la correction se déclare alors comme un changement de contrat, pas
+comme un détail du correctif. Dans un cas réel, un test dont le nom promettait
+des codes de sortie inchangés a été édité par le changement même qu'il
+surveillait ; son seul cas d'option invalide a été remplacé, et les autres
+valeurs de l'option ont cessé d'être refusées sans que rien ne rougisse.
+\end{avertissement}
+
+\subsection{Étape 6 -- Évaluer avec des critères stables}
+
+\begin{methode}
+\methodetag{identite}{Évaluer avec des critères stables}
+\label{box:262f4bac97f3}
+Une démarche générale doit utiliser des critères stables\index{critères stables}, indépendants du
+langage ou du cadre applicatif (\emph{framework}). Dans ce premier cas, six critères ont été retenus.
+
+\end{methode}
+
+\begin{methode}
+\methodetag{identite}{Mesurer une norme de forme sur sa référence}
+\label{box:dd4440f25eca}
+Un critère de forme --- en-tête, nommage, disposition --- n'est souvent écrit
+que dans un corpus de référence : un projet désigné, « le format des
+voisins »\index{norme de forme}. Chaque élément se compte alors sur toute la
+référence, avant de juger quoi que ce soit. Le noyau exigé est ce que presque
+toute la référence porte ; une coupure naturelle, comme le plus grand écart
+entre deux fréquences successives, évite un seuil choisi à la main. Le reste
+est rapporté, pas exigé, et la coupure se relit : dans une référence à deux
+générations, elle doit séparer le noyau des options, pas une génération de
+l'autre. Un texte qui décrit la norme sans l'avoir fixée sert à nommer les
+éléments, pas à les choisir. Dans un audit d'en-têtes, treize éléments portés
+par 86 à 97\% des 116~fichiers de référence formaient le noyau, et le suivant
+tombait à 48\% ; le gabarit écrit par un autre projet exigeait quatre
+sections que moins de la moitié de la référence portait, dont deux ne
+figuraient que dans trois fichiers pour l'une, dans un seul pour l'autre.
+\end{methode}
+
+\subsubsection{Cohérence du flux de données}
+
+La chaîne de traitement devait permettre de comprendre quelle donnée vient de quelle source,
+comment elle est transformée, puis où elle est consommée. Le flux observé est
+cohérent\index{flux de données} : les extractions produisent des CSV, les générateurs produisent des
+fichiers JavaScript, et la page ne relit pas directement les PDF ou XLSX.
+
+\subsubsection{Centralisation des règles métier}
+
+Une attention particulière a été portée à la duplication des règles tarifaires\index{centralisation des règles métier}.
+Le point favorable est que le générateur de tarifs importe \texttt{comparer.py}.
+La page miroirise toutefois une partie de la logique
+(\texttt{palierSuperieur}, \texttt{prixFinal}), ce qui impose une validation
+croisée\index{recoupement}. Cette validation existe dans \texttt{verifier\_comparaison.py}.
+
+\subsubsection{Traçabilité des choix manuels}
+
+Les correspondances pays, les préférences territoriales et les exceptions
+postalement spécifiques ont été traitées comme des décisions métier\index{traçabilité des choix manuels}. Elles sont
+documentées dans les scripts, ce qui est positif, mais elles restent prioritaires
+pour l'audit détaillé.
+
+\subsubsection{Dégradation contrôlée}
+
+La page doit rester exploitable si \texttt{tarifs.js} est absent. Ce comportement\index{dégradation contrôlée}
+est prévu : le mode Tarifs est masqué, tandis que le mode Zones demeure
+disponible.
+
+\subsubsection{Confidentialité}
+
+Le risque de fuite\index{confidentialité} a été évalué au niveau architecture. Les fichiers CSV, XLSX
+et PDF sont déjà couverts par les règles générales d'ignore, et les fichiers
+\texttt{.js} générés sont explicitement bloqués par le \texttt{.gitignore} du
+dossier parent.
+Le point restant est le HTML lui-même, qui contient encore des références
+contractuelles visibles.
+
+
+
+Le critère vaut aussi pour le rapport de l'audit, qui ne recopie aucune valeur
+confidentielle, pas même celles qu'un contrôle refuse. Il en publie la forme
+masquée\index{forme masquée} --- chaque chiffre devient \texttt{9}, chaque
+lettre \texttt{A} --- et le compte. La forme suffit souvent à trancher entre
+valeur absente, valeur de remplacement et variante de format, donc entre
+corriger la donnée et élargir le code : dans un cas réel, vingt et un libellés
+sans référence reconnue se sont révélés quinze vides et six commençant par
+« \# » suivi de lettres --- un défaut de la donnée, pas de l'expression
+régulière. Longueur et ponctuation restent des indices : une forme qui
+suffirait à désigner une valeur se tronque, ou seul son compte se publie.
+\subsubsection{Testabilité}
+
+La présence de contrôles dédiés\index{testabilité} est un point fort. Les tests couvrent les CSV,
+les calculs de comparaison et la cohérence entre classeur et \texttt{tarifs.js}.
+Le test de page a été rejoué avec \texttt{dukpy} : initialisation, mode Zones,
+recherche, bascule Tarifs, devis de référence, paliers, bornes, filtre
+\textit{moins cher}, dégradation sans \texttt{tarifs.js} et recherche hostile
+échappée passent. Une relecture croisée a ensuite ajouté un cas plus fin :
+l'aller-retour de l'attribut \texttt{data-pays} pour un libellé contenant une
+apostrophe.
+
+\subsubsection{Sécurité des sorties}
+
+Une revue d'architecture doit distinguer deux risques proches mais différents :
+la donnée mal calculée et la donnée dangereusement rendue. Dans le cas d'étude,
+les fichiers \texttt{.js} générés sont chargés par \texttt{<script src>}. Ils
+doivent donc être considérés comme une frontière d'intégrité\index{frontière d'intégrité} forte, même s'ils
+ne viennent pas d'un utilisateur final.
+
+La correction appliquée suit trois principes réutilisables :
+
+\begin{itemize}
+    \item échapper les valeurs au dernier moment\index{échappement contextuel}, selon le contexte de sortie
+    réel : HTML, attribut ou JavaScript généré ;
+    \item éviter de construire des sélecteurs ou requêtes à partir de données
+    métier lorsque la comparaison directe d'attributs suffit ;
+    \item corriger le générateur, pas seulement l'artefact généré, afin que la
+    prochaine génération ne réintroduise pas la faille.
+\end{itemize}
+
+Dans l'exemple, cela s'est traduit par une fonction utilitaire (\emph{helper})
+d'échappement HTML côté page,
+la suppression du sélecteur CSS dynamique fondé sur \texttt{data-pays}, et une
+fonction commune de sérialisation, \path{scripts/js_out.py}, côté générateurs.
+Un test \texttt{dukpy} injecte désormais une recherche de type
+\texttt{<b>Allemagne</b>} et vérifie qu'elle ne crée pas de balise dans le DOM.
+Un second test contrôle le cas \texttt{Côte d'Ivoire} : l'apostrophe est
+échappée dans l'attribut HTML, relue décodée comme dans un navigateur, et le
+clic sur la ligne sélectionne bien le pays attendu.
+
+La factorisation de la fonction \texttt{js\_data()} est volontairement petite. Elle
+évite que trois générateurs appliquent chacun leur variante d'une même règle de
+sortie. Les caractères \texttt{<}, \texttt{>} et \texttt{\&} ne sont pas présents
+dans les données générées actuelles ; leur neutralisation est donc préventive.
+Les séparateurs Unicode \texttt{U+2028} et \texttt{U+2029}, eux, restent un vrai
+risque pour du JavaScript évalué par des moteurs ES5.
+
+\subsubsection{Exactitude métier et robustesse}
+
+L'architecture n'est pas validée seulement parce que la page s'ouvre.\index{exactitude métier} Elle doit
+aussi préserver les correspondances centrales entre sources, données générées et
+interface. La passe de robustesse a donc comparé les zones consommées par la
+page avec la correspondance de référence et inspecté le classeur de synthèse.
+
+Les résultats utiles sont :
+
+\begin{itemize}
+    \item \texttt{30} lignes de correspondance reconstruites et appariées ;
+    \item \texttt{210} valeurs comparées sans divergence ;
+    \item \texttt{220} destinations dans le tableau, dont \texttt{160} tracées sur la
+    carte ;
+    \item \texttt{20} requêtes de recherche de référence sans échec ;
+    \item \texttt{220} lignes de tableau adressables par le DOM simulé ;
+    \item \texttt{5} bascules tarifaires à l'import documentées dans le classeur.
+\end{itemize}
+
+Le contrôle a aussi confirmé un défaut d'information : le panneau tarifaire
+affichait seulement la surcharge carburant de A alors que le calcul prévoit un
+taux par transporteur. La note affiche maintenant les deux taux. C'est un bon
+exemple de faille d'architecture légère : le calcul était correct, mais la
+sortie pouvait induire une mauvaise décision future.
+
+\subsubsection{Revue des extracteurs PDF/XLSX}
+
+La revue ligne par ligne des extracteurs (en anglais \emph{parsers})\index{revue des extracteurs}
+doit chercher une classe de défauts
+différente de la revue DOM : ici, le risque principal est une donnée générée
+plausible mais fausse. Un extracteur de document commercial ne doit donc pas
+seulement produire un fichier ; il doit aussi rendre explicites les invariants
+qui prouvent que la source a encore la forme attendue.
+
+La méthode appliquée est réutilisable :
+
+\begin{itemize}
+    \item identifier les hypothèses de structure : pages PDF attendues, colonnes
+    de tableau, lignes d'en-tête, nombre de zones, nombre d'onglets ;
+    \item distinguer les valeurs calculées, les valeurs rejetées et les valeurs
+    simplement annexes ;
+    \item transformer les volumes observés en invariants exécutables\index{invariants exécutables} près de
+    l'extracteur, pas seulement dans un rapport manuel ;
+    \item contrôler les sorties textuelles annexes, car un libellé faux peut
+    induire une mauvaise interprétation même s'il ne change aucun calcul ;
+    \item faire échouer bruyamment la chaîne de traitement lorsqu'une source change de forme.
+\end{itemize}
+
+Dans le cas d'étude, deux extracteurs sources ont été revus. L'extracteur de A
+reconstruit les tarifs depuis les coordonnées PyMuPDF et protège déjà plusieurs
+pièges : en-têtes interprétés comme prix, titres contenant des nombres,
+suppléments au kilo confondus avec des tarifs d'envoi, et milliers séparés par
+une espace. L'extracteur de B lit les classeurs avec \texttt{openpyxl}, retrouve les
+en-têtes par contenu, puis extrait les cellules de prix par colonne de zone.
+
+La correction utile a d'abord porté sur les surcharges de A. Le fichier
+\texttt{a\_surcharges.csv} n'alimente pas le calcul tarifaire, mais certains
+montants étaient associés à des phrases descriptives au lieu du nom du
+supplément. L'extracteur utilise maintenant un découpage local autour du mécanisme
+et du montant, complété par des corrections explicites lorsque le PDF mélange
+nom et description sur une même ligne. Un contrôle dans
+\texttt{verifier\_csv.py} rejette désormais les libellés manifestement
+descriptifs ou non extraits.
+
+La relecture croisée a ensuite mis en évidence un autre type de défaut : les
+règles qui ne sont pas des montants fixes en euros étaient invisibles. C'est le
+cas de la surcharge carburant de A, indiquée comme variable et renvoyée au site
+du transporteur, et du poids volumétrique, dont le diviseur \texttt{5000} est présent dans
+le document tarifaire. Ces informations sont maintenant extraites dans un fichier
+séparé, \texttt{a\_parametres.csv}, afin de ne pas mélanger des paramètres
+variables ou dimensionnels avec des prix fixes.
+
+Les invariants ajoutés rendent la passe reproductible : \texttt{6000} prix et
+\texttt{1500} lignes de zones pour B, \texttt{1400} prix et \texttt{480} lignes
+de zones consolidées pour A. Côté A, les zones attendues sont également
+contrôlées par service : \texttt{220} lignes pour l'express, \texttt{215}
+pour les pays tiers avant consolidation et \texttt{45} pour le service économique.
+Les contrôles vérifient aussi que le diviseur volumétrique de A reste égal à
+\texttt{5000} et que la surcharge carburant est explicitement marquée comme taux
+variable à consulter.
+
+La limite restante est volontairement déclarée : les surcharges de A restent une
+extraction annexe de montants \texttt{EUR} isolés. Les mécanismes plus complexes
+avec pourcentage, minimum de perception ou montant composé doivent être placés
+dans un modèle structuré dédié avant toute utilisation dans un calcul
+automatique.
+
+\subsubsection{Revue des règles de correspondance}
+
+Les règles de correspondance (\emph{mappings})\index{règles de correspondance} sont souvent plus
+risquées que les calculs : elles paraissent administratives, mais une mauvaise correspondance peut déplacer tout un pays vers
+une mauvaise grille. La méthode suivie consiste à auditer les jointures comme des
+décisions métier, pas comme de simples conversions de libellés.
+
+La démarche réutilisable est la suivante :
+
+\begin{itemize}
+    \item identifier la clé de vérité\index{clé de vérité} utilisée pour joindre les sources ;
+    \item lister tous les cas où une clé source correspond à plusieurs lignes ;
+    \item séparer les doublons sans effet, où toutes les lignes portent la même
+    valeur, des divergences réelles ;
+    \item réduire ces divergences au périmètre effectivement utilisé par
+    l'application ;
+    \item centraliser l'arbitrage dans une fonction commune ;
+    \item documenter les situations où l'arbitrage par défaut devient faux.
+\end{itemize}
+
+Dans le cas d'étude, la jointure entre A et B ne repose pas sur les noms libres des
+pays, mais sur des codes ISO et une table explicite des libellés de A. C'est sain :
+les transporteurs n'emploient pas toujours les mêmes noms. La revue a confirmé
+\texttt{165} libellés de A rattachés à un code ISO pour la table et la carte, les
+autres restant affichés dans le tableau lorsqu'ils ne possèdent pas de géométrie
+cartographique exploitable.
+
+Côté B, \texttt{40} clés \texttt{(pays, service, sens)} du périmètre affiché
+contiennent plusieurs lignes. Les divergences réellement utiles se concentrent
+sur quelques pays, comme l'Espagne, la Grande-Bretagne et le Portugal.
+Sur la donnée consommée par la page, \texttt{9} divergences exigent un
+arbitrage ; sur les pays du classeur de comparaison, \texttt{8} divergences
+exigent un arbitrage. Le contrôle croisé reste vert : \texttt{210} valeurs
+comparées entre page/carte et correspondance, \texttt{0} divergence.
+
+La correction de structure a été de déplacer le choix multi-zones de B dans un
+module commun dédié, utilisé à la fois par la correspondance et par la carte.
+Les choix actuels sont explicitement ceux d'un
+flux pays par défaut : Espagne continentale, Portugal continental et Angleterre comme substitut de la
+Grande-Bretagne. Cette règle est cohérente pour une comparaison pays standard,
+mais elle serait fausse pour une demande visant explicitement Ceuta, Melilla,
+les Açores, Madère ou l'Irlande du Nord.
+
+La conclusion méthodologique est simple : dès qu'un outil devient opérationnel,
+un unique champ pays ne suffit plus. Il faut alors représenter l'arbitrage dans
+l'interface par une sélection de territoire ou de code postal, plutôt que cacher
+ce choix dans le générateur.
+
+\subsubsection{Paramètres de calcul non exprimés en montant}
+
+Une règle tarifaire n'est pas toujours un prix. Certaines prennent la forme
+d'un \emph{paramètre} : un diviseur, un pourcentage, un seuil. Un extracteur
+qui ne retient que les lignes libellées en euros les fait disparaître sans
+bruit, et l'absence se lit ensuite comme une limite du produit alors qu'elle
+n'est qu'une limite de la lecture.
+
+C'est ce qui s'était produit ici pour le \textbf{poids volumétrique}.
+
+\subsubsection{Le principe}
+
+Un transporteur ne facture pas la masse du colis mais son \emph{poids taxable}\index{poids taxable},
+défini comme le plus élevé de deux grandeurs :
+
+\begin{equation}
+  \text{poids taxable} \;=\; \max\!\left(
+    \text{poids réel},\;
+    \frac{L \times l \times H\ [\mathrm{cm^3}]}{D\ [\mathrm{cm^3/kg}]}
+  \right)
+  \label{eq:poids-taxable}
+\end{equation}
+
+Le diviseur\index{diviseur volumétrique} $D$ n'est pas une constante physique : c'est \textbf{l'inverse
+d'une densité minimale facturable}. Il se lit donc plus clairement retourné,
+comme au tableau \ref{tab:diviseur-densite}.
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{rll}
+\toprule
+\textbf{Diviseur} & \textbf{Équivaut à} & \textbf{Densité seuil} \\
+\midrule
+\diviseur{1000} & 1 kg par litre    & 1000 kg/m$^3$ \\
+\diviseur{3000} & 1 kg par 3 litres & 333 kg/m$^3$ \\
+\diviseur{5000} & 1 kg par 5 litres & 200 kg/m$^3$ \\
+\diviseur{6000} & 1 kg par 6 litres & 167 kg/m$^3$ \\
+\bottomrule
+\end{tabular}
+\caption{Lecture d'un diviseur volumétrique. Chaque valeur équivaut à une
+densité seuil : un colis \emph{moins} dense que le seuil est facturé au
+volume, un colis \emph{plus} dense au poids réel. Un diviseur plus petit
+signifie un seuil plus haut, donc une facturation au volume plus fréquente.}
+\label{tab:diviseur-densite}
+\end{table}
+
+La raison d'être du seuil est double. Un véhicule possède deux limites, une en
+masse et une en volume ; leur rapport donne la densité à laquelle il sature les
+deux simultanément. En dessous, c'est la place occupée qui coûte, pas la masse.
+Le chiffre agrège en outre la composition du fret du transporteur, le coût de
+manutention lié au volume et une part de politique tarifaire : abaisser le
+diviseur de 6000 à 5000 majore de 20\% tout le fret léger sans modifier un seul
+prix affiché.
+
+\subsubsection{Le mode compte autant que le transporteur}
+
+Un même transporteur applique plusieurs diviseurs, un par produit. B, par
+exemple, en a deux : \diviseur{6000} pour le fret et \diviseur{5000} pour l'express. Lire
+le mauvais mode est une erreur silencieuse, car les deux valeurs sont également
+plausibles.
+
+Son ampleur a été mesurée plutôt que supposée, sur un colis représentatif :
+40 $\times$ 30 $\times$ 30 cm pour 3 kg réels, soit 36 000 cm$^3$. Ce colis pèse
+7,2 kg volumétriques sous \diviseur{5000} et 6,0 kg sous \diviseur{6000} --- dans les deux cas
+au-dessus des 3 kg réels, donc c'est bien le volume qui est facturé, et l'écart
+entre les deux hypothèses vaut un à deux paliers de grille. Le tableau
+\ref{tab:diviseur-sensibilite} donne le résultat.
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{\textbf{B à \diviseur{5000}}}
+     & \multicolumn{2}{c}{\textbf{B à \diviseur{6000}}} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Comparaison} & \textbf{Sens} & \textbf{Comparables}
+  & \textbf{A} & \textbf{B} & \textbf{A} & \textbf{B}
+  & \textbf{Bascules} \\
+\midrule
+Express international & Export & 120 & 114 & 6  & 113 & 7   & 1 \\
+Express international & Import & 120 & 101 & 19 & 88  & 32  & 13 \\
+Express économique    & Export & 150 & 144 & 6  & 142 & 8   & 2 \\
+Express économique    & Import & 150 & 128 & 22 & 50  & 100 & \textbf{78} \\
+Routier européen      & Export & 20  & 20  & 0  & 20  & 0   & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Sensibilité du verdict au diviseur volumétrique de B (chiffres inventés). Le diviseur de A
+vaut \diviseur{5000} dans les deux hypothèses ; \emph{seul celui de B varie}.
+\textbf{Comparables} compte les destinations où les deux transporteurs cotent,
+seules celles-là pouvant produire un verdict. \textbf{A} et \textbf{B}
+comptent, à l'intérieur de ce total, les destinations remportées par chacun ;
+les deux colonnes d'une hypothèse s'additionnent donc à \textbf{Comparables}.
+\textbf{Bascules} compte les destinations qui changent de gagnant entre les
+deux hypothèses.}
+\label{tab:diviseur-sensibilite}
+\end{table}
+
+La lecture tient en deux lignes. À l'export, passer de \diviseur{5000} à \diviseur{6000} ne
+déplace au plus que deux destinations : A y gagne avec une marge telle
+qu'alourdir ou alléger le colis de B ne renverse presque rien. À l'import en express
+économique, en revanche, B passe de 22 destinations gagnées à 100 :
+\textbf{78 verdicts sur 150 s'inversent}. Un paramètre absent de l'interface
+pilotait donc la majorité des conclusions, et l'erreur aurait été silencieuse
+puisque les deux valeurs sont également plausibles.
+
+\subsubsection{Statut d'un paramètre : trois états, pas deux}
+
+L'enseignement transposable est qu'un paramètre de calcul ne se réduit pas à
+« connu » ou « inconnu ». Il possède trois attributs distincts, qui doivent
+voyager ensemble jusqu'à l'interface :
+
+\begin{itemize}
+  \item sa \textbf{valeur} ;
+  \item sa \textbf{source} : quel document, quelle page, quel produit ;
+  \item son \textbf{opposabilité}\index{opposabilité} : figure-t-il au contrat, ou seulement sur un
+        site public ?
+\end{itemize}
+
+Une valeur juste mais non contractuelle n'a pas le même statut qu'une clause
+négociée, et l'interface doit le dire. Dans le cas d'étude, cela se traduit par
+trois dictionnaires parallèles plutôt qu'un seul, un contrôle qui échoue si le
+statut est promu sans preuve, et une mention affichée à côté de chaque devis.
+
+\begin{attention}
+\attentiontag{verification}{Une valeur exacte n'est pas automatiquement opposable}
+\label{box:7a4c8e090ace}
+Une valeur numérique correcte n'a pas la même validité contractuelle selon
+sa source~: relevée sur un site public, un calculateur en ligne, ou un
+document non contractuel, elle reste un ordre de grandeur tant qu'elle
+n'est pas confirmée par la partie qui s'en trouverait engagée. Un audit
+qui ne distingue pas l'exactitude de l'opposabilité risque de présenter
+un résultat provisoire comme définitif.
+\end{attention}
+
+\paragraph{Application au cas d'étude.}
+Les valeurs retenues dans le cas d'étude ne sont pas toutes opposables :
+
+\begin{itemize}
+  \item \textbf{Diviseur volumétrique de B (\diviseur{5000}).} Relevé sur un calculateur
+        public, qui n'engage personne. Il est cohérent avec la pratique du marché et
+        avec le diviseur de A, mais il reste \textbf{à faire confirmer par B}.
+  \item \textbf{Surcharge carburant de A.} Aucun document contractuel ne la
+        chiffre, et le transporteur n'en publie pas davantage la formule : le
+        barème renvoie au site. Elle est donc à relever à la main avant tout
+        chiffrage engageant, et c'est aujourd'hui la seule pièce manquante ---
+        voir \ref{sec:perissable}.
+  \item \textbf{Surcharge carburant de B.} Publiée et révisée chaque semaine,
+        avec deux indices distincts selon le mode. Un chiffrage figé se périme
+        en sept jours ; elle est désormais recalculée plutôt que relevée, par
+        le mécanisme décrit en \ref{sec:perissable}.
+\end{itemize}
+
+Tant que ces trois points ne sont pas tranchés auprès des transporteurs, les
+prix produits restent des \emph{ordres de grandeur comparatifs}, pas des devis.
+
+\subsubsection{Paramètres périssables : recalculer plutôt que relever}
+\label{sec:perissable}
+
+Le diviseur volumétrique était invisible. Le paramètre traité ici est visible
+mais \emph{périssable}\index{paramètre périssable} : il est révisé chaque semaine. Un chiffre juste au
+moment de l'audit y devient faux sept jours plus tard, sans que rien ne
+change à l'écran.
+
+C'est le cas de la \textbf{surcharge carburant}\index{surcharge carburant}, qui ajoute ici 21 à 36~\% au prix du
+transport --- davantage que la plupart des écarts que l'audit cherche à
+mesurer.
+
+\subsubsection{La donnée n'est pas accessible, la règle l'est}
+
+La demande initiale était de relever le taux sur le site du transporteur à
+chaque lancement de l'outil. Trois obstacles, dans l'ordre où on les
+rencontre :
+
+\begin{itemize}
+  \item une page ouverte en \lstinline|file://| ne peut émettre aucune requête
+        sortante, la politique CORS du navigateur les bloquant toutes ;
+  \item la page du transporteur est une coquille : le HTML ne porte que les
+        intitulés de colonnes, les chiffres arrivent par JavaScript, et le site
+        est protégé contre les robots ;
+  \item même réussi, ce serait une dépendance à une page tierce remaniable sans
+        préavis, pour un chiffre qui pèse autant sur le prix.
+\end{itemize}
+
+Le retournement tient en une observation : \textbf{le transporteur publie mieux
+que le taux, il publie la règle qui le produit} --- indice de référence,
+décalage temporel, barème par tranches. Et cette règle porte sur des indices
+publics, servis en clair et sans clé.
+
+On ne relève donc pas le taux, \textbf{on le recalcule}. La page du
+transporteur redevient ce qu'elle doit être, une référence de contrôle, et non
+une dépendance de production. Le tableau \ref{tab:carburant-baremes} donne les
+deux barèmes reconstitués.
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Routier} & \textbf{Aérien} \\
+\midrule
+Indice        & gazole routier            & kérosène \\
+Source        & un organisme public       & un autre organisme public \\
+Agrégat       & \textbf{moyenne d'un groupe de pays} & un lieu de référence \\
+Unité         & prix au volume            & prix au volume, autre monnaie \\
+Semaine lue   & \multicolumn{2}{l}{une semaine antérieure, différente selon le mode} \\
+Arrondi       & aucun                     & au cent \\
+Ancre         & 1\,500 $\rightarrow$ 21,00\% & 2,40 $\rightarrow$ 33,00\% \\
+Pas           & $+20 \rightarrow +0{,}30\%$ & $+0{,}04 \rightarrow +0{,}20\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Les deux barèmes reconstitués (chiffres inventés). Un même transporteur applique deux
+indices distincts, parce que le routier et l'aérien ne brûlent pas le même
+carburant ; l'écart entre les deux taux dépasse dix points. Rien dans
+l'interface d'origine ne le laissait voir.}
+\label{tab:carburant-baremes}
+\end{table}
+
+Deux des huit lignes de ce tableau ne se déduisent pas du texte publié, et
+elles ont été tranchées par l'essai plutôt que par le bon sens.
+
+\textbf{L'agrégat.} Le transporteur écrit « le prix public du
+gazole », sans dire lequel des trois agrégats
+publiés. Rejoué sur les treize semaines connues : \textbf{premier groupe de pays 12/13},
+second groupe 0/13, moyenne nationale 0/13. Cette dernière, qui semblait le choix
+naturel, en est éloignée de 1,5 point.
+
+\textbf{L'arrondi.} Le transporteur écrit la même phrase --- « arrondi au cent »
+--- pour les deux barèmes. Appliquée au gazole, elle revient à arrondir à
+la dizaine, soit une \emph{demi-marche} du barème : trois semaines sur
+treize franchissent alors une borne, et le score tombe de 12/13 à 9/13. Le
+chiffre brut est donc conservé du côté routier, et le code dit pourquoi ---
+sans quoi un relecteur « corrigera » l'oubli.
+
+\subsubsection{Le contrôle, et les écarts qu'on ne lisse pas}
+
+Un modèle qui reconstitue un chiffre contractuel doit prouver qu'il le
+reconstitue. Les treize semaines d'historique publiées par le transporteur sont
+figées dans le code avec les deux indices qui les ont produites, et le barème
+est rejoué dessus \emph{hors ligne} : le contrôle tourne sans réseau et échoue
+le jour où les tranches sont révisées. Tableau \ref{tab:carburant-controle}.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{lrrr@{\hspace{2em}}rrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Routier}} & \multicolumn{3}{c}{\textbf{Aérien}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Semaine} & \textbf{Indice} & \textbf{Calculé} & \textbf{Publié}
+ & \textbf{Indice} & \textbf{Calculé} & \textbf{Publié} \\
+\midrule
+1 & 1649,7 & 23,10 & 23,10 & 2,762 & 34,80 & 34,80 \\
+2 & 1669,6 & 23,40 & 23,40 & 2,985 & 35,80 & 35,80 \\
+3 & 1605,4 & 22,50 & 22,50 & 2,960 & 35,80 & 35,80 \\
+4 & 1584,9 & 22,20 & 22,20 & 2,854 & 35,20 & 35,20 \\
+5 & 1637,7 & 22,80 & 22,80 & 3,087 & 36,40 & 36,40 \\
+6 & 1680,2 & \textbf{23,70} & \textbf{23,40} & 3,047 & 36,20 & 36,20 \\
+7 & 1732,3 & 24,30 & 24,30 & 2,849 & 35,20 & 35,20 \\
+8 & 1730,9 & 24,30 & 24,30 & 2,834 & 35,00 & 35,00 \\
+9 & 1671,2 & 23,40 & 23,40 & 2,861 & \textbf{35,20} & \textbf{34,80} \\
+10 & 1653,9 & 23,10 & 23,10 & 2,795 & 34,80 & 34,80 \\
+11 & 1598,1 & 22,20 & 22,20 & 2,879 & 35,40 & 35,40 \\
+12 & 1547,0 & 21,60 & 21,60 & 2,646 & 34,20 & 34,20 \\
+13 & 1598,5 & 22,20 & 22,20 & 2,551 & 33,60 & 33,60 \\
+\bottomrule
+\end{tabular}
+\caption{Reconstitution des treize semaines publiées, à partir des seuls
+indices publics (chiffres inventés ; la semaine 1 est la plus récente). Taux en pourcentage ; chaque indice dans l'unité de sa source.
+Douze sur treize retombent au centième de chaque côté. Les deux écarts, en
+gras, sont expliqués dans le texte.}
+\label{tab:carburant-controle}
+\end{table}
+
+Les deux écarts \emph{ne sont pas absorbés par une tolérance numérique}. Une
+règle du type « à une marche près » serait commode et fausse : elle laisserait
+passer un barème décalé d'une marche partout, c'est-à-dire exactement l'erreur
+qu'on cherche à détecter. Ils sont donc nommés un par un, avec leur cause, et
+le contrôle exige que ce soient exactement ceux-là : même semaine, même barème,
+même valeur calculée et même valeur publiée.
+
+\begin{itemize}
+  \item \textbf{Semaine 6, routier.} L'indice vaut 1\,680,2 EUR, soit
+        20 centimes au-dessus d'une borne de tranche --- 0,012\%. L'organisme
+        republie ses moyennes après coup ; celle de l'époque était
+        vraisemblablement sous 1\,680.
+  \item \textbf{Semaine 9, aérien.} Le taux publié est celui de l'indice de la semaine
+        d'avant, la semaine 10. Le transporteur s'en réserve explicitement le
+        droit quand la publication de l'indice est retardée, et le lundi
+        concerné était férié dans le pays qui le publie.
+\end{itemize}
+
+C'est la différence entre un contrôle et un vernis : le premier nomme ce qu'il
+ne sait pas expliquer, le second l'arrondit.
+
+\subsubsection{L'asymétrie, ou comment une amélioration devient un piège}
+
+Le taux d'un transporteur est désormais connu ; celui de l'autre ne l'est pas,
+et ne le sera pas par un document contractuel. Rien n'aurait été plus naturel
+que d'appliquer le premier et de laisser l'autre à zéro : les deux chiffres
+sont sincères, chacun pris séparément.
+
+Le résultat aurait majoré un côté de 21 à 36~\% et l'autre de rien. Sur un
+dossier où cet autre transporteur remporte déjà 507 comparaisons sur 560, la
+conclusion aurait paru parfaitement crédible --- et n'aurait rien voulu dire.
+\textbf{Un paramètre connu d'un seul côté d'une comparaison ne s'applique pas :
+il se déclare.}
+
+La règle retenue tient en une phrase, écrite une seule fois et transportée
+jusqu'à l'interface plutôt que réévaluée de chaque côté : \emph{la surcharge
+n'est appliquée que si elle est connue des deux côtés}. Tant qu'elle ne l'est
+pas, les prix comparés restent nets, le taux connu n'est affiché qu'à titre
+indicatif, sous un intitulé qui le dit, et le verdict porte visiblement la
+mention « hors surcharge des deux côtés ».
+
+Mieux vaut une comparaison juste entre deux prix incomplets qu'une comparaison
+faussée entre un prix complet et un prix incomplet.
+
+\subsubsection{Périmé n'est pas absent}
+
+Un taux hebdomadaire hérite des trois états déjà rencontrés pour le diviseur,
+mais leur contenu change : \textbf{frais}, \textbf{périmé}, \textbf{absent}.
+
+La distinction qui compte est la seconde. \emph{Un paramètre périmé présenté
+comme courant est plus dangereux qu'un paramètre absent}, parce qu'il ne se
+signale pas : l'interface affiche un nombre, l'utilisateur le lit, et rien
+n'indique qu'il porte sur une autre semaine.
+
+Il en découle une contrainte peu intuitive sur l'implantation : \textbf{la
+fraîcheur\index{fraîcheur d'un paramètre} ne se décide pas quand la donnée est produite, mais quand elle est
+lue}. Un fichier construit lundi et rouvert trois semaines plus tard doit se
+déclarer périmé de lui-même. Ce qui voyage n'est donc pas un état --- « à jour »
+--- mais la \textbf{date d'effet}\index{date d'effet}, à partir de laquelle l'interface recalcule
+l'état à chaque ouverture.
+
+Cela se vérifie, et pas seulement à la lecture du code : le contrôle
+automatisé déplace l'horloge du poste de trois semaines et exige que le même
+fichier, inchangé, se déclare alors périmé. C'est le seul moyen d'éprouver une
+règle de péremption sans attendre.
+
+\subsubsection{Ce qu'on retient, hors du cas d'étude}
+
+\begin{itemize}
+  \item Avant de récupérer une donnée révisée périodiquement, chercher si son
+        producteur en publie la \textbf{règle}. Une règle sur indices publics
+        est plus stable, plus vérifiable et moins fragile qu'une page à
+        moissonner.
+  \item Un modèle reconstitué se \textbf{contrôle contre l'historique publié},
+        hors ligne, et les écarts résiduels se \textbf{nomment} au lieu de se
+        lisser.
+  \item Un paramètre connu d'un seul côté d'une comparaison ne s'applique pas.
+  \item La \textbf{fraîcheur} se calcule à la lecture, jamais à l'écriture.
+  \item Un rafraîchissement automatique ne doit \textbf{jamais bloquer} l'accès
+        à l'outil, et ne doit \textbf{rien télécharger} quand la donnée en cache
+        couvre encore la période courante.
+\end{itemize}
+

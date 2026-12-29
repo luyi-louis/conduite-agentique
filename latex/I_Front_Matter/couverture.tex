@@ -1,0 +1,33 @@
+\begin{titlepage}
+\null
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[anthracite] (current page.south west) rectangle (current page.north east);
+  \coordinate (titre) at ([xshift=5.6cm, yshift=8.4cm]current page.south west);
+  \draw[clair, line width=0.5pt]
+    ([xshift=-0.85cm]titre |- current page.north) -- ([xshift=-0.85cm]titre);
+  \node[anchor=south west, inner sep=0, align=left, text=clair,
+        font=\fontsize{58}{66}\selectfont] at (titre) {Conduite\\agentique};
+\end{tikzpicture}
+\clearpage
+\thispagestyle{empty}
+\null
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=center, inner sep=0, align=center, text width=11.4cm, text=encre, font=\footnotesize]
+    at (current page.center)
+    {\centering\setlength{\parskip}{1em}%
+     {\normalsize\emph{Conduite agentique}}\par
+     Version \manuelversion\\\manueldate\par
+     © 2026 $\ell$ouis\par
+     Licence Apache 2.0\par
+     Ce livre et ses sources peuvent être utilisés, copiés, modifiés et redistribués, y compris dans
+     un cadre commercial, à condition de joindre la licence, de garder les mentions d'origine et de
+     signaler les modifications. Ils sont fournis en l'état, sans garantie d'aucune sorte.\par
+     Le texte de la licence, seul à faire foi, est reproduit à l'annexe~\ref{chap:licence}\\et publié à
+     l'adresse \url{http://www.apache.org/licenses/LICENSE-2.0}.\par
+     Les cas viennent de la pratique~; ceux qui sont dits possibles sont racontés sans lieu ni date,
+     avec des circonstances changées. Aucune entreprise n'est nommée, et les chiffres inventés sont
+     signalés comme tels. Les fichiers cités sous \texttt{records/}, \texttt{plans/} ou \texttt{sandbox-disposable/} sont ceux du dossier
+     de travail, qui n'est pas publié. Les marques et les ouvrages cités restent à leurs titulaires.};
+  \node[anchor=south, inner sep=0] at ([yshift=1.8cm]current page.south) {\serpentin};
+\end{tikzpicture}
+\end{titlepage}

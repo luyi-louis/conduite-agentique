@@ -1,0 +1,45 @@
+\section{Ce que cette campagne n'a pas fait}
+
+Une annexe qui ne publierait que les réussites d'un protocole d'audit serait
+le reproche que ce protocole adresse à son objet. Trois manques, mesurés
+contre la liste de vérification pré-vol de l'annexe~\ref{chap:annexepatrons} (tableau~\ref{tab:manques-audit})~:
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{4.4cm}p{9.8cm}}
+\toprule
+\textbf{Manque} & \textbf{Ce qu'il coûte, et ce qu'il aurait coûté d'y remédier} \\
+\midrule
+\textbf{Aucun type d'agent sans outil d'exécution} (couche~2) &
+Les lots d'analyse disposaient de l'outil d'exécution et n'en étaient retenus
+que par leur consigne --- la couche que le
+\textsection\,\ref{sec:securite} déclare « nécessaire, jamais suffisante ». Le
+guichet est un renfort de la couche~3~: procédural, pas structurel. Coût du
+correctif~: un fichier de définition d'agent. \\
+\textbf{Aucune couche~4} &
+La campagne a tourné sur la machine du banc. Ce n'est pas toujours un choix~;
+c'en était un ici, et il n'a pas été fait. \\
+\textbf{Aucune mesure de consommation} &
+Ni durées, ni jetons, ni coût. C'est l'objet du chapitre~\ref{chap:agent-monitoring},
+et cette campagne n'y a rien apporté --- alors qu'elle employait exactement la
+granularité de modèles par rôle dont l'attention du
+\textsection\,\ref{sec:granularite-modeles} dit qu'elle \emph{n'est pas encore
+mesurée}. L'occasion de fournir le chiffre manquant a été perdue faute d'avoir
+prévu le relevé~: d'où la ligne ajoutée à la liste de vérification pré-vol. \\
+\bottomrule
+\end{tabular}
+\caption{Les trois manques de la campagne d'audit, et pourquoi ce sont les
+trois points \emph{physiques} de la liste de vérification. Le protocole était fort sur
+l'épistémologie et faible sur le matériel --- exactement là où ce livre met sa
+priorité.}
+\label{tab:manques-audit}
+\end{table}
+
+S'y ajoute une omission de méthode~: la \textbf{question anti-singularité} de
+l'annexe~\ref{chap:annexes-audit} --- « quelle est la meilleure raison de
+jeter notre solution actuelle~? » --- n'a pas été posée une seule fois sur le
+protocole lui-même. Le tirage de contre-lecture en remplit une partie de la
+fonction, sur les \emph{résultats}~; jamais sur le plan.
+

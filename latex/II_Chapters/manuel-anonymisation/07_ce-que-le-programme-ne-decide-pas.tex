@@ -1,0 +1,64 @@
+\section{Ce que le programme ne décide pas}
+\label{sec:anon-jugement}
+
+Une copie sans aucune valeur du dictionnaire peut encore désigner son sujet.
+« La pharmacienne du village, mère de triplés »~: ni nom, ni code, et tout le village sait de
+qui l'on parle. C'est la
+combinaison de données ordinaires --- les
+quasi-identifiants\index{quasi-identifiant} --- qui isole, et il en faut peu~:
+quelques notes de films, à peu près datées, ont suffi à retrouver des abonnés
+dans une base publiée sans noms~\cite{narayanan2008}. La
+section~\ref{sec:anon-mesure} compte cet isolement, une fois dit ce que le
+lecteur peut savoir~; le dire reste un jugement. Le risque croît avec ce
+que le lecteur sait déjà, et avec le temps~; une copie diffusée se
+réexamine~\cite[\textsection\,35]{edpb2026anon}. Le tableau~\ref{tab:anon-roles} dit donc qui fait quoi.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Le programme} & \textbf{L'agent} & \textbf{La personne} \\
+\midrule
+cherche, remplace, réécrit, relit, refuse & écrit et éprouve le programme sur des valeurs inventées & choisit la destination et ce qui doit rester lisible \\
+compte et date & lit les comptes, signale une forme douteuse & remplit et approuve le dictionnaire \\
+mesure, attaque, compare au seuil & propose une colonne à élargir & fixe les seuils avant la mesure \\
+signale ce qu'il n'a pas jugé & travaille sur la copie & regarde les images, les nombres, le contexte \\
+garde la preuve & ne voit ni original, ni dictionnaire, ni clé & décide de diffuser \\
+\bottomrule
+\end{tabularx}
+\caption{Qui fait quoi. La dernière ligne ne se délègue pas.}
+\label{tab:anon-roles}
+\end{table}
+
+\begin{avertissement}
+\regletag{perimetre}{Le programme propose une copie, une personne la diffuse}
+\label{box:689ce8bcc16b}
+Le verdict le plus favorable du programme est « aucune valeur connue trouvée
+dans ce que j'ai ouvert ». Avant de diffuser, une personne lit la copie en se
+posant les trois questions du \textsection\,\ref{sec:anon-mots}~: peut-on
+isoler, relier, déduire, avec ce que \emph{ce} lecteur sait déjà~? Une
+diffusion ne se reprend pas~: elle n'est jamais l'effet de bord d'un
+programme, ni d'un agent.
+\end{avertissement}
+
+\begin{methode}
+\methodetag{securite}{Anonymiser un document en sept gestes}
+\label{box:56caca6839c1}
+\begin{enumerate}
+    \item \textbf{Destination}~: qui lira, que doit-il pouvoir suivre, que
+          sait-il déjà.
+    \item \textbf{Dictionnaire}~: valeurs tirées des sources, variantes
+          comprises~; clé propre à la destination.
+    \item \textbf{Inventaire}~: où sont les valeurs, ce qui n'est pas jugé~;
+          rien n'est écrit.
+    \item \textbf{Réécriture} sur une copie~; l'original n'est jamais ouvert en
+          écriture.
+    \item \textbf{Relecture} par le second détecteur, double exécution, rapport.
+    \item \textbf{Jugement} d'une personne sur ce qui reste.
+    \item \textbf{Remise}, sous le nom exact de ce qu'on a fait
+          (règle~\ref{box:4a0a693eaa42}), avec la date et l'empreinte de la copie.
+\end{enumerate}
+\end{methode}
+

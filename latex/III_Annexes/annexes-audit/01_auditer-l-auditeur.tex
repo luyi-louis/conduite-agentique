@@ -1,0 +1,430 @@
+\section{Auditer l'auditeur}
+\label{sec:auditer-lauditeur}
+
+\begin{methode}
+\methodetag{perimetre}{Les trois questions de l'auditeur}
+\label{box:37515307fccb}
+Un manuel d'audit traduit en outil devient lui-même un objet à auditer. L'outil
+hérite des mêmes questions que le code qu'il examine : quel est son périmètre,
+que fait-il de ce qu'il ne sait pas lire, et son verdict décrit-il ce qu'il a
+vraiment vu ? Tant que ces trois questions n'ont pas de réponse écrite, un
+rapport « conforme » ne prouve rien.
+\end{methode}
+
+La première implémentation automatisée de ce manuel (\texttt{agent-monitoring.py audit
+html}) a été passée sur une application réelle de 4 Mo,
+\texttt{application.html}. Elle a rendu \emph{0 erreur, 12 avertissements}. La
+revue de l'outil lui-même a montré que ce verdict ne décrivait pas
+l'application, mais l'angle mort de l'outil. Les sept failles ci-dessous sont
+consignées parce qu'aucune n'est propre à ce code : ce sont des pièges de la
+démarche, reproductibles dans n'importe quel auditeur statique.
+
+\subsection{Faille 1 --- Conclure sur du code qu'on n'a pas lu}
+
+Pour éviter le bruit des bibliothèques minifiées, l'outil écartait toute ligne
+de plus de 1000 caractères. Sur une application HTML autonome, cette règle
+retirait \textbf{50 lignes sur 2690, soit 97~\% des octets du
+fichier}, sans le mentionner ailleurs que dans un compteur en fin de rapport
+(tableau~\ref{tab:filtre-vendor}).
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Construction} & \textbf{Dans le fichier} & \textbf{Vue} & \textbf{Masquée} \\
+\midrule
+\texttt{Function(}          & 18 & 0  & \textbf{18} \\
+\texttt{new Function}       &  5 & 0  & \textbf{5}  \\
+\texttt{eval(}              &  2 & 0  & \textbf{2}  \\
+\texttt{document.write}     &  3 & 0  & \textbf{3}  \\
+\texttt{XMLHttpRequest}     & 11 & 0  & \textbf{11} \\
+\texttt{fetch(}             &  2 & 0  & \textbf{2}  \\
+\texttt{innerHTML}          & 25 & 12 & \textbf{13} \\
+\bottomrule
+\end{tabular}
+\caption{Ce que le filtre « ligne longue » retirait de l'analyse. Les deux
+seules règles de gravité \emph{erreur} de l'outil (\texttt{eval},
+\texttt{new Function}) portaient sur du code que, par construction, il ne lisait
+jamais. Le « 0 erreur » n'était donc pas un constat mais une conséquence du
+filtre.}
+\label{tab:filtre-vendor}
+\end{table}
+
+Le défaut n'est pas seulement une sous-couverture : le filtre discrimine sur la
+\emph{forme} et non sur le \emph{contenu}, donc il se contourne en reformatant.
+La même charge utile, soumise deux fois (extrait~\ref{lst:charge-utile}) :
+
+\begin{lstlisting}[language=bash, label={lst:charge-utile}, caption={La même charge utile sur quatre lignes, puis sur une seule.}]
+evil.html    payload sur 4 lignes    -> 2 erreurs, security review, confidentiality review
+evil2.html   même payload, 1 ligne   -> 0 erreur,  security ok,     confidentiality ok
+\end{lstlisting}
+
+Un \texttt{eval(atob(p))} suivi d'un \texttt{fetch()} vers un domaine externe
+ressort « conforme » sur toutes les familles dès lors qu'il tient sur une ligne
+de plus de 1000 caractères. \textbf{Un outil qui note « conforme » un
+fichier qu'il n'a pas lu est plus dangereux que pas d'outil} : il produit une
+preuve documentaire de non-vérification.
+
+\begin{avertissement}
+\regletag{perimetre}{Le périmètre se déclare}
+\label{box:1d21818d7c0f}
+Un périmètre d'analyse se déclare, il ne se devine pas. Le
+rapport publie en tête le volume analysé, le volume écarté, et la raison de
+chaque exclusion. Une exclusion se justifie par l'identité de ce qui est exclu
+(telle bibliothèque, telle version), jamais par une propriété typographique.
+\end{avertissement}
+
+\subsection{Faille 2 --- La règle qui ne se déclenche jamais}
+
+La détection des gestionnaires d'événements intégrés au HTML (\emph{inline}) s'écrivait ainsi (extrait~\ref{lst:motif-muet}) :
+
+\begin{lstlisting}[language=python, label={lst:motif-muet}, caption={Le motif qui ne reconnaît aucune de ses deux cibles.}]
+INLINE_HANDLER = re.compile(r"\son[a-z]+\s=", re.I)
+\end{lstlisting}
+
+Le motif exige une espace \emph{avant} \texttt{on} et une espace \emph{avant} le
+signe égal. Or on écrit \texttt{onclick="f()"} en HTML (pas d'espace avant
+\texttt{=}) et \texttt{el.onload = f} en JavaScript (un point, pas une espace,
+avant \texttt{on}). La règle ne pouvait donc reconnaître aucune de ses deux cibles.
+Elle n'a jamais rien signalé --- et une règle silencieuse se lit exactement
+comme une absence de problème.
+
+\begin{avertissement}
+\regletag{verification}{Tester chaque règle de détection}
+\label{box:17079aebde00}
+Toute règle de détection doit être accompagnée d'un cas de test
+positif qui la fait échouer si elle cesse de reconnaître sa cible. Un contrôle qui ne s'est
+jamais déclenché sur aucun fichier n'est pas un contrôle : c'est une ligne morte
+qui simule une couverture.
+\end{avertissement}
+
+La navette qui a corrigé cet outil a ensuite généralisé la règle : le défaut ne
+concerne pas que les règles de détection. Une garde à l'import, une sonde, un
+consommateur de rapport sont exposés au même silence --- \emph{une garde jamais
+vue refuser est indiscernable d'une garde absente}. La sonde qui devait établir
+l'existence des gardes de vocabulaire a été refaite pour réparer les tables une
+à une, dans l'ordre du graphe d'import, jusqu'à voir chaque garde refuser
+\emph{pour son propre compte}.
+
+\begin{avertissement}
+\regletag{verification}{Voir chaque garde refuser pour son propre compte}
+\label{box:b6c3977045b8}
+Gardes, sondes et consommateurs relèvent de la même exigence que les règles de
+détection, et trois dispositifs de la navette la rendent tenable :
+\begin{itemize}
+    \item \textbf{le témoin.} Parmi dix cas testant la déclaration
+    d'applicabilité, un seul vérifie que \emph{sans} déclaration la famille
+    reste en \texttt{review}. Sans lui, les neuf autres passeraient aussi avec
+    un correctif qui neutraliserait la famille en toutes circonstances ;
+    \item \textbf{le cas jumeau.} Toute vérification est doublée d'un jumeau
+    qui prouve qu'elle peut échouer : le consommateur qui recalcule le verdict
+    est doublé d'un cas qui injecte une contradiction et vérifie qu'elle serait
+    vue ; un motif de dérogation « mesuré par corpus » est doublé d'un cas qui
+    montre la mesure en échec ;
+    \item \textbf{la règle armée et non déclenchée.} Quand un correctif ne
+    change le résultat d'aucune cible réelle, le dire : sa valeur est ce
+    qu'elle attrapera, pas ce qu'elle vient d'attraper. La frontière se mesure
+    alors sur des gabarits jumeaux qui ne diffèrent \emph{que} par la propriété
+    testée --- car un gabarit d'attente ne vérifie que les cas qu'on a pensé à
+    écrire, et le jumeau vaut plus que le cas : sans lui, une règle qui ne se
+    déclenche jamais passerait pour une règle bien bornée.
+\end{itemize}
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{verification}{Retirer une métrique fragile plutôt que la rustiner}
+\label{box:6a5de8b4e4dc}
+Le pendant des deux règles précédentes. Une règle silencieuse simule une
+couverture ; une \emph{métrique} dont on découvre qu'elle mesure autre chose
+que ce qu'elle annonce fait pire, car elle rend du vert. Elle se
+\textbf{retire}, elle ne se rustine pas --- et l'affirmation qu'elle portait
+se confie à un contrôle indiscutable, ou reste non établie. Cas réel : une
+mesure de largeur d'un élément d'interface était contaminée par l'encre d'une
+étiquette pivotée ; elle a été supprimée, et la propriété confiée à un
+comptage de nœuds. Une métrique fragile qui passe au vert est pire que pas de
+métrique : elle occupe la place de celle qui aurait mordu.
+
+Le piège de mesure qui l'accompagne mérite d'être connu, car il est
+contre-intuitif : \textbf{prouver qu'un glyphe s'affiche se fait en pixels
+encrés, pas en largeur}. Dans une police à chasse fixe, le caractère voulu, la
+case « caractère absent » et une lettre ordinaire avancent tous de la
+\emph{même} largeur --- mesuré : 26,391~px pour les trois. Seule la
+comparaison de l'encre tranche (292 contre 421). Une assertion de largeur n'y
+voit rien, et passe.
+\end{avertissement}
+
+
+\subsection{Ce que le témoin et le jumeau ne garantissent pas}
+\label{sec:temoin-jumeau-limites}
+
+D'autres audits ont appliqué la règle « Voir chaque garde refuser pour son
+propre compte », et chacun a trouvé une manière d'y satisfaire sans éprouver la
+garde : le témoin et le jumeau étaient là, ils étaient verts, et le contrôle ne
+voyait pas ce qu'il annonçait.
+
+\paragraph{Le témoin qui disparaît.} Une porte de confidentialité vérifiait ses
+témoins négatifs « si le fichier existe ». Le rangement prévu des anciens outils
+dans un dossier d'archive déplaçait les deux fichiers témoins : sur une copie du
+dépôt, la porte restait verte avec deux contrôles de moins. Sa version suivante
+échoue, et pour ce seul motif : « témoin absent ». Un témoin sauté en silence
+est une troncature que la garde s'inflige à elle-même.
+
+\paragraph{Le zéro sans témoin positif.} Deux mesures ont publié un zéro faux.
+L'une ne trouvait aucune image encodée dans des fichiers qui en contenaient :
+son détecteur ne connaissait que la forme préfixée, et l'application rangeait la
+forme brute. L'autre comptait zéro titre numéroté dans des documents dont le
+sommaire affichait « 3.1 » : la numérotation passait par un style lié, et le cas
+positif du détecteur, comme son jumeau, n'exerçait que la forme directe ---
+tous deux étaient verts. Un cas positif n'éprouve que la forme qu'on a pensé à
+écrire.
+
+\begin{avertissement}
+\regletag{verification}{Un témoin absent fait échouer la garde}
+\label{box:ffba32f0eb26}
+Un témoin introuvable --- fichier déplacé, archivé, renommé --- est un échec
+nommé, jamais un saut. Quand la disposition des fichiers peut changer, la garde
+reconnaît d'abord la disposition, refuse les états intermédiaires (aucun
+emplacement, deux emplacements), puis cherche ses témoins là où elle le dit ; un
+jumeau « témoin retiré » la fait échouer pour cette seule raison. De même, un
+zéro qui sert d'argument porte son témoin positif : un cas vu répondre dans la
+même exécution, pour chacun des chemins connus qui mènent à la propriété (forme
+directe, héritage, liaison) ; publié sur un document réel, il se recoupe
+d'abord avec un symptôme visible, indépendant de la mesure. Sans ce témoin, le
+zéro se publie « non éprouvé », jamais « aucun ».
+\end{avertissement}
+
+\paragraph{Le jumeau qui ne mute que l'attendu.} Les témoins d'un oracle
+changeaient la valeur attendue, jamais le programme qui la produit ; les
+mutations d'un contrôleur de manifeste touchaient toutes le manifeste, jamais
+les sources. Ils prouvaient qu'un comparateur distingue deux nombres, pas que la
+chaîne entière --- producteur, fichier écrit, relecture, comparaison --- voit une
+dérive du producteur. Aucun défaut réel n'est passé par ce trou ; c'est un
+manque de preuve, et le consommateur froid de cette annexe montre la pratique
+qui le comble : ses mutations portent sur le producteur.
+
+\paragraph{L'historique comme jumeau.} Un outil qui garde ses anciennes
+versions offre des mutants naturels : sa suite actuelle, rejouée contre cinq
+versions successives, a échoué 20, 7, 3, 2 puis 0 fois. Un test qui passe aussi
+sur la version où le défaut existait ne teste pas ce défaut. La preuve reste
+étroite : ces tests ont été écrits à partir des mêmes défauts, ils couvrent
+l'historique des bogues et non le contrat, et une version ancienne rougit aussi
+quand une interface a changé.
+
+\paragraph{Le compte sur le réel.} Les refus qu'un contrôle bloquant a opposés
+à de vraies exécutions étaient tous, à la relecture, des erreurs du contrôle ; et
+la phrase qui présentait deux d'entre eux comme la preuve que la porte « fait
+son travail » est restée écrite après leur requalification.
+
+\begin{avertissement}
+\regletag{verification}{Muter le producteur, pas seulement l'attendu}
+\label{box:85cf7dc78315}
+Un contrôle s'éprouve des deux côtés : au moins une mutation de la référence et
+une du producteur, faites en mémoire ou sur une copie. Quand des versions
+anciennes existent, la suite actuelle se rejoue contre elles, et chaque échec
+se vérifie pour sa raison. Un contrôle bloquant tient, sur les exécutions
+réelles, le compte daté de ses refus à raison, de ses refus à tort et des
+défauts passés sans refus --- ces derniers ne sont connus que par un autre
+chemin, et leur compte est un plancher. Un contrôle qu'on n'a vu refuser qu'à
+tort n'a pas encore prouvé sa valeur, et cela se dit ; quand un refus est
+requalifié en faux positif, la phrase qui le présentait comme un succès se
+corrige avec lui.
+\end{avertissement}
+
+
+\subsection{Faille 3 --- Le tableau de synthèse qui contredit le détail}
+
+Le module de structure terminait par \texttt{set\_check("structure", "ok")} sans
+condition, après avoir éventuellement émis une erreur. Sur un fichier non HTML,
+le rapport affichait simultanément \texttt{1 erreur(s)} dans le détail et
+\texttt{structure\ \ ok} dans la synthèse. Le lecteur pressé --- c'est-à-dire le
+lecteur --- ne lit que la synthèse.
+
+\begin{avertissement}
+\regletag{identite}{Le statut se calcule}
+\label{box:cd223cc1a2dd}
+Le statut d'une famille se \emph{calcule} à partir de ses
+constats, il ne se pose pas à la main. Aucune fonction de contrôle ne doit pouvoir
+écrire son propre verdict favorable.
+
+Un résumé rédigé ne se calcule pas, mais il se confronte de même à son corps :
+chaque affirmation chiffrée ou universelle retrouve dans le même document la
+ligne qui la soutient, et un résumé plus fort que ses propres tableaux est un
+constat, avant même la lecture du code.
+\end{avertissement}
+
+\subsection{Faille 4 --- La troncature silencieuse}
+
+La famille sécurité prévenait quand elle coupait la liste ; la famille
+confidentialité, non. Résultat : 46 URLs détectées, 12 affichées,
+\textbf{34 disparues sans aucune mention}. Le budget d'affichage avait par
+ailleurs deux sémantiques différentes selon la famille --- global pour l'une,
+par catégorie pour l'autre --- de sorte que le même \texttt{--max-findings 12}
+produisait au plus 12 constats ici et jusqu'à 36 là.
+
+
+Ailleurs, une suite de tests a signalé une troncature dans la mauvaise unité :
+l'un des 2~sauts d'un rapport de 209~tests, levé à l'import d'un module, y
+comptait pour une ligne et cachait dix-huit méthodes, dont deux gardes promises
+qui n'employaient pas la bibliothèque absente. Elles n'ont jamais tourné sur
+l'interpréteur documenté, livraison comprise, et ni l'auteur du saut ni son
+relecteur ne l'ont vu.
+\begin{avertissement}
+\regletag{perimetre}{La troncature se signale toujours}
+\label{box:02d185e5f415}
+Une limite d'affichage est une décision d'audit : elle
+s'applique par ordre de gravité décroissante et se signale systématiquement. Un
+rapport tronqué en silence se lit comme un rapport exhaustif.
+
+La troncature se signale dans l'unité de ce qu'elle retire. Un saut de test en
+est une : il se place au plus près de la dépendance absente, son motif dit
+combien de cas il couvre, et l'audit d'une suite verte compte ces cas, jamais
+les seules lignes sautées.
+\end{avertissement}
+
+\subsection{Faille 5 --- Le marqueur tautologique}
+
+La famille « règles métier » cherchait ses invariants par sous-chaîne dans tout
+le fichier, commentaires compris. Sur l'application de test, \emph{tous} les
+marqueurs déclarés trouvés l'étaient dans l'en-tête de commentaire du fichier
+lui-même (tableau~\ref{tab:marqueurs-tautologiques}) :
+
+\begin{table}[htbp]
+\centering
+\lignesalternees
+\begin{tabular}{llr}
+\toprule
+\textbf{Invariant} & \textbf{Marqueur} & \textbf{Trouvé à l'offset} \\
+\midrule
+surface                  & \texttt{m²}      & 3360 (bloc CONTENTS) \\
+dérivée                  & \texttt{deriv}   & 2555 (ligne de CHANGELOG) \\
+fréquence                & \texttt{freq}    &  770 (exemple de nom de fichier) \\
+puissance                & \texttt{power}   &  764 (exemple de nom de fichier) \\
+\bottomrule
+\end{tabular}
+\caption{Où les invariants « métier » étaient effectivement trouvés. Le verdict
+\texttt{missing:\ []} signifiait « le commentaire d'en-tête emploie le bon
+vocabulaire », pas « la règle est implémentée ». Les invariants ont été remplacés par d'autres, de même genre~; les positions
+sont celles qui ont été relevées.}
+\label{tab:marqueurs-tautologiques}
+\end{table}
+
+Une application qui ne calcule rien, mais dont l'en-tête est bien rédigé,
+obtenait le même « ok ». Le marqueur \texttt{f'} retenu pour « dérivée »
+aggravait le cas : cette sous-chaîne apparaît dans presque tout JavaScript,
+c'était un faux positif garanti.
+
+\begin{avertissement}
+\regletag{detection}{Chercher dans le code, pas la prose}
+\label{box:25692ae750d8}
+Un contrôle d'implémentation cherche dans le code, pas dans la
+prose. Séparer les deux permet le constat réellement utile : \emph{annoncé dans
+l'en-tête, absent du code}, qui est un écart et non une réussite.
+\end{avertissement}
+
+\subsection{Faille 6 --- Le bruit qui chasse le signal}
+
+Les 12 constats de confidentialité affichés étaient 12 en-têtes de
+licence Apache et jsPDF. Aucune de ces URLs n'est appelée par le code. Elles
+occupaient toute la place réservée aux URLs réellement atteignables. Le rapport
+paraissait dense en confidentialité alors qu'il n'avait rien dit sur la seule
+question qui compte pour une application déclarée « 100~\% offline » : les
+primitives réseau que contiennent les bibliothèques embarquées.
+
+\begin{avertissement}
+\regletag{detection}{Regrouper le bruit connu}
+\label{box:7639fa8b7b62}
+Le bruit connu se regroupe en un constat unique et compté. La
+place ainsi libérée revient aux constats que personne ne sait classer d'avance.
+\end{avertissement}
+
+\subsection{Faille 7 --- Le contrôle spécifique déguisé en générique}
+
+La famille \texttt{pipeline} vérifiait la présence de sept marqueurs
+(\texttt{parseReport}, \texttt{Aggregate.addUnit}, \texttt{downloadPdf}\dots)
+codés en dur pour l'application de test. C'est un détecteur de régression de
+nommage sur \emph{un} fichier connu, présenté dans le rapport sous le même
+format qu'un contrôle universel. Appliqué à une autre application, il ne dit
+rien --- mais il le dit avec la même mise en page.
+
+\begin{avertissement}
+\regletag{perimetre}{Un contrôle nomme sa portée}
+\label{box:1c5be09cf752}
+Un contrôle attaché à une application nomme son objet dans le
+rapport. La portée d'un contrôle fait partie de son résultat.
+\end{avertissement}
+
+\subsection{Ce que la correction change sur le cas d'étude}
+
+Le tableau~\ref{tab:avant-apres} met en regard les deux rapports, avant et après.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\lignesalternees
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Avant} & \textbf{Après} \\
+\midrule
+Périmètre       & non publié            & 2{,}5~\% applicatif / 97{,}5~\% dépendances, détaillé \\
+Verdict global  & « 0 erreur »          & \texttt{REVIEW}, portée explicitement bornée \\
+Dépendances     & écartées en silence   & 4 bibliothèques nommées, constructions comptées \\
+Minification    & contourne l'analyse   & sans effet (découpage aux balises \texttt{<script>}) \\
+\texttt{innerHTML} & 12 avertissements identiques & 11 triés par origine de la valeur, 1 littéral \\
+Gestionnaires intégrés & jamais détectés       & attribut HTML (avertissement) / propriété JS (info) \\
+URLs            & 12 licences affichées & 1 constat groupé ; 0 URL hors commentaire \\
+Hors ligne      & \texttt{fetch\_calls: 0} & \texttt{fetch}, \texttt{XHR}, \texttt{importScripts} localisés par bibliothèque \\
+Métier          & 9 marqueurs « trouvés » & 9 confirmés \emph{dans le code}, prose séparée \\
+\bottomrule
+\end{tabular}
+\caption{Effet des corrections sur \texttt{application.html}. Le nombre de
+constats change peu ; ce qui change est leur valeur probante et la possibilité
+de savoir sur quoi ils portent.}
+\label{tab:avant-apres}
+\end{table}
+
+Le contrôle corrigé produit en outre un constat que la version initiale ne
+pouvait pas atteindre : l'utilitaire d'échappement de l'application,
+\texttt{esc = s => String(s).replace(/[<>\&]/g, \dots)}, ne traite pas les
+guillemets, et il est employé en contexte d'attribut
+(\texttt{alt="\$\{esc(\dots)\}"}). La faiblesse n'est pas exploitable en l'état
+--- les valeurs interpolées sont contraintes aux chiffres par les expressions
+régulières amont --- mais c'est exactement le type de constat qu'un audit doit
+produire : une garantie qui repose sur le filtrage en amont et non sur l'échappement, donc
+fragile à la première refonte du code (\emph{refactoring}).
+
+\subsection{Les règles à retenir}
+
+\begin{enumerate}
+    \item \label{regle:publier-perimetre}
+    \textbf{Publier le périmètre.} Le volume analysé, le volume écarté et
+    le motif de chaque exclusion figurent en tête de rapport.
+    \item \textbf{Ne jamais exclure sur la forme.} Une exclusion se justifie par
+    l'identité de ce qui est exclu, pas par sa longueur de ligne.
+    \item \label{regle:tester-detection}
+    \textbf{Tester les règles de détection.} Un contrôle sans cas positif
+    de non-régression est une ligne morte qui simule une couverture.
+    \item \textbf{Calculer les statuts à partir des constats.} Aucun contrôle n'écrit son
+    propre verdict favorable.
+    \item \textbf{Signaler toute troncature}, et dépenser le budget d'affichage
+    par gravité décroissante.
+    \item \textbf{Séparer le code de la prose.} Un invariant trouvé dans un
+    commentaire est une déclaration d'intention, pas une preuve.
+\end{enumerate}
+
+Une septième s'ajoute à la section suivante, une fois l'outil appliqué à ses
+propres artefacts : \emph{un motif de code se cherche dans du code}
+(§\ref{sec:interface-audit}). Les quatre dernières viennent de deux lecteurs
+qu'on oublie --- la machine qui lit le rapport, et l'humain qui ouvre le dossier
+sans savoir programmer (§\ref{sec:nommer}).
+
+\begin{avertissement}
+\regletag{verification}{Le test du faux conforme}
+\label{box:a8bd291e766c}
+La question qui résume l'annexe : \emph{si ce rapport disait « conforme » à
+tort, par quel chemin l'apprendrais-je ?} Tant que la réponse est « en relisant
+le fichier à la main », le rapport n'a pas de valeur probante --- et publier son
+périmètre est le premier pas pour lui en donner une.
+\end{avertissement}
+

@@ -1,0 +1,32 @@
+\section{Le zéro qui n'est pas une mesure}
+\label{sec:zero-tarif}
+
+Le \S\ref{sec:tarif} adopte une règle prudente : un modèle dont le tarif n'est
+pas connu affiche un coût nul, plutôt qu'une estimation inventée. Le principe
+est juste --- ne pas fabriquer de chiffre --- mais son exécution introduit un
+défaut du même genre que celui de l'annexe précédente.
+
+Un coût affiché $0{,}00$ a deux causes possibles, indiscernables dans la
+sortie : le modèle n'a rien coûté, ou son tarif est inconnu. Le lecteur, humain
+ou agent, lira la première --- c'est la lecture naturelle d'un zéro dans une
+colonne de montants. La prudence de l'implémentation est donc annulée par sa
+présentation : elle produit exactement l'affirmation fausse qu'elle voulait
+éviter, avec en prime l'autorité d'un chiffre.
+
+C'est le même mécanisme que la faille~8 de l'annexe~\ref{chap:annexes-audit} :
+une valeur de remplissage occupe la place d'une mesure, et rien dans le format
+ne les distingue.
+
+\begin{avertissement}
+\regletag{mesure}{Ne pas confondre absence et zéro}
+\label{box:148b64f8aa87}
+L'absence de valeur et la valeur nulle ne doivent jamais
+partager la même représentation. Un total qui agrège des tarifs inconnus doit
+porter la mention du nombre de tours non tarifés --- faute de quoi la somme
+n'est pas une somme, c'est une somme partielle présentée comme complète.
+\end{avertissement}
+
+La correction est de même nature que celle du périmètre d'audit
+(\S\ref{sec:auditer-lauditeur}, règle~\ref{regle:publier-perimetre}) : publier la couverture. Un total de
+coût devrait s'accompagner de la fraction des tours qu'il couvre réellement.
+

@@ -1,0 +1,55 @@
+\begin{tikzpicture}[
+    font=\small,
+    ses/.style={rectangle, rounded corners, draw=blue!60, fill=blue!12,
+                minimum width=1.6cm, minimum height=0.7cm, align=center, font=\scriptsize},
+    red/.style={rectangle, rounded corners, draw=green!50!black, fill=green!10,
+                minimum width=1.05cm, minimum height=0.55cm, align=center, font=\scriptsize},
+    hum/.style={circle, draw=orange!70!black, fill=orange!15, minimum size=0.75cm,
+                font=\scriptsize},
+    proto/.style={thick, <->, >={Stealth[length=1.6mm, width=1.6mm]}},
+    direct/.style={thick, <->, >={Stealth[length=1.6mm, width=1.6mm]}, dashed, red!70!black},
+    ordre/.style={->, >=pointe, orange!70!black}]
+
+  \node[hum] (ha) at (0,2.2) {humain};
+  \node[ses] (a1) at (-1.05,0.6) {session A};
+  \node[ses] (a2) at (1.05,0.6) {session B};
+  \draw[ordre] (ha) -- (a1);
+  \draw[ordre] (ha) -- (a2);
+  \draw[direct] (a1) -- (a2);
+  \node[font=\scriptsize\itshape] at (0,-1.6) {(a) deux sessions};
+
+  \begin{scope}[xshift=4.9cm]
+    \node[hum] (hb) at (0,2.2) {humain};
+    \node[ses] (b1) at (-1.05,0.6) {chef A};
+    \node[ses] (b2) at (1.05,0.6) {session B};
+    \node[red] (bw) at (-1.75,-0.75) {Claude};
+    \node[red] (bc) at (-0.35,-0.75) {Codex};
+    \draw[proto] (bw) -- (bc);
+    \draw[->, >=pointe] (b1) -- (bw);
+    \draw[->, >=pointe] (b1) -- (bc);
+    \draw[ordre] (hb) -- (b1);
+    \draw[ordre] (hb) -- (b2);
+    \draw[direct] (b1) -- (b2);
+    \node[font=\scriptsize\itshape] at (0,-1.6) {(b) une paire et une session};
+  \end{scope}
+
+  \begin{scope}[xshift=10.6cm]
+    \node[hum] (hc) at (0,2.2) {humain};
+    \node[ses] (c1) at (-1.45,0.6) {chef A};
+    \node[ses] (c2) at (1.45,0.6) {chef B};
+    \node[red] (cw1) at (-2.15,-0.75) {Claude};
+    \node[red] (cc1) at (-0.75,-0.75) {Codex};
+    \node[red] (cw2) at (0.75,-0.75) {Claude};
+    \node[red] (cc2) at (2.15,-0.75) {Codex};
+    \draw[proto] (cw1) -- (cc1);
+    \draw[proto] (cw2) -- (cc2);
+    \draw[->, >=pointe] (c1) -- (cw1);
+    \draw[->, >=pointe] (c1) -- (cc1);
+    \draw[->, >=pointe] (c2) -- (cw2);
+    \draw[->, >=pointe] (c2) -- (cc2);
+    \draw[ordre] (hc) -- (c1);
+    \draw[ordre] (hc) -- (c2);
+    \draw[direct] (c1) -- (c2);
+    \node[font=\scriptsize\itshape] at (0,-1.6) {(c) deux paires};
+  \end{scope}
+\end{tikzpicture}

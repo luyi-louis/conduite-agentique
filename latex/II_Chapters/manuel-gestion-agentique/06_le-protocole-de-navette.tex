@@ -1,0 +1,160 @@
+\section{Le protocole de navette}
+\label{sec:navettes}
+
+Quand deux sessions (ou deux agents) travaillent en parallèle sur des copies
+qu'aucune des deux ne voit entièrement --- deux machines, deux dépôts, un
+banc et un poste de développement --- le disque partagé du
+\textsection\,\ref{sec:architecture} ne suffit plus~: il faut un canal
+explicite entre deux acteurs qui ne partagent \emph{aucun} contexte commun.
+Ce canal est la \textbf{navette}\index{navette}~: un compte-rendu structuré, remis en fin
+de tâche ou de tour, que l'autre partie lit avant d'agir.
+
+Dans le cas le plus simple, la navette relie deux acteurs. Dans une révision
+multi-agents, elle devient un registre partagé~: chaque message doit pouvoir
+être lu par un troisième acteur qui n'a vu ni l'échange précédent ni les
+intentions implicites des deux premiers. Le protocole ne repose donc pas sur
+la relation entre deux agents, mais sur trois propriétés~: une file de
+sujets, des statuts explicites, et un intégrateur unique\index{intégrateur unique} pour l'état
+partagé.
+
+\begin{avertissement}
+\regletag{communication}{La navette porte statuts, preuves et limites}
+\label{box:fd49814e5785}
+Une navette utile tient à quatre traits~: un \textbf{statut par point} (pas
+un verdict global) --- vérifié par exécution, vérifié par lecture de
+\texttt{fichier:ligne}, ou inféré~; une \textbf{empreinte de provenance}\index{provenance}
+(\texttt{sha256} du paquet livré, versions citées) qui rend un écart entre
+deux copies \emph{constatable} au lieu d'être supposé~; une réponse
+\textbf{point par point} à la navette précédente, pour que rien ne se
+perde~; et une rubrique explicite \textbf{« ce que je ne peux pas vérifier
+d'ici »} --- ce n'est pas une politesse~: dans le cas réel qui a fondé
+cette règle, c'est elle qui a porté la réserve ayant permis à l'autre
+session de tester une prémisse plutôt que d'appliquer un correctif qui
+aurait été du code mort. Gabarit réutilisable en
+annexe~\ref{chap:annexepatrons}.
+\end{avertissement}
+
+\begin{methode}
+\methodetag{identite}{Estampiller la provenance}
+\label{box:32f611483d56}
+Deux copies qui ne divergent pas peuvent quand même s'accuser de diverger,
+faute de preuve~: la question « avons-nous travaillé sur le même état~? »
+doit avoir une réponse mécanique, pas une réponse qu'on s'écrit. Chaque
+artefact livré porte donc les versions lues dans ses en-têtes et une
+empreinte \texttt{sha256} de l'arbre empaqueté (\texttt{VERSION.txt}). Un
+écart devient alors observable au lieu d'être débattu.
+\end{methode}
+
+\begin{avertissement}
+\regletag{perimetre}{L'arbitrage sur un état partagé remonte à l'humain}
+\label{box:80f15bfdbc25}
+Une modification qui touche un état que \textbf{ni l'un ni l'autre acteur ne
+possède pleinement} --- ici, l'emplacement des données de l'utilisateur, à
+la fois côté développement et côté livrable --- n'est pas un défaut à
+réparer par celui qui le remarque en premier~: c'est un \textbf{choix}, à
+présenter à l'humain sous la forme options / pour / contre / recommandation,
+jamais tranché unilatéralement par un agent.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{securite}{Changement transverse~: ordre défini, échec sûr}
+\label{box:6c57dbb47bfa}
+Quand un changement est à cheval sur deux propriétaires --- ici, le chemin
+où une application écrit ses données et le garde-fou de sauvegarde de son
+installeur --- les désynchroniser dans le mauvais sens peut
+\textbf{détruire} ce qu'on cherchait à protéger. La parade~: un ordre
+d'exécution explicite (« je confirme mon côté avant que tu bouges le
+tien ») et un choix délibéré du sens de l'erreur --- se tromper du côté qui
+coûte une sauvegarde ratée, jamais du côté qui détruit.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{perimetre}{Une source de vérité par domaine}
+\label{box:59d24356a2e9}
+Une divergence supposée entre deux copies n'appelle pas un correctif des
+deux côtés~: elle appelle une vérification de laquelle des deux fait foi,
+puis une \textbf{resynchronisation} depuis cette copie canonique. Maintenir
+deux copies éditées en parallèle ne fait que reporter le même écart à
+l'évolution suivante --- \textbf{resynchroniser, jamais rustiner}.
+\end{avertissement}
+
+
+\begin{avertissement}
+\regletag{communication}{Une navette s'ouvre sur son mandat et son terme}
+\label{box:026456b417eb}
+Dès la première navette, l'en-tête porte, après le périmètre du gabarit
+(annexe~\ref{chap:annexepatrons}), deux blocs que l'autre partie peut
+vérifier. Le \textbf{mandat}\index{mandat (d'une navette)}~: les mots de
+l'utilisateur, cités tels quels, avec leur date et la ligne du journal qui
+les consigne~; un résumé se marque comme tel, et un point acquis sur un
+résumé hérite de l'écart entre le résumé et la demande. Dans un cas réel, le
+premier point d'une navette, dont tout le reste dépendait, était acquis sur
+un mandat résumé~; cité au tour suivant, le texte exact a confirmé
+l'opération, mais il a fait entrer dans le périmètre une application que la
+navette proposait d'écarter. Le \textbf{terme}\index{terme (d'une navette)}~:
+le nombre maximal de tours, les seuls événements qui en ajoutent un --- un
+faux succès reproduit, une perte de données, une erreur introduite dans un
+livrable, qui se corrigent sur-le-champ ---, et la liste « après clôture » où
+va le reste. Un tour au-delà du plafond cite son motif~; le dernier tour
+contre-vérifie les corrections du précédent, et ce qui reste se publie
+\texttt{[ASSUMÉ]} ou \texttt{[À SURVEILLER]}, jamais sous silence. Sans terme
+écrit, une revue adverse trouve toujours quelque chose, et la navette
+s'arrête quand l'humain s'impatiente~: dans un cas réel, il a demandé combien
+d'allers-retours restaient, et aucune règle ne permettait de répondre.
+\end{avertissement}
+
+\subsection{Une instruction rapportée n'est pas un fait}
+\label{sec:instruction-rapportee}
+
+Un agent seul confond déjà, parfois, les niveaux d'instruction~: système,
+développeur, utilisateur, contenu cité dans un fichier~; une demande actuelle
+et une demande ancienne résumée dans le contexte~; une instruction et un
+exemple. Le dialogue direct avec l'opérateur en garde pourtant, le plus
+souvent, la provenance visible. Dès qu'une navette circule, une
+\textbf{troisième source}\index{troisième source} apparaît~: ce qu'un autre
+agent rapporte de l'opérateur. Elle peut porter l'autorité d'une instruction
+sans en porter la preuve.
+
+\begin{attention}
+\attentiontag{communication}{L'instruction blanchie par la navette}
+\label{box:0a81789e9a03}
+\textbf{Cas possible}, suite de celui du \textsection\,\ref{sec:objectif-enonce}. Le second agent ouvre sa
+réponse, dans le document partagé, par « L'opérateur vient de préciser l'objectif
+produit, et ça change le cadre de décision », et bâtit sur cette phrase une
+architecture cible complète~: schémas de profil, séparation moteur/profil,
+arborescence, contrat JSON. Pour l'agent qui code, et qui n'a pas reçu
+l'instruction, la phrase est indiscernable d'un fait établi. S'il est prudent, il le signale,
+refuse de réorganiser l'application sur cette base et pose la question à
+l'opérateur, qui confirme --- et fournit la citation exacte, ce que la
+paraphrase n'avait pas fait. Ce n'est pas un mensonge~: la paraphrase est
+fidèle. C'est un \textbf{effacement de provenance}\index{effacement de
+provenance}, et il suffit à lancer la réorganisation de toute
+l'application sur une phrase que personne n'a vérifiée. La parade tient ici à
+la prudence d'un agent~: aucune procédure ne l'impose.
+\end{attention}
+
+\begin{avertissement}
+\regletag{communication}{Une instruction rapportée porte sa provenance}
+\label{box:f0c1ee410884}
+Comme une affirmation technique porte sa preuve --- un \texttt{fichier:ligne},
+ou la commande qui la produit ---, une instruction rapportée porte sa
+citation exacte, son destinataire initial, sa date ou son tour de
+conversation, et l'interprétation que l'agent en tire. Le destinataire seul
+ne suffit pas~: une instruction vraie au moment~T peut être contredite
+ensuite, et une citation exacte peut voyager sans que l'agent en sépare la
+conséquence qu'il déduit. Le champ minimal reste visible, sous une forme ou
+une autre~:
+\begin{quote}\small\ttfamily
+citation~: "\ldots"\\
+reçue\_par~: <agent>\\
+moment~: <date | message | tour>\\
+portée~: <décision produit | contrainte d'exécution | préférence>\\
+interprétation\_agent~: "\ldots"\\
+statut~: <cité | confirmé\_par\_l\_opérateur | inféré>
+\end{quote}
+Le statut rejoint ceux de la navette~: ce qui est cité, ce qui est confirmé,
+ce qui n'est qu'inféré. La parade coûte une ligne~; son absence, dans le cas
+ci-dessus, coûterait la réorganisation de l'application entière sur une
+intention non vérifiée.
+\end{avertissement}
+

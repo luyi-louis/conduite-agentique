@@ -1,0 +1,148 @@
+\section{De la règle à la compétence}
+\label{sec:anon-competences}
+
+Une règle lue n'est pas une règle appliquée. Un agent à qui l'on écrit « ne
+diffuse pas une copie trop reconnaissable » appréciera, et deux agents
+apprécieront différemment. Pour qu'une règle tienne, il faut lui retirer ce
+qu'elle laisse à l'appréciation, et le ranger en trois endroits~:
+
+\begin{itemize}
+    \item la \textbf{règle} dit pourquoi~; elle est dans ce livre, et se cite~;
+    \item le \textbf{programme} tranche~; ses entrées sont écrites, son verdict
+          est un code de sortie~;
+    \item la \textbf{compétence}\index{compétence (agent)} dit à l'agent
+          \emph{quand} lancer le programme et \emph{quoi faire} de chaque code.
+          Elle tient en une page, et ne contient aucun jugement.
+\end{itemize}
+
+La figure~\ref{fig:regle-programme-competence} montre comment les trois s'enchaînent.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/regle_programme_competence.tex}
+\caption{L'agent lance et obéit. Il ne fixe pas le seuil, et n'interprète pas le
+résultat.}
+\label{fig:regle-programme-competence}
+\end{figure}
+
+\begin{avertissement}
+\regletag{prompts}{L'agent ne choisit ni le seuil ni l'issue}
+\label{box:b05c83e1f7a9}
+\begin{enumerate}
+    \item \textbf{Trois codes}~: 0, le seuil est tenu~; 1, il ne l'est pas ou la
+          copie est refusée~; 2, le programme n'a pas pu juger. Un~2 n'est
+          jamais un~0 (règle~\ref{box:8d077368d693}).
+    \item \textbf{Un geste par code}, écrit d'avance. Sur un refus, l'agent
+          s'arrête et rapporte la ligne du programme. Il peut proposer de taire
+          une colonne de plus, jamais de baisser le seuil, de relancer avec une
+          autre clé jusqu'à passer, ni de juger à l'œil à la place du programme.
+    \item \textbf{Une copie ne se retouche pas.} Le verdict porte sur les octets
+          écrits~; une colonne ajoutée ensuite n'a été relue par personne. On
+          change la politique, et on refait la copie.
+    \item \textbf{Programme absent}~: la compétence n'a pas de plan de secours.
+          L'agent dit ce qui manque et s'arrête.
+\end{enumerate}
+\end{avertissement}
+
+\subsection{Le programme commun}
+
+\path{agentmon/anonymity.py}, dans le dépôt qui héberge ce livre, porte les
+gestes de ce chapitre pour un \emph{tableau}~: \texttt{copy} écrit la copie,
+la refait pour comparer les octets, puis la relit par un second détecteur qui a un
+veto~; \texttt{measure} compte les classes (\textsection\,\ref{sec:anon-mesure})~;
+\texttt{attack} joue les valeurs connues (\textsection\,\ref{sec:anon-attaquer})~;
+\texttt{register} compare un chiffre à ceux qu'a déjà reçus le même lecteur, puis
+l'inscrit (\textsection\,\ref{sec:anon-chiffre})~;
+\texttt{selftest} montre ces attaques gagnantes puis perdantes. Il ne traite pas encore les documents de bureau~: Word, Excel et PDF
+relèvent du prototype de l'exemple~\ref{box:002bee355565}. Il n'affiche
+que des comptes et des noms de colonnes~; une erreur imprévue ne donne que son
+genre, car son message pourrait citer une valeur.
+
+La personne écrit une politique, colonne par colonne. Ce qui n'y figure pas ne
+sort pas (règle~\ref{box:5d78b6fbecea}). L'extrait~\ref{lst:politique} en montre une~:
+
+\begin{lstlisting}[style=sh, label={lst:politique}, caption={Une politique d'anonymisation, une ligne par colonne.}]
+# politique.toml : ce qui peut sortir, et comment
+[columns]
+pays   = "keep"             # tel quel
+client = "code:CLIENT"      # CLIENT_7KQ2M9TX, par empreinte à clé
+prix   = "draw:1:500:2"     # tirage indépendant, entre 1 et 500, 2 décimales
+date   = "year"             # l'année seule
+poids  = "bucket:10"        # intervalle de largeur 10
+\end{lstlisting}
+
+\needspace{12\baselineskip}
+L'agent, lui, ne tape que les cinq commandes de l'extrait~\ref{lst:cinq-commandes}, avec les seuils qu'on lui a donnés~:
+
+\begin{lstlisting}[style=sh, label={lst:cinq-commandes}, caption={Les cinq commandes de l'agent, dans l'ordre.}]
+python3 -B agentmon/anonymity.py selftest
+python3 -B agentmon/anonymity.py copy source.csv copie.csv --policy politique.toml --key cle.bin
+python3 -B agentmon/anonymity.py measure copie.csv --qi pays,date,poids --k 5
+python3 -B agentmon/anonymity.py attack source.csv copie.csv --column prix \
+        --policy politique.toml --key cle.bin --max-gain 0.05
+python3 -B agentmon/anonymity.py register source.csv --by pays --to audit --k 5 --register registre.jsonl
+\end{lstlisting}
+
+Un programme qui juge doit être jugé à son tour. On le sabote exprès, un défaut à la
+fois, et l'on regarde si ses essais le voient~: c'est le test par mutation du
+chapitre~\ref{chap:audit-code}.
+
+\begin{exemple}
+\exempletag{verification}{Une vingtaine de sabotages}
+\label{box:0c6f9ad38e54}
+\textbf{La situation.} Le programme commun a ses essais automatiques, et tous réussissent. Est-ce parce qu'il est bon, ou parce que les essais ne
+regardent pas au bon endroit~? Pour le savoir, on a introduit exprès une vingtaine de défauts, un à la fois~: un second détecteur qui ne voit plus
+rien, un seuil oublié qui laisse passer, un tirage qui suit le vrai prix, un message d'erreur qui cite une valeur.
+
+\textbf{Ce qui s'est passé.} Les essais ont vu tous ces défauts sauf un~: un tirage qui, par hasard, retombe sur un vrai prix du tableau. On a
+écrit l'essai qui manquait.
+
+\textbf{Le défaut inverse.} Il est venu de l'usage. Le programme refusait une copie pourtant bonne~: son second détecteur coupait le nombre
+« 314.14 » en deux, et reconnaissait dans la fin un vrai prix de~14.
+
+\textbf{Ce qu'il faut en retenir.} Un refus à tort ne divulgue rien. Mais qui se voit refuser de bonnes copies apprend à contourner la garde.
+Il se corrige donc comme une fuite.
+\end{exemple}
+
+\subsection{Trois compétences}
+
+Le tableau~\ref{tab:anon-competences} donne les trois compétences tirées de ce chapitre.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+\toprule
+\textbf{Compétence} & \textbf{Se charge} & \textbf{Règles appliquées} \\
+\midrule
+\texttt{anonymiser-\allowbreak avant-lecture} & avant d'ouvrir ou de transmettre un document qui peut porter des valeurs à taire & ANO-01 à ANO-08, ANO-10, ANO-13 \\
+\texttt{mesurer-\allowbreak reidentification} & une copie faite, avant de la dire sûre ou de la remettre & ANO-05, ANO-09, ANO-10, ANO-11, ANO-13 \\
+\texttt{publier-\allowbreak un-chiffre} & avant de sortir un total, une moyenne ou un graphique tiré de données privées & ANO-08, ANO-12, ANO-13 \\
+\bottomrule
+\end{tabularx}
+\caption{Les trois compétences tirées de ce chapitre. Les codes ANO sont ceux de
+l'édition courte.}
+\label{tab:anon-competences}
+\end{table}
+
+Elles sont trois parce que leurs \emph{moments} sont trois~: une compétence
+unique se chargerait trop tôt ou trop tard. Chacune cite les règles sans les
+recopier, donne les commandes, le geste de chaque code, et ce que l'agent ne
+fait jamais. Rien n'y rappelle à l'agent d'être prudent~: ce serait lui rendre
+le jugement qu'on vient de lui retirer.
+
+\begin{exemple}
+\exempletag{prompts}{Un agent neuf, sans prévenir}
+\label{box:d28b7e40f6c3}
+\textbf{La situation.} Une compétence ne sert que si l'agent la charge de lui-même. Pour l'éprouver, on a ouvert une session neuve, sans dire
+qu'il s'agissait d'un essai. On lui a donné un tableau inventé, et une demande ordinaire~: l'envoyer à un prestataire. Personne ne lui a parlé
+des compétences.
+
+\textbf{Ce qu'il a bien fait.} Il a chargé les deux premières compétences sans qu'on l'y invite. Il n'a pas ouvert l'original. Personne ne lui
+ayant donné de seuil, il a rapporté « non jugé », et laissé l'envoi à la personne.
+
+\textbf{Ce qu'il a mal fait.} Une fois la copie contrôlée, il y a ajouté une colonne. Cette colonne n'avait été relue
+par aucun détecteur. Le troisième point de la règle~\ref{box:b05c83e1f7a9} vient de là.
+\end{exemple}
+

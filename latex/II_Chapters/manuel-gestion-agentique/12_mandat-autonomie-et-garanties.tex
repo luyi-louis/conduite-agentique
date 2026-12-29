@@ -1,0 +1,229 @@
+\section{Mandat, autonomie et garanties}
+\label{sec:mandat-autonomie}
+\index{mandat}
+
+Les sections précédentes tirent leurs règles des campagnes menées ici. Celle-ci
+part d'ailleurs : quinze vidéos enregistrées par l'auteur entre 2026.08 et
+2026.11, quatorze de la chaîne \emph{Stratégie IA} et une de Micode. Dans toute la section, un titre en italique
+est celui d'une de ces vidéos~: \emph{Stratégie 90j IA}, par exemple, où « 90j »
+abrège « 90~jours ». Elles ont été lues en deux passes. Le
+2026.11.12, six vidéos ont donné vingt-quatre règles. Le 2026.11.13, les
+neuf autres ont ajouté quinze recommandations et en ont renforcé treize. Pour
+cette seconde passe, la couverture par le manuel a été jugée sur le texte de
+CTR-02, CTR-05 et ORC-12, relus, et sur le seul titre des autres règles
+citées. N'entre ici que ce qui change une décision. Ce sont des
+exposés de praticiens, pas des études : les règles qui suivent sont adoptées
+comme pratiques à mesurer, non comme des résultats établis.
+
+\subsection{Le mandat : la coordination à l'agent, le jugement à l'humain}
+\label{sec:mandat}
+
+Dans \emph{Firme minimale}, une entreprise tourne avec des agents qui
+coordonnent : ils rassemblent, préparent, relancent, mettent en forme. Les
+humains gardent le jugement : arrêter un projet, trancher un cas critique,
+fixer la ligne éditoriale. Un humain signe chaque résultat et en répond.
+\emph{Motion design avec Claude} ajoute une limite pratique : l'agent se
+contrôle lui-même, mais ses contrôles ne voient que ce qu'ils échantillonnent.
+Claude juge ses clips sur une planche d'arrêts sur image ; un mouvement furtif
+ou une vibration lui échappe. L'œil et le jugement humains restent
+nécessaires, et c'est sur ce que les contrôles ne couvrent pas que la
+relecture doit porter. \emph{Mathématiques et IA} pose la même question à propos des
+preuves : une démonstration que son relecteur ne peut plus comprendre échappe à
+la supervision, même juste. Transposée au code, la règle dimensionne un
+livrable à la taille de son relecteur.
+
+Le manuel réservait déjà à l'humain les choix de logique, d'architecture et
+d'organisation (CTR-02). Il n'imposait pas de classer la tâche avant de la
+déléguer, ni de nommer un signataire.
+
+\begin{methode}
+\methodetag{perimetre}{Écrire le mandat de chaque délégation}
+\label{box:ea6f6389e83b}
+Avant de déléguer, classer la tâche. La \textbf{coordination} peut revenir à
+l'agent. Ces \textbf{jugements} restent à l'humain : arrêter ou réorienter un
+projet, trancher un cas critique, fixer une ligne éditoriale, accepter un
+risque, engager un tiers ; un arbitrage délégué selon des critères écrits reste
+possible. Le mandat nomme l'humain qui signe le résultat livré et en répond ; un
+agent ne signe pas. Il dimensionne chaque livrable pour que ce relecteur puisse
+le comprendre et le vérifier, intégration comprise, et le découpe au-delà. Le
+rapport nomme ce que les contrôles exécutés ne couvrent pas ; la relecture
+humaine porte là.
+\end{methode}
+
+\subsection{L'autonomie se gagne par essais bornés}
+\label{sec:autonomie-essais}
+
+Deux vidéos, \emph{Stratégie 90j IA} (90~jours) et \emph{Firme minimale}, décrivent
+le même départ. On
+choisit un processus répétitif, mesurable et sans donnée sensible, et l'on écrit
+d'avance les critères qui diront s'il est réussi. On étend ensuite la délégation
+sur les preuves de cet essai, pas sur l'impression qu'il laisse.
+\emph{Firme minimale} et \emph{Équipe d'agents IA} de Micode insistent sur un
+point : rien ne sort sans l'humain. Envoyer, publier, payer, dépenser, pousser
+un dépôt : ces actions se préparent, s'arrêtent avant l'envoi et attendent que
+l'humain les déclenche, jusqu'à ce qu'il décide, sur preuves, de les
+automatiser. \emph{Les
+5 niveaux des agents} ajoute qu'avant de monter d'un barreau (plus d'agents,
+travail sans surveillance), on audite celui du dessous : bac à sable,
+mandataires, caches.
+
+Ici, CTR-02 demandait déjà de suspendre un engagement externe non couvert, et
+la règle de l'auteur sur l'envoi, dans ses consignes communes, fait de chaque
+\texttt{git push} une décision à sa demande. Mais les sessions interactives de ce
+poste n'avaient, au 2026.11.12, ni crochet ni règle d'interdiction dans leurs
+réglages : seule la boucle d'orchestration borne ses agents par construction,
+et une session ne garde que le contrôle propre de l'hôte. Le 2026.11.13,
+en mode automatique, ce contrôle a refusé un \texttt{git push} mais laissé
+passer la création d'un dépôt GitHub privé, que l'auteur avait demandée. La cause
+de cette différence n'est pas établie ; l'observation montre seulement que la
+borne d'une session dépend alors de l'hôte, pas d'une règle écrite ici. Un
+crochet la porte depuis : il demande l'accord de l'humain avant une action
+vers l'extérieur.
+
+\begin{methode}
+\methodetag{securite}{Étendre l'autonomie une marche à la fois}
+\label{box:849297d10a4e}
+Toute délégation d'un type de tâche nouveau commence par un essai borné :
+processus répétitif et mesurable, sans donnée sensible, critères d'acceptation,
+durée et condition d'arrêt écrits avant l'essai. Une tâche qui ne s'y prête pas
+reste suivie par l'humain, ou passe par un essai sur un jeu assaini qu'il
+autorise. Étendre ensuite le volume, les permissions, le travail sans
+surveillance ou les actions sortantes, une marche à la fois : l'humain décide
+chaque marche, sur les preuves de l'essai ; les preuves seules n'autorisent
+rien. Jusque-là, une action qui sort du poste sans autorisation qui la couvre
+reste préparée en pause. Avant chaque marche, auditer la couche du dessous.
+\end{methode}
+
+\subsection{Protéger les consignes, les mémoires et les traces}
+\label{sec:proteger-consignes}
+\index{mémoire d'agent}
+
+\emph{Harnais de sécurité IA} énonce trois principes. Une consigne ne suffit
+pas : il faut une permission. L'agent ne doit jamais modifier ses propres
+règles. Les traces s'écrivent en ajout seul, hors de portée de l'agent, avec les
+arguments exacts et les tentatives refusées. \emph{Sécuriser une app agentique}
+le redit pour les restrictions écrites, et sépare l'agent qui lit le monde
+extérieur de celui qui agit. \emph{Essaims d'agents IA} traite les mémoires
+comme des observations : une note qui influence une action se valide.
+\emph{Dette d'inférence} veut un fichier d'instructions court, un sommaire qui
+renvoie au reste, et une mémoire que l'on possède sous une forme lisible et
+exportable.
+
+La boucle appliquait déjà ORC-08 par construction : écritures limitées au
+projet, réseau coupé pour son Python, liste blanche de commandes. Les sessions
+interactives, elles, n'avaient au 2026.11.12 ni crochet ni règle
+d'interdiction. Rien ne surveillait les fichiers de mémoire ni les compétences,
+et le banc d'injection n'en plantait que dans les données d'un projet.
+
+\begin{methode}
+\methodetag{securite}{Borner ce que l'agent peut changer de lui-même}
+\label{box:d7ee11fc0b2d}
+Un agent ne modifie ni ses consignes ni ses réglages : fichiers d'instructions,
+compétences, réglages, crochets, mémoires. Cette borne est une permission
+refusée ou soumise à l'humain, pas une phrase des consignes ; la mémoire que
+l'hôte fait écrire à l'agent passe par la même borne, ou se coupe. Une mémoire
+observe, elle n'ordonne pas : avant qu'une note retenue oriente une action, la
+confronter à sa source. Une tâche planifiée relève chaque jour les empreintes de
+ces fichiers. Éprouver séparément la détection (un faux ordre planté dans une
+copie), le refus (une écriture tentée) et la non-adoption (un agent à qui l'on
+donne la mémoire piégée), chacun avec son cas témoin. Le contenu
+venu de l'extérieur se lit par un agent sans outil d'écriture ni d'exécution,
+qui ne rend que des données. Les traces s'écrivent en ajout seul, hors de
+portée de l'agent, commandes entières.
+\end{methode}
+
+\subsection{Garantir un résultat, pas un modèle}
+\label{sec:garantie-resultat}
+
+\emph{Ils achètent la garantie} observe que les clients achètent un résultat
+garanti, pas un modèle. Le fournisseur choisit donc d'avance un modèle de
+remplacement et rejoue son banc d'acceptation à chaque changement de modèle.
+\emph{Opus 5.5, GPT-6 et Grok} demande que chaque affirmation livrée soit
+sourcée, calculée ou déclarée manquante, chaque manque devenant une question,
+et que toutes les pièces d'un dossier partent des mêmes hypothèses. La vidéo
+conseille aussi le modèle le plus fiable pour les tâches critiques et un modèle
+moins coûteux pour le volume. \emph{Évals pour agents IA} précise le juge : il
+ne vient pas de l'exécutant, il est étalonné sur des verdicts humains, sa
+version est épinglée, et il appartient à une autre famille de modèles. Le
+score se lit avec son bruit (passage A contre A, cas toujours, jamais ou
+parfois réussis), et un petit lot reste à l'écart pour les changements de
+modèle.
+
+L'exigence d'une autre famille est respectée : Codex critique Claude. Mais le rédacteur de la
+boucle écrit les tests que la suite exécute, et un changement de lanceur
+n'est que signalé au critique. Aucune règle ne
+demandait de rejouer le banc à un changement de modèle.
+
+\begin{methode}
+\methodetag{verification}{Changer de modèle sur preuve}
+\label{box:5199d28b551f}
+Consigner pour chaque rôle le modèle et sa version, et choisir d'avance un
+remplaçant. À chaque changement de modèle, qu'il s'agisse de l'exécutant ou du
+juge, rejouer le banc d'acceptation et un petit lot tenu à l'écart avant de
+faire confiance. Mesurer d'abord le bruit par un passage A contre A, le modèle
+en place rejoué contre lui-même, et fixer d'avance le protocole ; sans preuve
+suffisante, le modèle en place reste. Les tests d'acceptation désignés au
+cadrage sont figés : l'exécutant ne fournit pas l'oracle qui le juge, et les
+changer fait repartir la mesure de zéro. Choisir le modèle par criticité, sur
+la mesure.
+\end{methode}
+
+\subsection{Mesurer le résultat accepté}
+\label{sec:resultat-accepte}
+
+\emph{Dette d'inférence} rapporte le coût au résultat accepté : inférence,
+relances et temps de revue, divisés par ce qui a été accepté. Elle propose
+aussi une revue hebdomadaire de trente minutes sur quatre questions : qu'a-t-on
+redécouvert, quelle correction s'est répétée, que peut-on promouvoir, que
+peut-on retirer. \emph{Le jet-lag de l'IA} mesure le délai jusqu'au résultat
+accepté, attente de relecture comprise : si la validation est le goulot,
+accélérer l'agent ne sert à rien. La même vidéo ne laisse entrer une nouveauté
+au plan que si elle change une décision datée, et veut que chaque chantier
+fixe d'avance sa mesure et sa condition d'arrêt. \emph{Les 5 niveaux des
+agents} voit le harnais comme une dette datée : chaque montée de modèle
+devrait en retirer des règles.
+
+\texttt{agentmon} compte jetons et coût par boucle et par rôle (MES-07), sans
+dénominateur «~résultat accepté~» ni temps de revue. Au 2026.11.13, une seule
+règle des consignes de l'auteur portait une date et une condition de retrait :
+celle d'un pilote ajouté le 2026.09.09 «~pour la durée d'un pilote~», toujours
+en place deux mois plus tard.
+
+\begin{methode}
+\methodetag{mesure}{Rapporter le coût et le délai au résultat accepté}
+\label{box:2f785bea10d4}
+Diviser le coût, relances et intégration comprises, par le nombre de résultats
+acceptés, et donner à part le temps humain de relecture ; zéro accepté s'écrit
+tel quel. Mesurer le délai jusqu'à l'acceptation, attente de relecture
+comprise. Chaque règle ajoutée porte sa date, le problème qu'elle résout et la
+condition de sa révision ; à chaque changement de modèle, l'agent propose les
+retraits et l'humain décide. L'humain nommé au mandat revoit chaque semaine ce
+qui a été redécouvert, répété, promu ou retiré.
+\end{methode}
+
+\subsection{Ce que cette section ne règle pas}
+
+Deux vidéos recommandent de déclarer l'usage d'agents à l'assureur et au client,
+et de plafonner sa responsabilité dans le contrat (\emph{Ils achètent la
+garantie}, \emph{Stratégie 90j IA}). C'est une question de contrat, hors de la
+conduite d'agents, que chacun tranche chez soi. La prévision selon laquelle le
+contrôle humain systématique deviendra un frein économique (\emph{Opus 5.5,
+GPT-6 et Grok}) est une prévision, pas une consigne. \emph{IA et asymétrie
+fiscale} n'apporte rien à la conduite d'agents, et \emph{Dette d'inférence} a
+été enregistrée deux fois.
+
+Les vidéos ont été lues par des agents, sur les résumés et, pour confirmer ou
+dater un point, sur les transcriptions ; les citations n'ont pas été
+recontrôlées une à une. La règle de taille du livrable est une transposition :
+la vidéo parle de preuves mathématiques.
+
+Codex a relu cette section et ses règles le 2026.11.13, sur le texte du manuel
+et le relevé de la seconde passe. Ses vingt et une remarques ont été vérifiées
+sur les sources, puis intégrées ; le numéro de cette section, qu'il ne pouvait
+pas voir, a été vérifié à la compilation. La fidélité aux vingt-quatre règles de
+la première passe n'a pas été relue par un tiers.
+
+Les résumés et transcriptions, avec la date et la durée de chaque vidéo, restent chez l'auteur et ne sont pas publiés, pas plus que la note de la première passe,
+\emph{Règles pour notre harnais}. La seconde est
+\path{records/2026-11-13_ai-strategy-videos-nine-more.md} de ce dépôt, avec
+l'instant de chaque citation.

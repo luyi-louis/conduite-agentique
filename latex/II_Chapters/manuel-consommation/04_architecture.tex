@@ -1,0 +1,28 @@
+\section{Architecture}
+
+Le principe directeur est la séparation entre \emph{acquisition} et
+\emph{analyse}. Deux collecteurs indépendants écrivent dans une base commune\index{base SQLite} ;
+les rapports ne font que l'interroger (figure~\ref{fig:archi}).
+
+\begin{figure}[htbp]\centering
+\resizebox{\linewidth}{!}{%
+\input{Figures/II_consommation/tikz/architecture_collecte_consommation.tex}}
+\caption{Architecture. Les collecteurs sont indépendants ; seule la base fait
+la jonction, par horodatage.}
+\label{fig:archi}
+\end{figure}
+
+L'arborescence\index{arborescence} correspondante tient en huit fichiers (extrait~\ref{lst:arborescence-mesure}) :
+
+\begin{lstlisting}[style=sh, label={lst:arborescence-mesure}, caption={L'arborescence de l'outil de mesure.}]
+agent-monitoring.py     interface en ligne de commande
+agentmon/monitoring/
+  db.py                 schéma SQLite
+  pricing.py            tarifs et multiplicateurs de cache
+  net.py                collecteur réseau
+  report.py             rapports, dont la corrélation temporelle
+  verify.py             étalonnage contre /usage
+  advise.py             conseil de compactage fondé sur les mesures
+  sources/              lecteurs Claude et Codex
+\end{lstlisting}
+

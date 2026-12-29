@@ -1,0 +1,59 @@
+\subsection{Étalonner et décider}
+\paragraph{MES-05 — Comparer les mêmes fenêtres.}
+Confronter les calculs à une source indépendante avec mêmes début, fin, fuseau,
+unité et catégorie. Vérifier si la fenêtre du fournisseur est fixe ou glissante.
+Si les résultats divergent, diagnostiquer d'abord les fenêtres, doublons et trous
+de collecte. Une proportion stable sur plusieurs relevés soutient un modèle de
+comptage ; un seul accord ne l'établit pas.
+
+\paragraph{MES-06 — Compacter à une frontière utile.}
+Sauvegarder avant compactage l'objectif, l'état, les décisions, les preuves et la
+prochaine action. Le modèle de trafic du manuel donne, pour un contexte résiduel
+$C_0>0$ en jetons juste après compactage et une croissance estimée par la médiane
+$g>0$ en jetons par tour, supposée constante sur le cycle, un nombre de tours
+\[
+n^\star=\sqrt{2C_0/g}.
+\]
+Ce seuil indicatif ignore le coût de reconstruction après perte de contexte.
+Utiliser les mesures de la session et une frontière de tâche ; ne pas généraliser
+un nombre de tours observé sur une campagne. Sans estimation fiable de $g$, ne pas
+produire un seuil chiffré.
+
+\paragraph{MES-07 — Mesurer une campagne dès son lancement.}
+Relever durée, jetons et coût par rôle ou lot, plus le coût d'intégration et de
+vérification. Séparer la somme des durées du temps mural. Une campagne plus rapide
+peut consommer davantage ; une comparaison doit conserver périmètre, résultat et
+qualité de preuve comparables.
+
+\paragraph{MES-08 — Changer de modèle sans perdre la garantie.}
+Garantir un résultat, pas un modèle. Consigner pour chaque rôle le modèle et sa
+version, et choisir d'avance un remplaçant. À chaque changement de modèle,
+exécutant ou juge, rejouer le banc d'acceptation et un petit lot tenu à l'écart,
+sorti seulement à cette occasion, avant de faire confiance. Le bruit se mesure
+d'abord par un passage A contre A : le modèle en place rejoué contre lui-même,
+même banc, mêmes répétitions. Le protocole (répétitions, régressions tolérées,
+issue si la preuve manque) est fixé d'avance (\mbox{AUD-06}) ; un écart qui ne
+dépasse pas le bruit ne prouve rien, et sans preuve suffisante le modèle en
+place reste. Un juge qui est un modèle ne vient pas de l'exécutant : il est
+étalonné sur des verdicts humains, sa version épinglée, et il appartient à une
+autre famille, ce qui réduit les biais partagés sans établir à soi seul
+l'indépendance (\mbox{AUD-14}). Choisir le modèle par criticité, sur la
+mesure : le plus fiable pour les tâches critiques, un moins coûteux pour le
+volume. Une
+nouveauté n'entre au plan que si elle change une décision datée ; chaque
+chantier fixe d'avance sa mesure et sa condition d'arrêt.
+
+\paragraph{MES-09 — Rapporter le coût et le délai au résultat accepté.}
+Diviser le coût (inférence, relances, intégration) par le nombre de résultats
+acceptés, pas par le nombre de tâches lancées ; donner à part le temps humain
+de relecture, sauf taux horaire déclaré. Un résultat accepté est un livrable
+d'un type dit, accepté par son relecteur, compté sur une période dite ; zéro
+accepté s'écrit tel quel, avec le coût engagé, et un coût inconnu reste
+signalé (\mbox{MES-04}). Mesurer le délai jusqu'à l'acceptation, attente de
+relecture comprise : si la relecture est le goulot, accélérer l'agent ne
+raccourcit rien. Lire un score avec son bruit : cas toujours, jamais ou parfois
+réussis. L'humain nommé au mandat (\mbox{CTR-09}) revoit chaque semaine, en une
+demi-heure, ce qui a été redécouvert, quelle correction s'est répétée, ce qui
+est assez stable pour être promu et ce qu'il faut retirer ; il lit chaque mois
+une vingtaine de traces et classe leurs échecs. Un rappel planifié les annonce ;
+une revue manquée se note à la suivante.

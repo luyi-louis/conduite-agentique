@@ -1,0 +1,22 @@
+\begin{tikzpicture}[
+    font=\small,
+    etape/.style={rectangle, rounded corners, draw=blue!60, fill=blue!8,
+                  minimum width=2.55cm, minimum height=1cm, align=center},
+    fleche/.style={thick, ->, >=pointe},
+    exigence/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+
+  \node[etape] (decoupe) at (0,0) {Découper\\\scriptsize corpus~$\to$~fragments};
+  \node[etape] (index) at (3.4,0) {Représenter\\\scriptsize plongement / lexical};
+  \node[etape] (recup) at (6.8,0) {Récupérer\\\scriptsize requête~$\to$~fragments};
+  \node[etape, fill=green!8, draw=green!50!black] (gen) at (10.2,0)
+       {Générer\\\scriptsize réponse citée};
+
+  \draw[fleche] (decoupe) -- (index);
+  \draw[fleche] (index) -- (recup);
+  \draw[fleche] (recup) -- (gen);
+
+  \node[exigence] at (0,-1.15) {frontières de\\découpe};
+  \node[exigence] at (3.4,-1.15) {métadonnées,\\identité stable};
+  \node[exigence] at (6.8,-1.15) {fraîcheur\\datée};
+  \node[exigence] at (10.2,-1.15) {provenance\\citée};
+\end{tikzpicture}

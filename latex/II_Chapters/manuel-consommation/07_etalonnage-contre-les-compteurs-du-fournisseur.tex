@@ -1,0 +1,27 @@
+\section{Étalonnage contre les compteurs du fournisseur}
+\label{sec:etalonnage}
+
+Rien ne garantit que notre lecture des transcrits reproduise la comptabilité du
+fournisseur\index{étalonnage}. Claude Code expose une commande \texttt{/usage}\index{/usage (commande)} qui affiche la
+consommation des fenêtres de quota\index{fenêtre de quota}, en pourcentage. Si $\pi_j$ est le
+pourcentage affiché lors du relevé $j$, et $M_j^{(c)}$ une grandeur candidate
+calculée par nos soins, le rapport
+
+\begin{equation}
+r_j^{(c)} = \frac{M_j^{(c)}}{\pi_j}
+\end{equation}
+
+doit rester stable d'un relevé à l'autre si la grandeur candidate est la bonne.
+
+\paragraph{Fenêtres fixes et bogue de fuseau.}
+
+Les jauges affichées par \texttt{/usage} ne décrivent pas des fenêtres
+glissantes, mais des blocs fixes qui se terminent à l'instant de remise à zéro
+affiché par l'outil. La commande \texttt{verify record} accepte donc
+\texttt{--resets-at}, sous forme relative ou comme date ISO.
+
+Ce contrôle a révélé un bogue (\emph{bug}) discret\index{fuseau horaire (bogue)} : un relevé enregistré en heure locale
+puis relu comme UTC décalait le début de bloc de deux heures. Sur une fenêtre
+« session », le total calculé tombait à $60$ tours au lieu des $146$ observés.
+Les dates sont désormais stockées avec leur fuseau horaire explicite.
+

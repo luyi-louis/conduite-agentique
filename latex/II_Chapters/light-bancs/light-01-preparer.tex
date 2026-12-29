@@ -1,0 +1,25 @@
+\subsection{Préparer}
+\paragraph{BAN-01 — Écrire la décision avant le banc.}
+Avant le premier cas, écrire la question (ce qu'on compare, ce qui reste fixe), la
+mesure avec l'écart qui compte, et la décision que chaque réponse entraînera. Si
+toutes les réponses mènent à la même décision, ne pas monter de banc. Un classement
+public sert à choisir les candidats, pas à trancher ; il se cite avec sa date, la
+version du banc et le harnais employé.
+
+\paragraph{BAN-02 — Tirer les cas de ce qui a raté.}
+Lire des traces réelles, regrouper les défauts en familles, écrire quelques cas pour
+les familles fréquentes et un pour chacune des plus graves. Ajouter des cas courants,
+qui montreront une régression, et des cas où la bonne réponse est de s'abstenir. Un
+cas porte une demande, un état de départ et un oracle, écrit et enregistré avant le
+premier essai ; un oracle corrigé ensuite fait rejouer tous les essais qu'il a jugés.
+Mettre un quart des cas en réserve, sans les regarder pendant la mise au point.
+Anonymiser les cas tirés du vrai travail (\mbox{ANO-01}) ; ne pas publier la réserve.
+
+\paragraph{BAN-03 — Juger l'oracle avant l'agent.}
+Préférer un programme qui examine le résultat, pas ce que l'agent en dit. Avant
+usage, l'oracle accepte une solution de référence, refuse un agent qui ne fait rien
+et refuse chaque solution sabotée, un défaut à la fois (\mbox{AUD-07}). Il vit hors du
+dossier de l'agent et s'exécute après lui, sur une copie. Un modèle ne juge que ce
+qu'aucun programme ne sait noter : question fermée, taux de bons acceptés et de
+mauvais refusés mesurés contre une personne, paires présentées dans les deux ordres ;
+choix et version du juge : \mbox{MES-08}.

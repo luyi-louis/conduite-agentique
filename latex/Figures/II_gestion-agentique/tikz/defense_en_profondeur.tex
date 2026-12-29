@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    font=\small,
+    titre/.style={font=\footnotesize, anchor=south, inner sep=2pt},
+    cadre/.style={inner sep=7pt}]
+
+  \node[font=\footnotesize, inner sep=8pt] (l1) {\textbf{1. la consigne}~: interdits explicites};
+  \node[cadre, inner sep=0pt, fit=(l1)] (b1) {};
+  \node[titre] (l2) at ([yshift=2pt]b1.north) {\textbf{2. les outils}~: type d'agent sans exécution};
+  \node[cadre, fit=(b1)(l2)] (b2) {};
+  \node[titre] (l3) at ([yshift=2pt]b2.north) {\textbf{3. l'environnement}~: ports de test dédiés, simulation};
+  \node[cadre, fit=(b2)(l3)] (b3) {};
+  \node[titre] (l4) at ([yshift=2pt]b3.north) {\textbf{4. le monde}~: matériel débranché / opérateur absent du banc};
+  \node[cadre, fit=(b3)(l4)] (b4) {};
+
+  \begin{pgfonlayer}{background}
+    \draw[fill=red!10, draw=red!60, rounded corners=12pt]
+      (b4.south west) rectangle (b4.north east);
+    \draw[fill=orange!12, draw=orange!70!black, rounded corners=10pt]
+      (b3.south west) rectangle (b3.north east);
+    \draw[fill=cyan!10, draw=cyan!60!black, rounded corners=8pt]
+      (b2.south west) rectangle (b2.north east);
+    \draw[fill=green!12, draw=green!50!black, rounded corners=6pt]
+      (b1.south west) rectangle (b1.north east);
+  \end{pgfonlayer}
+\end{tikzpicture}

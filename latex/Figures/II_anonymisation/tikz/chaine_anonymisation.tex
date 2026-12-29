@@ -1,0 +1,39 @@
+\begin{tikzpicture}[
+    font=\small,
+    objet/.style={rectangle, draw=black!50, fill=white, minimum width=3.3cm, minimum height=1.05cm, align=center},
+    etape/.style={rectangle, draw=blue!60, fill=blue!8, minimum width=3.3cm, minimum height=1.15cm, align=center},
+    quoi/.style={align=left, anchor=west, text width=7.1cm, font=\footnotesize},
+    fleche/.style={thick, ->, >=pointe},
+    note/.style={font=\scriptsize\itshape, text=black!65, align=center}]
+
+  \fill[black!4] (-2.1,0.95) rectangle (13.9,-6.15);
+  \node[note, anchor=north east] at (13.8,0.9) {sur le poste, jamais lu par un agent};
+
+  \node[objet] (o) at (0,0) {\textbf{Original}};
+  \node[quoi] at (2.0,0) {« M.~Dupré a commandé la pompe QX-704. »};
+
+  \node[etape] (c) at (0,-1.8) {\textbf{1. Chercher}\\\scriptsize premier détecteur};
+  \node[quoi] at (2.0,-1.8) {Ouvre toutes les parties du fichier et compare à la liste des
+       valeurs à taire. \emph{Trouvé~: 1~personne, 1~produit.}};
+
+  \node[etape] (r) at (0,-3.6) {\textbf{2. Réécrire}\\\scriptsize un fichier neuf};
+  \node[quoi] at (2.0,-3.6) {Met un code à la place de chaque valeur.
+       \emph{« \mbox{PERSONNE\_M4T2WX8R} a commandé la pompe \mbox{PRODUIT\_7KQ2M9TX}. »}};
+
+  \node[etape] (l) at (0,-5.4) {\textbf{3. Relire}\\\scriptsize second détecteur};
+  \node[quoi] at (2.0,-5.4) {Un autre programme rouvre le fichier écrit et y cherche encore les
+       valeurs. \emph{Rien trouvé.}};
+
+  \node[objet, draw=green!50!black, fill=green!8] (k) at (0,-7.2) {\textbf{Copie} et rapport};
+  \node[quoi] at (2.0,-7.2) {La copie, et un rapport qui donne des comptes, jamais une valeur.
+       C'est tout ce que l'agent reçoit.};
+
+  \draw[fleche] (o) -- (c); \draw[fleche] (c) -- (r); \draw[fleche] (r) -- (l); \draw[fleche] (l) -- (k);
+
+  \node[objet, draw=red!60, fill=red!8, minimum width=2.6cm, minimum height=4.75cm] (x) at (12.2,-3.6)
+       {\textbf{Refus}\\[3pt]\footnotesize le programme\\\footnotesize s'arrête~:\\\footnotesize aucune copie};
+  \foreach \y in {-1.8,-3.6,-5.4} \draw[fleche, red!60] (9.35,\y) -- node[note, above, text=red!70] {un doute} (10.9,\y);
+
+  \draw[dashed, thick, black!60] (-2.1,-6.15) -- (13.9,-6.15);
+  \node[note, anchor=north east] at (13.8,-6.2) {lu par l'agent};
+\end{tikzpicture}

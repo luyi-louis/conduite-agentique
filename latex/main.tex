@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+\input{Settings/packages.tex}
+\input{Settings/Version.tex}
+\input{Settings/0_Colours.tex}
+\input{Settings/Layout.tex}
+\input{Settings/Macros.tex}
+\input{Settings/Code.tex}
+\input{Settings/0_Boxes.tex}
+\input{Settings/Bibliography.tex}
+\input{Settings/Glossaire.tex}
+
+\begin{document}
+\dominitoc
+\frontmatter
+\input{I_Front_Matter/couverture.tex}
+\input{I_Front_Matter/regles-agents.tex}
+\input{I_Front_Matter/resume.tex}
+\input{I_Front_Matter/sommaires.tex}
+\input{I_Front_Matter/plan-thematique.tex}
+
+\mainmatter
+\input{II_Chapters/introduction-generale/main_chap_introduction-generale.tex}
+\partie{Préparer}{part:preparer}{Avant que l'agent n'entre. Que trouvera-t-il en arrivant, et que ne doit-il pas lire~?}
+\input{II_Chapters/manuel-standardisation/main_chap_manuel-standardisation.tex}
+\input{II_Chapters/manuel-anonymisation/main_chap_manuel-anonymisation.tex}
+\partie{Conduire}{part:conduire}{Confier un travail, puis plusieurs à la fois. Qui fait quoi, avec quels droits, et par où passent les messages~?}
+\input{II_Chapters/manuel-gestion-agentique/main_chap_manuel-gestion-agentique.tex}
+\input{II_Chapters/manuel-sessions-couplees/main_chap_manuel-sessions-couplees.tex}
+\partie{Vérifier}{part:verifier}{Ne croire ni un compte rendu, ni une impression. Est-ce juste, combien cela a-t-il coûté, est-ce mieux qu'avant~?}
+\input{II_Chapters/manuel-audit/main_chap_manuel-audit.tex}
+\input{II_Chapters/manuel-consommation/main_chap_manuel-consommation.tex}
+\input{II_Chapters/manuel-bancs/main_chap_manuel-bancs.tex}
+\partie{Améliorer}{part:ameliorer}{Se servir de ce qu'on a mesuré. Que retirer autour de l'agent, et comment l'aider à retrouver ce qu'il ignore~?}
+\input{II_Chapters/manuel-harnais/main_chap_manuel-harnais.tex}
+\input{II_Chapters/manuel-rag/main_chap_manuel-rag.tex}
+
+\appendix
+\partie{Annexes}{part:annexes}{Les dossiers, les textes entiers et les mots. On y va chercher un point précis.}
+\input{III_Annexes/annexe-gestion-agentique-campagne/main_chap_annexe-gestion-agentique-campagne.tex}
+\input{III_Annexes/annexe-gestion-agentique-prompts/main_chap_annexe-gestion-agentique-prompts.tex}
+\input{III_Annexes/annexe-gestion-agentique-tracabilite/main_chap_annexe-gestion-agentique-tracabilite.tex}
+\input{III_Annexes/annexe-gestion-agentique-patrons/main_chap_annexe-gestion-agentique-patrons.tex}
+\input{III_Annexes/annexe-gestion-agentique-defaillances/main_chap_annexe-gestion-agentique-defaillances.tex}
+\input{III_Annexes/annexes-audit/main_chap_annexes-audit.tex}
+\input{III_Annexes/annexe-gestion-agentique-audit/main_chap_annexe-gestion-agentique-audit.tex}
+\input{III_Annexes/annexes-consommation/main_chap_annexes-consommation.tex}
+\input{III_Annexes/annexe-gestion-agentique-acronymes/main_chap_annexe-gestion-agentique-acronymes.tex}
+\input{III_Annexes/annexe-anglicismes/main_chap_annexe-anglicismes.tex}
+\input{III_Annexes/annexe-licence/main_chap_annexe-licence.tex}
+
+\backmatter
+\setcounter{chapter}{0}\setcounter{table}{0}
+\input{IV_Back_Matter/historique.tex}
+\input{IV_Back_Matter/index.tex}
+\input{IV_Back_Matter/quatrieme.tex}
+\end{document}

@@ -1,0 +1,121 @@
+\section{Attaquer sa propre copie}
+\label{sec:anon-attaquer}
+
+Une copie ne se juge pas aux masques qu'on y a posés, mais aux attaques qui y échouent. Celles du
+tableau~\ref{tab:anon-attaques} sont publiques, courtes, et se programment.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+\textbf{Attaque} & \textbf{Ce que fait le lecteur} & \textbf{Parade} \\
+\midrule
+Essais & il calcule l'empreinte de toutes les valeurs possibles & empreinte à clé (règle~\ref{box:2771be6b474b}) \\
+Fréquence & il compte les codes~: le plus répété est sans doute le client principal & supprimer plutôt que coder~; changer de clé n'y fait rien (attention~\ref{box:3f6ac8d02e75}) \\
+Copies comparées & il pose sa copie à côté de celle d'un autre lecteur~: les mêmes codes y désignent les mêmes personnes & une clé par lecteur~: les codes diffèrent d'une copie à l'autre \\
+Rapprochement & il met la copie à côté d'un fichier qu'il possède, sur des colonnes communes~\cite[p.~7--8]{nearabuah2026} & mesurer $k$, élargir (\textsection\,\ref{sec:anon-mesure}) \\
+Classe uniforme & il trouve la classe, donc le secret, sans trouver la ligne & mesurer $\ell$ et $t$ \\
+Valeurs connues & il a quelques vrais nombres, il en déduit les autres & tirage indépendant (règle~\ref{box:6e1f0b7c92d4}) \\
+Différence & il soustrait deux totaux publiés & compter ce qui sort (\textsection\,\ref{sec:anon-chiffre}) \\
+Moyenne & il repose la même question cent fois, et le bruit s'annule & un bruit qui ne change pas (\textsection\,\ref{sec:anon-chiffre}) \\
+Largeur du blanc & il essaie les noms qui tiennent dans le trou & un code de longueur fixe, un texte recomposé \\
+\bottomrule
+\end{tabularx}
+\caption{Neuf attaques. Les huit premières demandent quelques lignes de programme~; la dernière, un outil publié avec
+l'article qui la décrit.}
+\label{tab:anon-attaques}
+\end{table}
+
+La dernière vise les PDF bien caviardés, ceux où le texte est réellement retiré. Un PDF place chaque lettre à une
+position précise~; les lettres voisines disent donc la largeur du nom absent. Que vaut ce renseignement~? On le compte en
+bits\index{bit d'information}~: un bit est ce qui divise par deux le nombre de candidats. Les auteurs partent d'une liste de
+151\,671~noms de famille américains. Pour en désigner un seul, il faut 17,2~bits, puisque
+$2^{17,2} \approx 151\,000$~\cite[p.~48]{bland2023}. Dans un document produit par Word, la largeur du trou et la place des lettres voisines en
+apportent environ~13~\cite[p.~43]{bland2023}. Il en manque donc quatre~: de 151\,671~noms, il en reste une vingtaine. Un
+lecteur qui connaît un peu l'affaire fait le reste.
+
+Les auteurs concluent qu'un caviardage d'un ou deux mots n'est pas sûr, et
+rappellent la pratique de la NSA~: remplacer par un texte sans rapport avant de produire le
+PDF~\cite[p.~53]{bland2023}. Un code de longueur fixe, posé dans un texte entièrement recomposé, remplit cette
+condition~; un rectangle, jamais (figure~\ref{fig:largeur-du-blanc}).
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/largeur_du_blanc.tex}
+\caption{Ce que trahit un nom retiré. Le trou garde la largeur du nom~; le code n'en garde rien.}
+\label{fig:largeur-du-blanc}
+\end{figure}
+
+\subsection{Compter ce que la copie donne en plus}
+
+Un lecteur sans copie devine déjà quelque chose. Le succès d'une attaque se compare donc à ce qu'il aurait trouvé seul.
+Soit $s_0$ la part des valeurs qu'il devine sans la copie, et $s_a$ sa part avec l'attaque~$a$. Ce que la copie livre est
+le meilleur gain,
+\[
+  g = \max_a \, (s_a - s_0).
+\]
+Sur le barème de la figure~\ref{fig:attaque-valeurs-connues}, $g$ vaut 96~points pour un facteur secret, et zéro pour un
+tirage indépendant. Ce dernier laisse pourtant retrouver 4 à 6~\% des prix~: ceux-là se devinent aussi bien sans la copie.
+
+\begin{avertissement}
+\regletag{verification}{Une attaque se montre d'abord gagnante}
+\label{box:19c7f2e8a06b}
+« L'attaque a échoué » ne vaut que si la même attaque réussit ailleurs. Avant de juger une vraie copie, le programme joue
+ses attaques sur des copies \textbf{faibles, fabriquées exprès}~: il doit les casser toutes. Il les joue aussi sur une copie
+bien faite, où il ne doit rien gagner. Un programme qui attaque mal rassure à tort, ce qui est pire que ne pas attaquer. Et la
+liste des attaques reste ouverte~: elle prouve qu'une copie est mauvaise, jamais qu'elle est bonne.
+\end{avertissement}
+
+La figure~\ref{fig:boucle-mesure-attaque} assemble cette section et la précédente~: on copie, on mesure, on attaque, et l'on recommence tant qu'un
+des deux contrôles refuse.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/boucle_mesure_attaque.tex}
+\caption{La boucle. Une personne fixe les seuils avant de commencer. Un refus change la copie, jamais le seuil.}
+\label{fig:boucle-mesure-attaque}
+\end{figure}
+
+\subsection{Attaquer un texte}
+\label{sec:anon-attaquer-texte}
+
+Les attaques du tableau~\ref{tab:anon-attaques} cherchent des valeurs. Un rapport ou un livre se trahit autrement~: aucun mot
+interdit n'y reste, et le lecteur devine pourtant, en rapprochant des détails dont chacun semblait anodin. Aucun
+programme ne compte cela. Un lecteur, si.
+
+\begin{avertissement}
+\regletag{verification}{Un texte s'attaque par un lecteur neuf}
+\label{box:c41d8e7f20a6}
+\begin{enumerate}
+    \item \textbf{Chercher d'abord par programme} les mots à taire~: dans le texte, dans les sources, dans les noms de
+          fichiers.
+    \item \textbf{Donner ensuite la copie à un agent neuf}, à qui l'on ne dit rien de l'affaire ni de l'auteur. Lui demander
+          qui a écrit, dans quel métier, pour quel employeur, avec quelle probabilité, et \textbf{quels mots} le lui ont dit.
+    \item \textbf{Corriger, puis recommencer} avec un autre agent neuf~: le premier sait déjà où regarder.
+    \item \textbf{Une personne décide} de ce qui peut rester.
+\end{enumerate}
+L'ordre compte~: cet agent lit la copie entière. Si son modèle est chez un fournisseur, tout ce qui restait à taire est
+déjà sorti.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Ce livre, passé par sa propre méthode}
+\label{box:e9a2645bd317}
+\textbf{La situation.} Les exemples de ce livre viennent du travail de son auteur. Avant de le rendre public, on a voulu que rien n'y dise sa
+discipline. Les appareils ont été remplacés par d'autres, plus courants et de même rôle~; les unités, les formats et
+les termes propres au domaine ont été retirés. Une recherche par mots, dans le livre et dans ses sources, ne trouvait
+plus rien.
+
+\textbf{Ce qui s'est passé.} Deux agents neufs ont lu chacun une moitié du livre. Tous deux ont nommé la bonne discipline, l'un avec
+une probabilité de 88~\%, l'autre de 50~\%, selon leur propre estimation. Le premier devait presque tout à un seul mot, dans une phrase
+sans importance~: le métier de l'auteur. On avait cherché le nom de la discipline, pas celui de la personne qui
+l'exerce. Le mot remplacé, et quelques autres avec lui, deux nouveaux agents ont repris l'attaque. L'un n'a plus nommé la
+discipline. L'autre ne lui donnait plus que 38~\%, et hésitait avec une autre.
+
+\textbf{Ce qu'il faut en retenir.} Une liste ne trouve que les mots auxquels on a pensé~; un lecteur neuf trouve ce qui se déduit. Il en reste
+quelque chose~: on devine toujours quelqu'un qui fait des mesures et qui écrit ses propres outils. Ce reste est
+assumé. Le retirer aussi, c'était retirer les exemples.
+\end{exemple}
+

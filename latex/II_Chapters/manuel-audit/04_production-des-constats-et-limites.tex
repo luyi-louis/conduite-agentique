@@ -1,0 +1,332 @@
+\section{Production des constats et limites}
+
+\subsection{Étape 7 -- Produire les constats}
+
+\begin{methode}
+\methodetag{identite}{Trois niveaux de constat, pas une seule faille}
+\label{box:edf6b1ea55f7}
+Le rapport d'architecture doit séparer trois niveaux\index{niveaux de constat}, selon que le constat
+porte sur ce qui :
+
+\begin{itemize}
+    \item est sain et peut servir de socle ;
+    \item est fragile mais assumé ;
+    \item doit être audité en priorité.
+\end{itemize}
+
+Il doit éviter de présenter chaque fragilité comme une faille. Une hypothèse
+métier incomplète, une donnée sensible mal séparée et une injection DOM
+potentielle ne se traitent pas de la même manière.
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+La conclusion de la passe architecture est la suivante :
+
+\begin{itemize}
+    \item l'architecture hors ligne est adaptée à l'usage attendu ;
+    \item la chaîne de traitement est lisible et relativement bien bornée ;
+    \item les règles tarifaires sont centralisées en amont, puis vérifiées côté page ;
+    \item les décisions métier sensibles sont explicites ;
+    \item les données générées \texttt{.js} sont correctement identifiées comme
+    sensibles dans le \texttt{.gitignore} du dossier parent ;
+    \item la première passe d'implémentation a corrigé les injections DOM
+    directes et durci la génération des fichiers \texttt{.js} ;
+    \item la passe de robustesse n'a pas trouvé de divergence entre zones de
+    référence et données consommées par la page ;
+    \item la revue des extracteurs PDF/XLSX a ajouté des invariants de volumétrie et
+    corrigé les libellés trompeurs des surcharges de A ;
+    \item les paramètres non fixes de A, surcharge carburant variable et diviseur
+    volumétrique, sont désormais extraits au lieu de disparaître silencieusement ;
+    \item la revue des correspondances a centralisé les arbitrages multi-zones de B et
+    clarifié leur domaine de validité ;
+    \item le risque restant principal n'est pas encore un bogue isolé, mais une
+    combinaison entre confidentialité, hypothèses de correspondance, choix
+    multi-zones de B et modèle hors ligne fondé sur des données \texttt{.js}
+    exécutables.
+\end{itemize}
+
+\subsection{Étape 8 -- Déclarer les limites}
+
+\begin{methode}
+\methodetag{perimetre}{Dire ce qui n'a pas été vérifié}
+\label{box:bb5e1d8099b9}
+Une bonne vérification d'architecture dit explicitement ce qu'elle n'a pas
+examiné. Cette
+section évite de surinterpréter le rapport.
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+Cette passe ne constitue pas encore un audit complet de sécurité ou de justesse.
+Après installation des dépendances et correction des injections DOM évidentes,
+les limites restantes sont :
+
+\begin{itemize}
+    \item validation métier finale des exclusions de services de B ;
+    \item ajout éventuel d'une sélection territoire/code postal si l'outil devient
+    opérationnel ;
+    \item audit métier des surcharges complexes avant tout calcul automatique ;
+    \item confirmation contractuelle du diviseur volumétrique de B pour le
+    contrat en vigueur ;
+    \item obtention du taux ou de la règle carburant de A avant toute application
+    de la surcharge aux deux transporteurs ;
+    \item revue exhaustive de tous les scénarios adversariaux sur les fichiers
+    générés, au-delà des sentinelles HTML déjà neutralisées ;
+    \item vérification visuelle dans un vrai navigateur, en complément du DOM
+    simulé par \texttt{dukpy}.
+\end{itemize}
+
+\subsection{Étape 9 -- Préparer l'audit détaillé}
+
+\begin{methode}
+\methodetag{decoupage}{Ordonner les prochains angles d'audit}
+\label{box:4d7c0ccdef7b}
+La sortie utile d'une revue d'architecture est une liste ordonnée de prochains
+angles d'attaque\index{angles d'audit}. Ces angles doivent être séparés par nature : sécurité,
+exactitude métier, déploiement, confidentialité, performance, maintenabilité.
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+La prochaine étape devrait descendre d'un niveau et examiner l'implémentation
+avec trois angles séparés :
+
+\begin{enumerate}
+    \item exactitude métier des exclusions de services et des hypothèses tarifaires ;
+    \item choix produit sur le calcul dimensionnel : poids réel seul ou poids
+    facturable ;
+    \item décision sur les territoires/codes postaux à exposer dans l'interface ;
+    \item risque Git, migration et séparation stricte entre code et données
+    contractuelles.
+\end{enumerate}
+
+Ce découpage évite de mélanger trois familles de problèmes différentes :
+une faille technique, une hypothèse métier fausse, et une fuite documentaire.
+
+\subsection{Étape 10 -- Éviter le consensus entre agents}
+\label{sec:audit-anti-consensus}
+
+\begin{methode}
+\methodetag{verification}{Organiser le désaccord, pas seulement la coopération}
+\label{box:fc6f302d7563}
+Quand deux agents se relisent l'un l'autre, le risque n'est pas seulement
+l'erreur isolée. Le risque est le consensus local : une solution devient
+familière, son vocabulaire se stabilise, puis chaque agent vérifie surtout que
+la suite reste cohérente avec cette solution. La méthode doit donc organiser le
+désaccord\index{contestation}, pas seulement la coopération.
+\end{methode}
+
+\paragraph{Principe.}
+
+Une navette\index{navette} entre agents doit séparer trois choses :
+
+\begin{enumerate}
+    \item les décisions acquises, avec leur preuve ;
+    \item les hypothèses encore ouvertes, avec ce qui les ferait tomber ;
+    \item les critères de sortie, écrits avant l'implémentation.
+\end{enumerate}
+
+Le rôle de l'agent qui ne code pas n'est pas de confirmer que l'autre a bien
+suivi le plan. Il doit chercher le meilleur contre-exemple disponible : champ
+qui se contredit, test qui confirme sans falsifier, version de contrat publiée
+trop tôt, ou vocabulaire qui encode deux fois le même fait.
+
+\paragraph{Squelette de protocole.}
+
+Chaque échange agentique qui modifie un contrat ou une règle de vérification devrait
+contenir au minimum :
+
+\begin{itemize}
+    \item \textbf{Critère de réussite.} Ce qui doit être vrai à la fin de
+    l'étape, avant de savoir comment le code sera écrit ;
+    \item \textbf{Avocat du diable.}\index{avocat du diable} Trois manières plausibles dont la solution
+    pourrait être fausse ;
+    \item \textbf{Preuves de falsification.} Tests, sondes ou lectures qui
+    échouent si l'une de ces fausses solutions passe ;
+    \item \textbf{Coût de complexité.} Champs, vocabulaires, états ou scripts
+    ajoutés pour obtenir le gain ;
+    \item \textbf{Retour au problème initial.} Ce que l'étape réduit réellement
+    dans le défaut de départ.
+\end{itemize}
+
+\paragraph{Application à la navette Codex--Claude Code.}
+
+Le cas d'étude de cette étape est la navette consignée dans
+\nolinkurl{records/book-sources/navette-codex-ClaudeCode.md}. Elle a produit plusieurs
+garde-fous utiles :
+
+\begin{itemize}
+    \item un désaccord lexical a été reformulé en défaut de contrat :
+    \emph{constat hors sujet mal typé pour un consommateur} ;
+    \item les réserves écrites dans \texttt{remediation} et \texttt{limitations}
+    ont été jugées insuffisantes si \texttt{level} reste \texttt{warn} ;
+    \item chaque nouveau vocabulaire a dû avoir une table publiée, une garde à
+    l'import et un test qui nomme les oublis ;
+    \item les sondes qui ne prouvaient pas exactement ce qu'elles annonçaient ont
+    été conservées comme contre-exemples, puis remplacées par des sondes plus
+    chirurgicales.
+\end{itemize}
+
+\paragraph{Formaliser le statut \texttt{[ACQUIS]}.}
+
+Une navette qui n'impose pas de vocabulaire de statut homogène retombe vite dans
+le consensus : chaque agent relit l'échange précédent et suppose que ce qui n'a
+pas été contesté est accepté. Le protocole ci-dessous fixe six étiquettes et
+leurs conditions de passage.
+
+\begin{methode}
+\methodetag{communication}{Le protocole du fichier de navette}
+\label{box:d60d48d5abe1}
+Chaque point discuté porte une étiquette, une seule à la fois :
+
+\begin{itemize}
+    \item \texttt{[OUVERT]} -- le point est posé, aucune décision n'est prise ;
+    \item \texttt{[ACQUIS]} -- le point est tranché des deux côtés ;
+    \item \texttt{[FAIT]} -- la décision \texttt{[ACQUIS]} a été implémentée, et
+    sa preuve rejouée après implémentation ;
+    \item \texttt{[ASSUMÉ]} -- une limite connue est acceptée sans correction,
+    et publiée comme telle plutôt que passée sous silence ;
+    \item \texttt{[À SURVEILLER]} -- le point n'est pas assez mûr pour trancher,
+    mais sa condition de réouverture est écrite ;
+    \item \texttt{[BLOQUANT]} -- aucune étape ultérieure ne peut avancer tant
+    que ce point reste ouvert.
+\end{itemize}
+
+Un point ne devient \texttt{[ACQUIS]} que s'il est tenu par un test, par une
+sonde reproductible, ou par un choix de contrat nommé comme tel -- la même
+condition que la Règle A de l'annexe, \S\ref{sec:annexe-anti-consensus} : un
+accord entre agents n'est pas une preuve à lui seul.
+
+La réciproque vaut : une preuve sans contradicteur ne tranche rien. Un tour
+écrit sans l'autre partie ne fait passer aucun point à \texttt{[ACQUIS]} et ne
+lève aucun \texttt{[BLOQUANT]} : il propose, et l'autre partie tranche.
+\end{methode}
+
+\paragraph{Régime des sondes de bac à sable.}
+
+\begin{methode}
+\methodetag{verification}{Suivre une sonde par Git, ou l'assumer jetable}
+\label{box:ac592b5ef1e2}
+Une sonde de bac à sable (en anglais \emph{sandbox}, le mot
+courant)\index{sonde de bac à sable}\index{sandbox|see{bac à sable}} naît dans le bac à sable,
+\texttt{sandbox/}, que Git ignore dans un dépôt relié à un distant (\textsection\,\ref{sec:sandbox}).
+Elle mérite d'être suivie par Git dès qu'elle remplit l'une de
+ces conditions : elle falsifie un contrat encore en vigueur, elle sert de
+contre-exemple à une solution qui a failli être retenue, ou elle doit pouvoir
+être rejouée pour vérifier qu'une propriété tient toujours après une
+modification ultérieure. Dans les trois cas, la sonde documente un désaccord
+tranché -- elle doit rester lisible après que la navette qui l'a produite est
+refermée. Elle est alors promue hors du bac à sable jetable --- en test de la
+suite, ou dans l'outillage durable d'une application,
+\texttt{sandbox-tooling/} ---, et l'original y reste, intact.
+
+Une sonde reste un artefact temporaire, à ne pas verser au dépôt, quand elle
+répond à une question locale et non reproductible : un état de fichier qui ne
+se recrée pas facilement, une exploration ponctuelle avant de savoir où
+regarder, un essai jetable exécuté sur une copie avant d'appliquer une
+correction au fichier réel.
+\end{methode}
+
+Le suivi Git seul ne suffit pas : une sonde versionnée puis jamais rejouée ne
+prouve plus rien après la première exécution, elle documente une intuition
+datée. Entretenir une sonde, c'est la rejouer à intervalle régulier, sur une
+entrée figée -- c'est cette entrée figée qui rend deux exécutions comparables
+dans le temps ; sans elle, un résultat identique à deux dates différentes peut
+aussi bien venir d'un comportement stable que d'une entrée qui a dérivé en même
+temps que le code.
+
+
+L'environnement fait partie de l'entrée figée. Une sonde qui étudie une
+condition du poste --- une dépendance absente, une version donnée --- l'impose
+dans son propre processus plutôt que de la constater ; sinon elle mesure le
+poste autant que l'application, et elle cesse de tourner le jour où le poste
+change sans que l'application ait bougé. Elle publie ce que ce forçage ne
+reproduit pas : un message d'erreur différent, un sous-processus qui n'en hérite
+pas, une dépendance présente mais cassée.
+
+\begin{avertissement}
+\regletag{verification}{Un garde-fou se vérifie avant l'étape, pas après}
+\label{box:00904dba8b50}
+Un garde-fou\index{garde-fou} placé après l'étape qu'il protège ne protège rien : il constate un
+dégât déjà survenu plutôt que de l'empêcher. La vérification doit précéder
+l'action qu'elle conditionne, jamais la suivre.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{perimetre}{Essai sur copie avant application}
+\label{box:20c5e92dbe57}
+Une correction dont l'effet n'est pas certain se teste d'abord sur une copie\index{essai sur copie} du
+fichier réel, jamais sur l'original directement. L'opérateur en a fait
+l'expérience directement dans ce cas d'étude : une sonde censée mesurer un
+comportement a été défaite par le fait que le fichier qu'elle observait était en
+cours d'édition au moment de la mesure -- elle mesurait une modification en
+vol, pas le comportement qu'elle croyait isoler.
+
+Encore faut-il que la copie isole\index{isolement d'une copie} : un outil qui
+cherche par son nom un dossier de traces ou de configuration, en remontant
+l'arborescence, écrit dans l'original depuis une copie rangée dessous --- dans
+un cas réel, plus de deux cents lignes de journal et une trentaine de
+fichiers. La copie se range donc hors
+de tout dossier dont l'outil interprète le nom, l'essai porte un témoin
+« original inchangé » (empreintes avant et après), et un réglage propre à la
+copie se déclare : il peut faire réussir l'essai là où l'original échouerait.
+
+\end{avertissement}
+
+\begin{methode}
+\methodetag{perimetre}{Rejouer sans modifier~: l'arbre détaché}
+\label{box:9193724fd7e9}
+La règle précédente vaut pour les \emph{corrections}. Son pendant manque pour
+les \emph{mesures} : que faire lorsque l'audit doit \textbf{exécuter} des
+scripts suivis par le gestionnaire de versions, que ces scripts écrivent leurs
+artefacts à côté de leur propre fichier, et que la cible ne doit pas bouger
+d'un octet ?
+
+La réponse est mécanique : un \textbf{arbre de travail détaché}\index{arbre de travail détaché} sur la
+révision auditée (\texttt{git worktree -{}-detach <révision>}). Les scripts
+suivis y sont rejouables sans qu'une ligne de la cible change, et l'arbre
+fournit en prime la \emph{base} à laquelle comparer un comportement.
+Deux affirmations tenues pour non mesurables dans une campagne réelle le sont
+devenues par ce seul geste --- l'obstacle n'était pas dans le sujet, il était
+dans une prémisse tacite du plan.
+
+Son prix se déclare, comme celui de tout instrument : ici quelque
+1\,600 fichiers et 130~Mo par arbre, dont trois ont dû être supprimés en fin
+de campagne sur un disque qui n'avait plus qu'environ 1~\% d'espace libre. Un instrument qui consomme une ressource
+partagée entre au budget de la campagne, pas dans ses à-côtés.
+\end{methode}
+
+\begin{exemple}
+\exempletag{verification}{Deux échecs bruyants, trois silencieux}
+\label{box:f83528b0d2ef}
+Un essai mené sur le producteur du rapport JSON de ce cas d'étude, sans toucher
+une ligne de code, a mesuré l'effet d'une valeur de statut absente du
+vocabulaire publié sur six points de la chaîne de traitement. Deux échouent bruyamment -- une
+exception qu'aucun test ne peut manquer. Trois échouent silencieusement : ils
+renvoient un résultat qui a l'air normal, à un rang inconnu, ou une valeur
+brute non traduite. Le sixième reste correct. Le classement compte plus que le
+total : les échecs bruyants se corrigent au premier essai, les échecs
+silencieux produisent un rapport faux qui a l'air valide. Le détail des six
+points figure dans \nolinkurl{records/book-sources/navette-codex-ClaudeCode.md}, autour de la
+ligne 795.
+\end{exemple}
+
+
+\begin{exemple}
+\exempletag{verification}{Un classement lancé sans témoin}
+\label{box:988ab4b563c0}
+\textbf{Cas possible.} Un audit de confidentialité cherche les rapports privés d'un dépôt. Les compter
+d'après leur seul chemin en manque une partie ; on les classe donc par contenu. Lancé
+sans témoin négatif, ce classement prend pour réels plus de cent documents de test
+synthétiques : produits sous le dossier du produit, ils en portent le nom dans
+leur chemin, et le jeu d'essai (\emph{fixture}) le contient dans son texte. Une action part sur ce
+classement : des centaines de fichiers quittent le dépôt, la plupart à tort, et il faut les
+remettre à l'étape suivante. Avec deux témoins négatifs pris dans le même corpus, le classement
+échoue d'abord, et montre sa faille avant toute action. Le garde-fou vaut par sa place : avant l'action,
+pas après.
+\end{exemple}
+
+Le coût de complexité mesuré et le consommateur froid du rapport JSON, deux
+points laissés ouverts par le squelette de protocole ci-dessus, sont développés
+en annexe, \S\ref{sec:annexe-anti-consensus}.

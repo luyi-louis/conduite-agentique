@@ -1,0 +1,12 @@
+delim_0 "\\pagesindex{"
+delim_1 "\\pagesindex{"
+delim_2 "\\pagesindex{"
+delim_t "}"
+group_skip "\n\n"
+headings_flag 1
+heading_prefix "\\lettreindex{"
+heading_suffix "}\n"
+symhead_positive "Symboles"
+symhead_negative "symboles"
+numhead_positive "Nombres"
+numhead_negative "nombres"

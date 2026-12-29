@@ -1,0 +1,186 @@
+\section{Réécrire, puis relire}
+\label{sec:anon-reecrire}
+
+\subsection{Retirer pour de bon}
+
+Caviarder un passage, c'est le rendre illisible. Sur le papier, un trait noir suffit. Dans un
+fichier, le texte est encore sous le trait.
+
+\begin{avertissement}
+\regletag{securite}{Retirer, jamais couvrir}
+\label{box:412d0bfc4048}
+Une valeur se retire du fichier~; elle ne se cache pas. Le texte sous un rectangle noir reste
+dans le PDF, et le suivi des modifications garde la phrase effacée. Retirer le texte ne suffit
+pas toujours~: le blanc qu'il laisse a la largeur du mot, et cette largeur le trahit. Après le
+retrait, le document se recompose donc en pages neuves.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{securite}{Onze outils de caviardage à l'essai}
+\label{box:6b38e1d4c7f2}
+La NSA mettait en garde contre le texte seulement couvert dès 2005, à propos de
+Word~\cite{nsa2005}. En 2023, des chercheurs ont essayé onze outils qui caviardent des PDF. Deux
+laissaient le texte en place. Et même quand il était retiré, la position des lettres voisines
+pouvait suffire à retrouver un nom~\cite{bland2023}.
+\end{exemple}
+
+Remplacer les valeurs ne suffit pas. Trois autres gestes préparent la copie~:
+
+\begin{itemize}
+    \item \textbf{vider} ce que le lecteur n'attend pas~: propriétés, données jointes, adresses de
+          liens, vignettes, réglages d'imprimante~;
+    \item \textbf{descendre} dans les documents insérés dans le document, avec les mêmes règles~: un classeur posé dans une
+          page Word est un second document à traiter~;
+    \item \textbf{fixer les dates internes}. Un logiciel écrit dans le fichier l'heure de
+          l'enregistrement. Le même texte, enregistré deux fois à deux secondes d'écart, donne donc deux fichiers
+          différents. On ne pourrait plus vérifier qu'une copie refaite est identique à la première. Le programme écrit
+          donc toujours la même date.
+\end{itemize}
+
+Ce dernier geste sert à \emph{comparer} deux copies, comme le demande la règle qui suit. Il n'efface rien. L'effacement est une
+autre question, traitée au \textsection\,\ref{sec:anon-effacer}.
+
+\begin{avertissement}
+\regletag{verification}{Mêmes entrées, mêmes octets}
+\label{box:144a39c6abee}
+Le programme s'exécute deux fois et compare les deux copies, octet par octet~; un écart est un
+défaut, même si les textes sont égaux. C'est le moyen de montrer que rien d'autre que les cinq
+entrées n'a pesé sur le résultat. Les dates internes sont donc fixées, et les parties de l'archive
+rangées dans un ordre fixe. Le rapport porte la version du programme et l'empreinte de la copie~:
+qui la reçoit peut vérifier que c'est bien elle. L'empreinte de l'original et celle du
+dictionnaire restent avec les données privées.
+\end{avertissement}
+
+\subsection{Relire la copie}
+
+\begin{avertissement}
+\regletag{verification}{La copie se relit par un autre chemin}
+\label{box:72ccfe5b7531}
+Après l'écriture, un second détecteur, bâti autrement que le premier, rouvre le fichier
+\textbf{écrit} et cherche de nouveau. S'il voit une valeur, la copie est détruite et le refus
+rapporté~: il a un veto (règle~\ref{box:19138d25cb17}). Il a aussi ses propres manques, qui se
+mesurent sur les mêmes fichiers fabriqués (méthode~\ref{box:f31992487fb5}). Deux détecteurs valent
+par leurs différences~: ce qu'ils manquent tous les deux ne se voit pas.
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Ce que le prototype a tenu, et ce qu'il n'a pas tenu}
+\label{box:002bee355565}
+\textbf{La situation.} La chaîne de la figure~\ref{fig:chaine-anonymisation} est belle sur le papier. Pour savoir si elle
+tient, on en a programmé une première version, un prototype, et on lui a donné les 74~fichiers de l'expérience du
+\textsection\,\ref{sec:anon-experience}~: 69~cachent une valeur, 5~sont des témoins. Pour chaque fichier, deux issues
+sont bonnes~: une copie sans la valeur, ou un refus. Une seule est mauvaise~: une copie qui contient encore la valeur.
+
+\textbf{Ce qu'il a tenu.} Le prototype a écrit 69~copies et refusé 5~fichiers. Dans aucune des copies, l'un des deux détecteurs ne voit encore la valeur. Les refus
+sont justifiés~: dans quatre fichiers, la valeur n'apparaissait qu'après décodage, et le programme ne savait pas la retirer sans
+abîmer le reste~; le cinquième la portait dans son nom. Relancé, il a rendu 69~copies identiques à l'octet près, qui se
+rouvrent toutes avec une bibliothèque de leur format.
+
+\textbf{Ce qu'il n'a pas tenu.} Le second détecteur est là pour rattraper le premier. Essayé seul, il a manqué trois valeurs que
+le premier voyait~: une annotation de PDF, une ancienne version de PDF, un texte en Base64. Le premier les avait vues, et elles ont été retirées. Mais à ces trois endroits, la relecture ne protège de rien~: si le premier se trompe, personne ne le dit.
+
+\textbf{Ce qu'on ignore encore.} Les copies n'ont été ouvertes ni dans Word, ni dans Excel, ni dans PowerPoint. Et de vrais documents
+sont plus gros, et plus mêlés, que des fichiers fabriqués.
+\end{exemple}
+
+\subsection{Combien de détecteurs, et lesquels~?}
+\label{sec:anon-combien}
+
+Si deux détecteurs valent mieux qu'un, pourquoi pas cinq~? Parce qu'ils se trompent souvent au même endroit.
+
+Supposons que chacun manque une valeur sur dix. Si leurs erreurs n'avaient aucun rapport, deux détecteurs ne manqueraient
+ensemble qu'une valeur sur cent, et trois une sur mille. Mais deux programmes qui ouvrent les fichiers avec la même
+bibliothèque manquent la même annotation~; deux programmes qui lisent le même dictionnaire ignorent le même nom. Notons $p$ la part des valeurs
+que manque un détecteur, et $\beta$ la part de ces manques dont la cause est commune à tous. Avec $N$~détecteurs, il reste
+\[
+  \underbrace{\beta\, p}_{\text{cause commune}} \;+\; \underbrace{\big((1-\beta)\,p\big)^{N}}_{\text{tous se trompent, chacun pour sa raison}} .
+\]
+Le second terme fond à chaque détecteur ajouté. Le premier ne contient pas~$N$~: aucun détecteur de plus ne le fait
+baisser. La sûreté nucléaire raisonne ainsi sur ses équipements doublés~\cite{nureg5485}. La
+figure~\ref{fig:detecteurs-cascade} le montre~: dès qu'une cause commune existe, le deuxième détecteur apporte beaucoup, le troisième peu, le
+quatrième rien.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/detecteurs_cascade.tex}
+\caption{Part des valeurs que tous les détecteurs manquent, selon leur nombre. Calcul, pour des détecteurs qui
+manquent chacun $p = 10$~\% des valeurs~; $\beta$~est la part de ces manques qui a une cause commune.}
+\label{fig:detecteurs-cascade}
+\end{figure}
+
+Écrire deux programmes chacun de son côté ne suffit pas à les rendre indépendants. En 1986, vingt-sept programmeurs ont écrit
+séparément le même programme. Sur un million d'essais, plusieurs versions se sont trompées ensemble 1\,255~fois, bien plus que le hasard ne le
+permettait~\cite{knightleveson1986}~: les passages difficiles l'étaient pour tout le monde.
+
+\begin{methode}
+\methodetag{verification}{Savoir quand s'arrêter d'ajouter des détecteurs}
+\label{box:93d6fa0b48e7}
+\begin{enumerate}
+    \item Commencer par deux détecteurs aussi \textbf{différents} que possible~: une autre bibliothèque pour ouvrir le fichier, une
+          autre façon de chercher.
+    \item Les lancer séparément sur les fichiers fabriqués, et lister ce que \emph{les deux} manquent.
+    \item N'en ajouter un troisième que s'il voit quelque chose de cette liste. Sinon, il ne coûte que du temps.
+    \item Ce qui reste manqué par tous s'écrit dans le rapport, et revient à une personne.
+\end{enumerate}
+\end{methode}
+
+\paragraph{Et des modèles de langage différents~?} Un modèle ne remplace pas un détecteur~: il ne rend pas deux fois la même réponse. Il peut en
+revanche proposer des noms que ni la liste ni la forme ne donnent, et une personne les inscrit au dictionnaire. Pour ce travail, en
+interroger plusieurs a un sens, si ce qui les distingue est la source de leurs erreurs.
+
+\begin{itemize}
+    \item \textbf{La maison.} Sur plus de 350~modèles, quand deux se trompent à la même question, ils donnent la même mauvaise réponse
+          jusqu'à six fois sur dix~; au hasard, ce serait un tiers. Deux modèles du même fournisseur se ressemblent davantage. Mais les
+          meilleurs se ressemblent aussi entre eux, même de fournisseurs différents~\cite{kim2025}. Changer de maison aide, sans
+          rendre les erreurs indépendantes.
+    \item \textbf{La langue.} Un modèle reconnaît mieux les noms qu'il a souvent lus. Dans des textes arabes, la plupart des modèles essayés
+          repèrent mieux les noms occidentaux que les noms arabes~\cite{naous2024}. Un document plein de noms turcs, japonais ou vietnamiens se confie donc
+          à un modèle qui a beaucoup lu ces langues. Ce qui compte est ce qu'il a lu, plus que le pays de son éditeur.
+    \item \textbf{L'effort de raisonnement.} Le même modèle, à qui l'on donne plus de temps, a toujours lu les mêmes textes. On s'attend donc à ce que
+          la cause commune demeure. Ce point n'a pas été mesuré ici.
+\end{itemize}
+
+Une condition précède toutes les autres. Ces modèles lisent l'original~: ils doivent tourner sur le poste, sans réseau. Cela limite le choix aux
+modèles que leur éditeur laisse télécharger. Il en existe de français, de chinois et d'américains.
+
+\subsection{Rendre compte sans rien dire}
+
+\begin{avertissement}
+\regletag{communication}{Le rapport ne porte aucune valeur}
+\label{box:f89624833898}
+Le rapport d'une anonymisation est ce que l'agent lira. Il donne des comptes, des genres
+(« personne », « produit »), des places (« commentaire », « feuille masquée ») et des verdicts~;
+jamais la valeur, ni un extrait, ni un nom de fichier qui la porte. Un message d'erreur suit la même
+règle. La personne qui doit voir les valeurs les trouve dans un fichier à part, rangé avec les
+données privées.
+\end{avertissement}
+
+\subsection{Et l'original, sur le disque~?}
+\label{sec:anon-effacer}
+
+La copie est propre. L'original et les fichiers intermédiaires, eux, sont toujours sur le disque. Les mettre à la
+corbeille, puis la vider, n'efface pas leur contenu\index{effacement (disque)}. Le système raye le fichier de sa table des matières et déclare la place libre~;
+le contenu y reste, lisible par un outil de récupération, jusqu'à ce qu'autre chose s'écrive par-dessus.
+
+D'où l'idée d'écrire soi-même par-dessus, et plusieurs fois pour être sûr. Mac OS~X a ainsi proposé une corbeille « sécurisée », et, pour
+un disque, un effacement en sept passes, d'après une norme du ministère américain de la Défense. Ce que vaut ce procédé dépend
+du disque.
+
+\begin{itemize}
+    \item \textbf{Sur un disque magnétique}, une seule passe suffit d'ordinaire~\cite[p.~7]{nist2014}. Les six autres
+          ne coûtent que du temps.
+    \item \textbf{Sur un disque SSD}, aucun nombre de passes ne garantit rien. Pour s'user partout également, le disque écrit chaque
+          nouvelle version à un autre endroit, et laisse l'ancienne en place. En 2011, des chercheurs ont effacé des fichiers par
+          treize procédés, puis démonté les disques pour lire directement les puces. Tous les procédés ont
+          laissé quelque chose. La corbeille sécurisée de Mac OS~X laissait 67~\% du fichier~\cite[tab.~3]{wei2011}. Apple l'a
+          retirée en 2015, faute de pouvoir tenir la promesse~\cite{apple2015}.
+\end{itemize}
+
+\begin{attention}
+\attentiontag{securite}{Supprimer un fichier n'efface pas le disque}
+\label{box:e81b5c290fd7}
+Un original supprimé se récupère, et l'effacement répété ne vaut rien sur un disque SSD. La protection se prend donc \textbf{avant}~: les
+originaux, le dictionnaire et la clé vivent sur un disque chiffré dès le premier jour. Ce qu'il en reste après suppression est alors
+illisible pour qui trouve le disque. Un disque que l'on cède s'efface en entier, par sa propre commande d'effacement, ou se détruit.
+\end{attention}
+

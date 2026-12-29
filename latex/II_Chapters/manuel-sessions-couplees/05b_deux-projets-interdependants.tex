@@ -1,0 +1,172 @@
+\section{Deux projets qui dépendent l'un de l'autre}
+\label{sec:projets-interdependants}
+\index{navette!de séquencement}
+
+Une application dessine des procédés de mesure et les enregistre dans un fichier. Une
+autre lit ce fichier et commande les appareils. Chacune a son dépôt, son agent, son
+rythme. Le jour où la première change la forme du fichier, la seconde ne sait plus le
+lire. Personne ne s'est trompé~: il a manqué un ordre.
+
+C'est une situation différente de tout ce qui précède. Les deux agents n'ont pas à se
+relire l'un l'autre~: chacun est seul juge de son code. Ils ont à savoir \emph{qui
+passe d'abord}, et ce que l'autre leur livrera.
+
+\motsduchapitre{Les mots de cette section}{navette,contrat,commit,provenance}
+
+\subsection{La même navette, pour un autre usage}
+
+La navette du chapitre~\ref{chap:gestion-agentique} oppose deux agents pour trouver des
+défauts. Celle-ci les \emph{séquence}~: elle dit ce qui est prêt, ce qui est attendu, et
+de qui (tableau~\ref{tab:deux-navettes}). Elle garde la forme de la première~: un
+document, des tours datés, des points numérotés qui portent un seul état.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Navette d'audit} & \textbf{Navette de séquencement} \\
+\midrule
+But & trouver ce qui est faux & faire passer les gestes dans le bon ordre \\
+Objet partagé & un même code, un même texte & un contrat d'interface entre deux codes \\
+Qui a raison & celui qui apporte la preuve & chacun chez soi~; l'utilisateur, entre les deux \\
+Ce qui fait avancer & un contre-exemple & une version livrée que l'autre peut utiliser \\
+Rythme & un tour après l'autre, sans pause & quand l'autre a fini son lot~: des heures, des jours \\
+Fin & plus aucun point ouvert & l'essai de bout en bout réussit \\
+\bottomrule
+\end{tabularx}
+\caption{Deux usages d'un même document. Confondre les deux fait perdre du temps~: on
+discute le code du voisin au lieu de lui dire ce qu'on attend.}
+\label{tab:deux-navettes}
+\end{table}
+
+La recherche sur la coordination classe les dépendances de ce genre depuis longtemps.
+Quand un travail en alimente un autre, trois choses sont à régler~: le premier doit être
+\emph{fini} avant que le second commence, son résultat doit être \emph{transmis}, et il
+doit être \emph{utilisable} par celui qui le reçoit~\cite{malone1994}. Un message libre
+ne règle bien que la deuxième. Sur plus de 600~tâches de code, deux agents qui se
+parlent librement réussissent en moyenne 30~\% de moins qu'un seul agent chargé des deux
+parts~: messages vagues ou tardifs, engagements non tenus, idées fausses sur ce que fait
+l'autre~\cite{khatua2026cooper}. Un relevé de plus de 1\,600~exécutions d'équipes d'agents
+fait de ces désaccords l'une de ses trois familles d'échecs~\cite{cemri2025mast}. Quand les échanges passent au contraire par des
+documents à la forme fixée, que le programme confronte au code, la part d'essais
+réussis monte de 28,2~\% et la durée baisse de 16,5~\%~\cite{xue2026aecp}.
+
+\subsection{L'ordre des gestes}
+
+\begin{methode}
+\methodetag{communication}{La navette de séquencement}
+\label{box:6d0e9c41b7f8}
+\begin{enumerate}
+    \item \textbf{Un propriétaire.} Le projet qui produit l'objet échangé tient la
+    navette, et lui seul y écrit. L'autre rédige son tour dans son propre dépôt~; le
+    propriétaire le recopie tel quel.
+    \item \textbf{Un contrat.} Le premier tour décrit l'objet échangé~: champs, forme,
+    version, un fichier d'exemple. Il dit aussi ce qu'il ne change pas.
+    \item \textbf{Des points.} Chaque demande est numérotée, avec le critère qui dira
+    qu'elle est satisfaite. Le voisin répond point par point~: accepté, accepté avec
+    une réserve, refusé avec la raison.
+    \item \textbf{Une livraison nommée.} « C'est prêt » s'écrit avec le numéro de
+    version et le commit. Le voisin lit cette version-là, pas le dossier en cours de
+    modification.
+    \item \textbf{Un essai de bout en bout.} Le point se ferme quand un vrai fichier
+    produit par l'un a été lu par l'autre, pas quand les deux se disent d'accord.
+\end{enumerate}
+\end{methode}
+
+La figure~\ref{fig:sequencement} déroule ces gestes pour un changement de format.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_sessions-couplees/tikz/navette_de_sequencement.tex}
+\caption{Changer un format entre deux projets. Celui qui lit apprend le nouveau format
+\emph{avant} que l'autre se mette à l'écrire~: à aucun moment un fichier n'est illisible.}
+\label{fig:sequencement}
+\end{figure}
+
+\begin{avertissement}
+\regletag{decoupage}{Le lecteur d'abord, l'écrivain ensuite}
+\label{box:a1f47c90e6d5}
+Quand la forme d'un fichier change, le projet qui le lit s'adapte le premier. Il
+accepte l'ancienne et la nouvelle forme pendant une transition dont la fin est datée, et
+refuse toute version qu'il ne connaît pas, en le disant. Le projet qui écrit ne change
+qu'ensuite. L'ordre inverse n'est permis que si l'utilisateur accepte, par écrit, une
+période où plus rien ne passe.
+\end{avertissement}
+
+\begin{avertissement}
+\regletag{communication}{L'ordre vient de ce qu'on cite, pas de l'heure}
+\label{box:f3820bd6a94c}
+Deux sessions n'avancent pas au même rythme, et l'heure d'un message ne dit pas ce que
+son auteur avait lu. Chaque tour cite donc le tour auquel il répond et la version qu'il
+a lue. Un tour qui ne cite pas le dernier est en retard~: on le relit avant de
+l'appliquer. Une annonce qui en remplace une autre le dit dans son titre.
+\end{avertissement}
+
+Le fondement de cette règle a été écrit pour les ordinateurs en réseau~: sans horloge
+commune, un événement n'en précède un autre avec certitude que si un message les
+relie~\cite{lamport1978}.
+
+\begin{attention}
+\attentiontag{communication}{Un accord n'est pas un ordre de coder}
+\label{box:28ea5b7d03f6}
+Le voisin a répondu « accepté »~: cela veut dire qu'il est d'accord avec la forme, pas
+qu'il a le temps, le droit ou l'intention de coder ce soir. Le travail se décide dans
+chaque projet, avec son utilisateur. Une navette qui confond les deux fait démarrer des
+chantiers que personne n'a demandés.
+\end{attention}
+
+\begin{attention}
+\attentiontag{decoupage}{L'attente croisée}
+\label{box:c94d61e8ab27}
+A attend la réponse de B pour livrer, B attend la livraison de A pour répondre~: plus
+rien n'avance, et chaque session se croit en règle. Pour le voir, chaque point ouvert
+nomme \emph{une} personne ou un projet qui doit faire le prochain geste, et une date. Si
+les deux colonnes se renvoient l'une à l'autre, la question monte à l'utilisateur.
+\end{attention}
+
+\subsection{Un cas réel}
+
+\begin{exemple}
+\exempletag{communication}{Un nouveau format de fichier entre deux applications}
+\label{box:7b52f0c8d9e4}
+L'application qui dessine les procédés ajoute un en-tête à ses fichiers et passe au
+format~14. Celle qui commande les appareils ne lit que jusqu'au~13, et refuse le
+reste.
+
+\begin{itemize}
+    \item \textbf{Premier jour, midi.} Premier tour~: le format décrit clé par clé, deux
+    fichiers d'exemple, huit points. L'un d'eux dit~: ne code pas encore les noms de
+    fichiers, ils ne sont pas livrés.
+    \item \textbf{Deux heures plus tard.} Deuxième tour~: les noms sont livrés, voici la
+    version.
+    \item \textbf{Le soir.} Troisième tour, dont le titre commence par « Les noms changent
+    avant que tu ne les codes ». L'utilisateur a tranché autrement dans la soirée.
+    Le voisin n'avait rien codé~: rien n'est perdu.
+    \item \textbf{Dans la nuit.} Quatrième tour~: une clé de plus. Quatorze points
+    en tout.
+    \item \textbf{Quatre jours après.} Le voisin, son propre lot fini, répond aux
+    points en un seul tour. Chaque réponse porte sa preuve~: essai exécuté, code lu, ou
+    supposition. Le format~14 est lu, le~15 est refusé.
+\end{itemize}
+
+Bilan au dernier tour~: trois points faits, cinq acquis, quatre ouverts, un assumé, et
+un adressé à une troisième application qui n'avait aucune session ouverte. Ce dernier
+n'a bloqué personne, parce qu'il était écrit à part.
+\end{exemple}
+
+Ce cas montre aussi une entorse. L'application qui écrit est passée au format~14
+\emph{avant} que l'autre sache le lire~: pendant quatre jours, tout fichier neuf était
+refusé. L'utilisateur l'avait accepté, le déploiement étant prévu un mois plus tard, et
+le premier tour le disait. C'est exactement l'exception que la règle « le lecteur
+d'abord » demande d'écrire.
+
+\subsection{Quand s'en passer}
+
+Une navette coûte un document à tenir. Elle se justifie quand deux projets partagent un
+format, un nom, un dossier ou une bibliothèque, et qu'ils ont chacun leur agent. Si une
+seule session peut modifier les deux dépôts dans la même journée, elle le fait elle-même,
+dans cet ordre~: le lecteur, l'écrivain, l'essai. Et si les échanges reviennent chaque
+semaine sur le même objet, le contrat mérite mieux qu'une navette~: un fichier à lui,
+versionné, avec un essai automatique des deux côtés.

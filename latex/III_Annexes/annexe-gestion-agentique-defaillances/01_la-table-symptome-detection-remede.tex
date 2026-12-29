@@ -1,0 +1,105 @@
+\section{La table~: symptôme, détection, remède}
+
+La table (tableau~\ref{tab:defaillances}) se lit par le symptôme --- c'est lui qu'on observe en premier,
+jamais la cause. Elle est le débouché du thème \emph{détection} des
+encadrés de ce manuel~: chaque remède renvoie, quand il existe, au patron
+ou à la règle qui le développe.
+
+\begin{table}[p]
+\centering
+\footnotesize
+\lignesalternees
+\begin{tabular}{p{2.5cm}p{3.7cm}p{4.1cm}p{4.4cm}}
+\toprule
+\textbf{Défaillance} & \textbf{Symptôme} & \textbf{Comment la détecter} &
+\textbf{Remède / prévention} \\
+\midrule
+\textbf{Agent mort} &
+Aucun rapport ne revient~; le livrable attendu n'existe pas. &
+Compter les rapports contre la liste des agents lancés~: un trou est un
+mort --- ne jamais présumer qu'un silence est un succès. &
+Concevoir les tâches idempotentes (le livrable est un fichier)~: la
+relance de la même consigne est alors sans danger. Relancer, pas réparer à la
+main. \\
+\textbf{Résultat inventé} &
+Affirmation plausible mais fausse (protocole d'appareil, comportement
+supposé d'un système inaccessible). &
+Vérification adverse (annexe~\ref{chap:annexepatrons})~; recoupement avec
+la source primaire. &
+Canal d'incertitude obligatoire dans chaque rapport (liste des points non
+vérifiés)~; agent privé d'exécution \emph{tenu} de marquer « à vérifier »
+ce qu'il n'a pas pu constater. \\
+\textbf{Prémisse fausse} &
+Raisonnement juste, conclusion fausse~: le livrable est intérieurement
+cohérent. &
+Faire tester les \emph{prémisses}, pas la logique, par un relecteur au
+point de vue différent. &
+Expliciter le périmètre~; section « ce que je ne peux pas vérifier
+d'ici »~; croiser les copies (\S\ref{sec:navettes}). \\
+\textbf{Deux propriétaires, un fichier} &
+Corruption silencieuse~; écritures qui échouent ou se recouvrent. &
+Relire la matrice de disjonction (\S\ref{sec:matrice}) \emph{avant} le
+lancement~: un fichier, deux écrivains = erreur de plan. &
+Un seul propriétaire par fichier écrit~; sinon, isoler chaque écrivain
+dans sa propre copie de travail. \\
+\textbf{Garde qui ment} &
+Un contrôle automatique signale un problème que le code contredit --- ou
+se tait sur un problème réel --- typiquement après une restructuration. &
+Confronter le verdict au code avant d'agir dessus~: un contrôle est un
+constat à vérifier, pas un fait. &
+Désancrer les contrôles des noms de fichiers~: balayer l'arbre, pas un
+chemin en dur. Un contrôle faux est pire que pas de contrôle. \\
+\textbf{Liste d'inclusion figée} &
+Un assemblage (staging, empaquetage) réussit alors que des pans entiers
+manquent au livrable. &
+L'échec est silencieux par construction~: vérifier le \emph{contenu} du
+livrable, jamais le seul code de retour de l'assemblage. &
+Copier tout-sauf-exclusions plutôt qu'énumérer ce qu'on inclut~: le
+superflu se voit, le manquant non. \\
+\textbf{Copie périmée} &
+Deux acteurs travaillent sur des états différents sans le savoir~; leurs
+constats divergent. &
+Provenance estampillée~: versions lues et empreinte du contenu portées
+par chaque livrable --- l'écart devient constatable au lieu d'être
+supposé. &
+Une source de vérité par domaine~; resynchroniser depuis la copie
+canonique, jamais rustiner les deux côtés. \\
+\textbf{Troncature silencieuse} &
+Une couverture bornée (top-$N$, échantillon, absence de relance) est prise
+pour complète. &
+Exiger que toute borne de couverture soit journalisée~; une borne absente
+du journal est une borne cachée. &
+Journaliser explicitement ce qui est laissé de côté. \\
+
+\textbf{Octets altérés à l'écriture} &
+Aucun~: les tests restent verts, mais une séquence d'échappement est
+devenue le caractère qu'elle désigne, dans le code comme dans la prose. &
+Avant le commit, compter dans chaque fichier que l'agent a écrit les
+échappements, les octets de contrôle et les caractères de remplacement, et
+comparer à la version précédente. &
+Limiter ce qui repasse par l'outil (éditer plutôt que réécrire en
+entier)~; corriger par un script qui construit le caractère par son code,
+jamais par l'outil qui a fait le défaut. \\
+\textbf{Interblocage sur verrou partagé} &
+Un travail se fige sans erreur~; un autre détient ce qu'il attend. &
+Chercher qui tient un verrou global pendant qu'un autre l'attend. &
+Un verrou par ressource, jamais global~; ordre de prise fixe. \\
+\textbf{Blocage sur autorisation} &
+Agent d'arrière-plan figé~: aucune sortie, aucun message d'échec. &
+Un agent qui n'avance plus \emph{sans} erreur attend probablement une
+autorisation humaine que personne ne voit. &
+Régler le régime d'autorisation de la campagne \emph{avant} le lancement
+(liste de vérification pré-vol, annexe~\ref{chap:annexepatrons}). \\
+\textbf{Saturation de l'orchestrateur} &
+L'orchestrateur ralentit, perd le fil, oublie des agents. &
+Des rapports d'agents trop volumineux remontent vers lui. &
+Livrables sur disque~; le rapport n'est qu'un résumé court qui dit où
+lire. \\
+\bottomrule
+\end{tabular}
+\caption{Taxonomie des défaillances d'une flotte d'agents ---
+symptôme, détection, remède. Chaque ligne provient d'un incident observé~;
+aucune ne dépend d'un outil particulier.}
+\label{tab:defaillances}
+\end{table}
+

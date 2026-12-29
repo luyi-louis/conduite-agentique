@@ -1,0 +1,97 @@
+\section{Les tickets et le tableau de bord}
+\label{sec:standard-tickets}
+\index{ticket}
+\index{tableau de bord}
+\index{dashboard|see{tableau de bord}}
+\index{suivi des demandes|see{ticket}}
+
+Une demande faite dans une conversation disparaît avec elle. Écrite dans un ticket, elle
+attend la session qui la traitera, puis celle qui voudra savoir pourquoi le code est ainsi.
+Pour un agent, le ticket est la mémoire du projet. Il porte sept choses
+(tableau~\ref{tab:champs-ticket}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Le ticket porte} & \textbf{Pour que} \\
+\midrule
+un numéro, un projet, une date & on le cite sans l'expliquer \\
+la demande, mot pour mot & personne ne travaille sur un résumé \\
+la partie du logiciel concernée & l'agent ouvre le bon dossier \\
+l'attendu et l'observé & le défaut se constate \\
+les gestes qui le reproduisent & l'essai s'écrit avant la correction \\
+la version où il a été vu & on sache s'il existe encore \\
+un état et une preuve & « fait » veuille dire quelque chose \\
+\bottomrule
+\end{tabularx}
+\caption{Ce que porte un ticket, et à quoi cela sert.}
+\label{tab:champs-ticket}
+\end{table}
+
+\begin{avertissement}
+\regletag{verification}{Un ticket se ferme sur une preuve}
+\label{box:82e5a0d9c1f4}
+L'agent qui termine un ticket le ferme lui-même, avec ce qui le prouve~: l'essai qui passe, le
+commit, l'image regardée. « Fait » sans preuve reste ouvert. Une demande nouvelle, née en
+chemin, ouvre un autre ticket.
+\end{avertissement}
+
+\begin{methode}
+\methodetag{detection}{Du ticket à la correction}
+\label{box:c9067be2d83f}
+\begin{enumerate}
+    \item \textbf{Reproduire} le défaut avec les gestes du ticket.
+    \item \textbf{Écrire l'essai qui échoue}, avant de corriger.
+    \item \textbf{Situer} la cause~: dans le projet, ou dans un noyau commun~?
+    \item \textbf{Corriger à la source}, et voir l'essai passer.
+    \item \textbf{Refaire les gestes du ticket.} L'essai peut passer sans que le symptôme ait
+    disparu.
+    \item \textbf{Chercher le même défaut ailleurs.} Avec une arborescence commune, c'est la
+    même recherche dans chaque projet.
+    \item \textbf{Fermer}, avec la preuve.
+\end{enumerate}
+\end{methode}
+
+C'est à l'étape~6 que les trois standards se rejoignent~: sans eux, chaque projet demanderait
+une nouvelle enquête.
+
+\subsection{Un seul moteur}
+
+Chaque application finit par recevoir son bouton « signaler un défaut ». Écrits un par un,
+ces systèmes n'ont ni les mêmes champs, ni les mêmes états, et personne ne peut plus les lire
+ensemble. Le système de tickets est donc un noyau commun comme un autre.
+
+\begin{exemple}
+\exempletag{decoupage}{Le meilleur devient le modèle}
+\label{box:59d3f7a2e08c}
+Dans une suite d'applications, l'une avait de loin le système de tickets le plus abouti. Il en
+a été tiré un modèle, confié à un projet qui ne fait que cela. Les autres applications en
+reçoivent une copie qu'elles ne modifient pas. Une amélioration se demande au projet modèle, y
+reçoit ses essais, puis redescend partout. L'ordre retenu commence par les applications les moins
+utilisées.
+\end{exemple}
+
+\subsection{Le tableau de bord}
+
+Le ticket est la vue de près. Le tableau de bord est la vue d'ensemble~: tous les projets, une
+ligne chacun, avec ses tickets ouverts, l'âge du plus ancien, sa version, son niveau de
+standard et le résultat de ses derniers essais. On passe de l'une à l'autre d'un clic.
+
+\begin{avertissement}
+\regletag{mesure}{Un tableau de bord se calcule, il ne se remplit pas}
+\label{box:46fa9e3b7d10}
+Chaque valeur vient d'un fichier du projet~: la fiche, les tickets, le rapport d'essais.
+Personne ne la saisit. Une valeur que le programme n'a pas pu lire s'affiche « inconnue »,
+jamais zéro. La date du relevé est écrite.
+\end{avertissement}
+
+Ce tableau n'est possible que si les projets se ressemblent~: un même programme les lit tous.
+Il montre aussitôt celui qui s'écarte.
+
+Le ticket ne remplace pas les autres écrits. Il dit \emph{ce qui est demandé}. Le plan dit
+dans quel ordre, le journal ce qui a été fait, et la navette (\textsection\,\ref{sec:navettes})
+ce que deux sessions se transmettent.
+

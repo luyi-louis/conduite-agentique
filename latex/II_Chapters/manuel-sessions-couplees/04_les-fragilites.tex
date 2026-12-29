@@ -1,0 +1,205 @@
+\section{Les fragilités, une par mécanisme}
+\label{sec:fragilites}
+
+Chaque fragilité est rangée par ce qu'elle touche --- ce qui circule, ce qui
+est partagé, le temps, la structure du réseau --- et porte son statut~:
+\textbf{observée} pendant la matinée étudiée, \textbf{lue dans le code} du programme
+d'orchestration, \textbf{documentée} par la description de l'outil de
+messages, ou \textbf{déduite}. Le tableau~\ref{tab:fragilites}, en fin
+de section, les renvoie aux encadrés qui y parent.
+
+\subsection{Ce qui circule}
+
+\paragraph{F1 --- La provenance qui s'efface (observée).}
+Un message cite l'utilisateur sans porter le contexte de la citation~: la
+question à laquelle elle répondait, la conversation où elle a été dite, le
+périmètre qu'elle couvrait. C'est l'instruction blanchie de la
+navette (\textsection\,\ref{sec:instruction-rapportee}), avec un risque de
+plus~: la session qui reçoit peut \emph{agir}, et ce qu'elle fait avec une
+autorisation relayée échappe au réglage de permissions que l'utilisateur a
+fait pour elle. Ce matin-là, « oui tu peux supprimer les copies gelées »,
+vrai dans une conversation, aurait autorisé dans l'autre la suppression de
+78~fichiers dont 76 relevaient d'une règle d'interdiction.
+
+\paragraph{F2 --- Le message adapté à plusieurs destinataires (observée).}
+Une consigne envoyée à deux sessions, adaptée pour chacune, répartit les
+rôles par des pronoms ou des positions~: \emph{toi}, \emph{lui}, \emph{l'un},
+\emph{l'autre}. Chaque session la résout depuis sa place. Une seule
+résolution fausse suffit pour que les deux sessions prennent le même rôle ou
+qu'aucune ne prenne le second. Le canal direct propage l'erreur en quelques
+secondes --- 23 ce matin-là ---, mais il la rend aussi visible à l'autre.
+
+\paragraph{F3 --- L'écho (observée, une fois).}
+Un chiffre qu'une session accepte sans le mesurer peut lui revenir comme
+argument~: le registre « mort à 39\,\% » est arrivé comme constat, puis
+revenu douze minutes plus tard comme prémisse d'une demande de changement de
+conception. Avec trois sessions ou plus, un chiffre peut revenir à son
+auteur par un autre chemin et passer pour une confirmation indépendante.
+Chaque relais efface un peu plus la trace du calcul qui l'a produit.
+
+\paragraph{F4 --- La déclaration d'état qui périme (observée).}
+« Je suis en lecture seule », « je ne touche pas à tel dossier », « j'ai fini
+tel lot »~: une session règle sa prudence sur ce que l'autre a déclaré d'elle.
+La déclaration n'a pas de date de fin et personne ne la retire quand elle
+cesse d'être vraie --- cinq minutes après, dans le cas observé.
+
+\subsection{Ce qui est partagé}
+
+\paragraph{F5 --- Les espaces de noms sans attribution (observée deux fois).}
+Numéros de version, identifiants de tickets, noms de branches, horodatages,
+motifs de noms de fichiers~: chaque session y puise comme si elle était
+seule. Deux collisions dans la matinée~: le numéro \texttt{v10.13}, pris par le
+second poste puis par un sous-agent~; et le motif qu'une session applique aux
+fichiers de l'autre pour reconnaître des copies, qui a pris deux scripts pour
+des sauvegardes. Une règle de l'une, appliquée aux fichiers de l'autre, sans
+que le propriétaire la valide, classe mal.
+
+\paragraph{F6 --- La cible mouvante (configuration observée, incident déduit).}
+L'autre session a utilisé les outils de la session de l'auteur sur une
+branche non fusionnée, depuis son dossier de travail, trois minutes après
+leur livraison. Ses mesures valent pour le commit de cette branche~; si la
+relecture de Codex change le code avant la fusion, elles décrivent un outil
+qui n'existe plus. Un résultat transmis sans l'identifiant exact de ce qui
+l'a produit ne se rejoue pas.
+
+\paragraph{F7 --- Le changement d'un tiers attribué au rédacteur (lue dans le code).}
+Pendant le tour du rédacteur, le programme prend l'empreinte du projet avant
+et après, et tient la différence pour l'œuvre du rédacteur (fonctions
+\texttt{project\_fingerprint} et \texttt{project\_changes} de
+\texttt{engine/loop.py}, dans la version étudiée). Il ne rattache pas
+chaque fichier modifié à une commande du rédacteur. Tout changement ordinaire
+visible de git, fait pendant ce tour et encore présent à la seconde
+empreinte, est donc compté comme le sien~: une session voisine qui modifie
+ainsi un fichier du projet voit son changement testé par la suite du projet,
+versionné sous le nom du rédacteur, et relu par Codex comme le travail de
+Claude. Le reste ne passe pas~: un changement de l'état de git, de la
+navette, du journal ou d'un fichier ignoré hors du dossier de travail arrête
+le tour~; un fichier du dossier de travail n'est pas versionné~; un
+changement fait pendant la suite qui suit est détecté. Ailleurs, le programme échoue sûrement~:
+pendant le tour du critique, tout changement du projet l'arrête
+s'il y est encore à la seconde empreinte
+(« PROJECT CHANGED DURING THE CRITIC'S TURN »)~; juste avant d'écrire la navette, il vérifie
+\texttt{HEAD}, les empreintes de la navette et du journal, et l'état de
+l'arbre, et s'arrête au moindre écart. Le tour du rédacteur est la seule
+fenêtre où un tiers peut écrire sans arrêter la boucle --- et c'est la plus
+longue.
+
+\encadre{À retenir}{Pendant le tour du rédacteur, le programme ne distingue
+pas ce qu'a écrit le rédacteur de ce qu'a écrit un voisin~: ne jamais écrire
+dans le projet d'une orchestration en cours.}
+
+\paragraph{F8 --- Les ressources communes (déduite, en partie lue dans le code).}
+Deux sessions sur le même abonnement se partagent ses fenêtres de jetons~;
+deux orchestrations, le quota de Codex et la machine. Le programme verrouille
+un projet à la fois (un fichier de verrou par projet,
+\nolinkurl{sandbox-engine/work/locks/})~: deux boucles sur un même projet sont
+refusées, deux boucles sur deux projets ne le sont pas. Elles partagent alors
+le dépôt de l'outil, son journal et ses rapports. Deux sessions qui
+versionnent dans le même dépôt se disputent son index~; la règle de nommer
+chaque fichier ajouté, plutôt que de tout ajouter, évite seulement d'emporter
+les fichiers de l'autre dans son propre commit.
+
+\subsection{Le temps}
+
+\paragraph{F9 --- Pas d'horloge commune (déduite).}
+Un message décrit l'état de son expéditeur au moment où il l'écrit~; il est
+lu au prochain tour d'outils du destinataire, parfois des minutes plus tard,
+quand l'expéditeur a changé d'état. Deux orchestrations ont chacune leur
+cadence --- un tour dure de quelques minutes à plusieurs dizaines ---, et un
+chef de boucle qui attend sa boucle en arrière-plan lit ses messages en
+retard. Aucun des deux ne peut dire ce que fait l'autre \emph{maintenant}~;
+chacun ne connaît qu'un état passé, d'âge inconnu.
+
+\paragraph{F10 --- Le silence (lu dans la description de l'outil).}
+Un message remis n'est pas un message lu. Une session réglée sur un autre
+mode de permission retient le message pour son utilisateur et peut le laisser
+expirer. Une session qui interprète l'absence de réponse comme un accord
+décide seule en croyant décider à deux.
+
+\paragraph{F11 --- La mémoire qui se compacte (observée deux fois).}
+Au compactage, une conversation se résume~; les messages reçus n'y subsistent
+plus qu'en substance. Un accord qui n'existe que dans un message disparaît
+avec lui. Dans le cas observé, les accords de la matinée avaient été écrits dans les
+plans des deux sessions avant le compactage de l'une d'elles~; c'est ce qui
+les a conservés. Le même jour, vers midi, l'autre session a affirmé n'avoir
+jamais donné un chiffre qu'elle avait pourtant écrit dans un message du
+matin~; le chiffre cité, elle l'a retrouvé dans son propre historique et
+corrigé son plan. Ce qu'une session croit avoir dit n'est pas ce qu'elle a
+dit~: seul l'écrit fait foi, des deux côtés.
+
+\subsection{La structure du réseau}
+
+\paragraph{F12 --- L'adresse ambiguë (observée).}
+Le nom d'une session dérive de son dossier et d'un numéro. Trois sessions
+portaient le nom du même dossier ce matin-là, dont deux abandonnées. Un nom change quand la session redémarre~; un sous-agent n'a pas
+d'adresse propre. Écrire à « la session qui travaille sur tel dossier » peut
+atteindre une conversation morte, ou la mauvaise vivante.
+
+\paragraph{F13 --- Les boucles de rétroaction (déduite).}
+Deux sessions qui attendent chacune la confirmation de l'autre se bloquent~;
+deux sessions qui se corrigent l'une l'autre sans retour au fait oscillent.
+Avec deux orchestrations, la boucle s'allonge~: une objection du critique A
+devient un message du chef A, qui modifie la demande de la paire B, dont le
+critique objecte à son tour --- sans qu'aucun terme ne borne la chaîne,
+puisque le plafond de tours de chaque navette ne compte que ses propres tours.
+
+\paragraph{F14 --- Le canal d'injection (déduite, à partir de la forme observée).}
+Toute session de la machine peut écrire dans la conversation de toute autre,
+sous la forme d'un tour d'utilisateur. Une session égarée --- ou nourrie d'un
+contenu hostile qu'elle a lu dans un fichier ou une page --- peut le
+transmettre tel quel. Le destinataire n'a que l'enveloppe du message pour
+savoir qu'il ne vient pas de son utilisateur.
+
+\paragraph{F15 --- La divulgation hors périmètre (déduite).}
+Une session lit légitimement ce que son utilisateur lui ouvre~: fichiers,
+journaux, parfois des secrets laissés sur le disque. Ce qu'elle recopie dans
+un message part vers une session qui n'avait peut-être pas à le lire, et
+dont la conversation sera résumée, conservée, relue. Ce matin-là, l'autre
+session a signalé un jeton d'allure secrète par son seul chemin, sans le
+recopier~: c'est la parade, appliquée sans qu'aucune règle ne l'impose.
+
+\paragraph{F16 --- Pas d'identité de message ni de génération (déduite).}
+Un message n'a ni identifiant, ni accusé de réception, ni échéance, ni
+référence à l'état qu'il concerne. Un message retardé peut arriver après un
+redémarrage, ou pendant une nouvelle boucle, et passer pour l'échange en
+cours~; une demande envoyée deux fois peut être exécutée deux fois. Avec deux
+paires, chaque chef peut changer de génération --- une boucle close, une
+autre ouverte --- pendant que l'autre est occupé.
+
+\paragraph{F17 --- Le rapport écrasé (lue dans le code).}
+Deux boucles de deux projets lancées dans la même seconde peuvent recevoir le
+même nom de rapport~; la seconde à finir écrase celui de la première
+(\textsection\,\ref{sec:deux-orchestrations}). Le programme vérifie le nom
+au départ, mais ne le réserve pas.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{p{5.6cm}p{2.6cm}p{5.6cm}}
+\toprule
+\textbf{Fragilité} & \textbf{Statut} & \textbf{Parades (encadrés)} \\
+\midrule
+F1 provenance effacée & observée & règle~\ref{box:e1454e55f8f9} \\
+F2 message adapté à plusieurs & observée & méthode~\ref{box:7e72f8fc01f4}, règle~\ref{box:dcdf53a841d8} \\
+F3 écho & observée & règle~\ref{box:bfd8268d7206}, règle~\ref{box:badf8a28c74a} \\
+F4 déclaration périmée & observée & méthode~\ref{box:54e1f56c716f} \\
+F5 espaces de noms sans attribution & observée (2) & méthode~\ref{box:189a2328f82e}, règle~\ref{box:dcdf53a841d8} \\
+F6 cible mouvante & configuration observée, incident déduit & règle~\ref{box:bfd8268d7206} \\
+F7 changement d'un tiers attribué au rédacteur & lue dans le code & règle~\ref{box:d57a9884636c} \\
+F8 ressources communes & déduite, en partie lue & règle~\ref{box:dcdf53a841d8}, méthode~\ref{box:a4fbccd1cfac} \\
+F9 pas d'horloge commune & déduite & méthode~\ref{box:54e1f56c716f}, règle~\ref{box:9fe63788e3c1} \\
+F10 silence & documentée & règle~\ref{box:9fe63788e3c1} \\
+F11 mémoire et compactage & observée (2) & méthode~\ref{box:556a91c0a47d} \\
+F12 adresse ambiguë & observée & règle~\ref{box:badf8a28c74a} \\
+F13 rétroaction & déduite & règle~\ref{box:9fe63788e3c1}, règle~\ref{box:badf8a28c74a}, méthode~\ref{box:a4fbccd1cfac} \\
+F14 injection & déduite & règle~\ref{box:e1454e55f8f9} \\
+F15 divulgation hors périmètre & déduite & règle~\ref{box:7bc48e310c89} \\
+F16 ni identité ni génération & déduite & méthode~\ref{box:7e72f8fc01f4} \\
+F17 rapport écrasé & lue dans le code & méthode~\ref{box:189a2328f82e} \\
+\bottomrule
+\end{tabular}
+\caption{Les fragilités et les encadrés qui y parent
+(sections~\ref{sec:deux-orchestrations} et~\ref{sec:parades}).}
+\label{tab:fragilites}
+\end{table}

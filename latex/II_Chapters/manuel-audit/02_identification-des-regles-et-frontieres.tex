@@ -1,0 +1,78 @@
+\section{Identification des règles et frontières}
+
+\subsection{Étape 3 -- Identifier les règles centrales}
+
+\begin{methode}
+\methodetag{verification}{Trouver les règles qui commandent le reste}
+\label{box:71edbf3c3081}
+Tout système contient quelques règles qui commandent le reste. Elles peuvent
+être métier, mathématiques, réglementaires, de sécurité, ou simplement liées à
+un format de données. La vérification d'architecture doit les trouver avant la
+revue d'implémentation.
+
+Pour chaque règle centrale\index{règle centrale}, il faut noter :
+
+\begin{itemize}
+    \item où elle est définie, et où elle est réutilisée ;
+    \item si elle est dupliquée ;
+    \item comment elle est testée ;
+    \item ce qui se passe si elle est fausse.
+\end{itemize}
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+La deuxième étape a été d'identifier les règles métier structurantes. La source
+principale est \path{comparer.py}, car \path{build_tarifs_data.py} l'importe
+pour construire les données de la page. Les règles notées comme centrales sont :
+
+\begin{itemize}
+    \item appariement des services par équivalence de délai ;
+    \item arrondi au palier supérieur ;
+    \item exclusion des mécanismes \texttt{Par kilo} pour le transporteur B ;
+    \item conservation des marchandises côté A ;
+    \item surcharge carburant modélisée par transporteur et par mode, avec un
+    taux de B recalculable depuis des indices publics, mais appliquée au calcul
+    seulement si elle est connue des deux côtés ;
+    \item une option payante de A présente, mais désactivée ;
+    \item poids volumétrique appliqué quand les dimensions sont renseignées,
+    avec un diviseur par transporteur.
+\end{itemize}
+
+\subsection{Étape 4 -- Repérer les frontières de confiance}
+
+\begin{methode}
+\methodetag{securite}{Repérer les frontières de confiance}
+\label{box:a71bef5bc102}
+Une frontière de confiance\index{frontière de confiance} est un endroit où le système cesse de vérifier une
+donnée et commence à la croire. C'est souvent là que naissent les failles
+sérieuses.
+
+Les frontières typiques sont toutes des passages :
+
+\begin{itemize}
+    \item d'un fichier externe vers une donnée interne ;
+    \item d'une donnée générée vers du code exécutable ;
+    \item d'une entrée utilisateur vers le DOM ou une requête ;
+    \item d'un format libre vers une structure typée ;
+    \item d'un environnement local vers un dépôt partagé ;
+    \item d'un calcul interne vers un document officiel.
+\end{itemize}
+\end{methode}
+
+\paragraph{Application au cas d'étude.}
+
+La troisième étape a consisté à repérer où le système suppose que les données
+sont fiables. Trois frontières ont été retenues :
+
+\begin{itemize}
+    \item les fichiers contractuels d'origine, considérés comme références ;
+    \item les CSV figés, considérés comme socle après vérification ;
+    \item les \texttt{.js} générés, chargés comme code par le navigateur.
+\end{itemize}
+
+La dernière frontière est importante : le choix \texttt{.js} est justifié par le
+fonctionnement en \texttt{file://}, mais il transforme des données en scripts
+exécutables. C'est acceptable dans le contexte hors ligne maîtrisé, mais cela
+devient un point d'audit pour la confidentialité et l'intégrité.
+
