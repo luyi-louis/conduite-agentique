@@ -4,12 +4,13 @@
 
 Un livre gratuit, en français, et son édition courte, faite pour être lue par les agents eux-mêmes.
 
-*In English: a free book, in French, on working with AI coding agents (preparing, delegating, checking, measuring), and a 16-page rulebook written for the agents themselves. Apache 2.0.*
+*In English: a free book, in French, on working with AI coding agents (preparing, delegating, checking, measuring), a 16-page rulebook written for the agents themselves, and a page of self-marked exercises. Apache 2.0.*
 
 | | Pour qui | |
 |---|---|---|
 | **Le livre** | une personne | [Conduite-agentique.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf) |
 | **L'édition courte** | un agent, ou quelqu'un de pressé | [Conduite-agentique-courte.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-courte.pdf), ou [`manuel-light.txt`](manuel-light.txt) |
+| **Les exercices** | qui veut s'entraîner à l'anonymisation | [exercices/](exercices/README.md) |
 
 ## Ce qu'il y a dedans
 
@@ -21,6 +22,10 @@ Le livre suit la vie d'un travail.
 4. **Améliorer.** Construire ce qui entoure l'agent, l'alléger, l'aider à retrouver ce qu'il ignore.
 
 Il s'adresse à qui programme un peu, pour ses calculs par exemple. Les mots techniques sont définis avant de servir.
+
+## S'exercer
+
+Retirer d'un document ce qu'il ne doit pas dire s'apprend en le faisant. La page [`exercices/anonymisation.html`](exercices/anonymisation.html) suit le chapitre 3 : dix exemples commentés, 82 exercices corrigés, une évaluation notée. Elle s'ouvre dans un navigateur, sans rien installer, et n'envoie rien. [Comment les exercices sont faits, comment ils sont corrigés, comment en ajouter](exercices/README.md).
 
 ## Ce qu'il a servi à faire
 

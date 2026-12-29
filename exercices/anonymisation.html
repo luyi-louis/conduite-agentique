@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!--
+  Anonymisation : exemples, exercices, évaluation
+  SPDX-License-Identifier: Apache-2.0
+  Copyright 2026 ℓouis. Licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
+  Écrit avec l’aide de Claude (Anthropic). Date : 2026-12-29.
+  Suit le chapitre 3 de « Conduite agentique » v2.01.3 : https://github.com/luyi-louis/conduite-agentique
+
+  Un seul fichier. Rien n’est chargé, rien n’est envoyé : les résultats restent dans ce navigateur (localStorage, clé
+  anonymisation-exercices-v1). Noms, lieux et nombres sont inventés ; les numéros de téléphone viennent des tranches
+  réservées à la fiction, l’adresse électronique d’un domaine réservé aux exemples.
+
+  Ajouter un exercice : une entrée dans les listes de la partie 3 du script. Son identifiant est son rang dans son thème :
+  l’ajouter en fin de liste, jamais au milieu, sinon les résultats déjà enregistrés changent d’exercice.
+  Puis lancer : node verifier.mjs. Limites et façon de noter : README.md, à côté.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonymisation : s’exercer</title>
+<style>
+:root{color-scheme:light;--ink:#16181d;--grey:#5d616a;--dark:#111214;--light:#ececea;--line:#d0d0d8;--zebra:#f2f2f5;--blue:#0000b3;--bluebg:#f5f5ff;--green:#00590f;--greenbg:#e9f7ea;--red:#990000;--redbg:#fdeaea;--amber:#7a4a00;--amberbg:#fff1d6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:4rem}
+body{margin:0;background:#fff;color:var(--ink);font:1.0625rem/1.55 "Liberation Sans",Arial,Helvetica,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2rem 1.25rem 5rem}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.8rem;line-height:1.22;margin:.2em 0 .5em;text-wrap:balance}h2{font-size:1.2rem;line-height:1.3;margin:2.2em 0 .6em}
+p{margin:.7em 0;max-width:46rem}ul.plain{list-style:none;padding:0;margin:.7em 0}ul.plain li{margin:.25em 0}
+code{font-family:"Liberation Mono",Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.nb{white-space:nowrap}.gris{color:var(--grey)}.fil,.aide{color:var(--grey);font-size:.94rem}.fil{margin:.2em 0}
+.bar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:center;min-height:3rem;padding:0 1.25rem;background:var(--dark);color:var(--light)}
+.bar b{font-weight:400;margin-right:auto}.bar a{color:var(--light);padding:.75rem 0 .6rem;border-bottom:3px solid transparent}.bar a[aria-current]{border-color:var(--light)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.bar :focus-visible{outline-color:#fff}
+.corrige:focus{outline:none}
+/* tables */
+.tw{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;font-size:.95rem;line-height:1.4;border-top:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink)}
+table.large,.corrige table,.exemple>.tw table{width:100%}caption{text-align:left;color:var(--grey);padding:0 0 .35rem;font-size:.92rem}
+th,td{padding:.42rem .7rem;text-align:left;vertical-align:top}thead th{border-bottom:1px solid var(--ink);vertical-align:bottom}tbody tr:nth-child(odd){background:var(--zebra)}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c{text-align:center}.dense th,.dense td{padding:.12rem .7rem}
+.tri{all:unset;cursor:pointer;font-weight:700}.tri:hover{text-decoration:underline}.tri:focus-visible{outline:2px solid var(--blue)}
+.va{cursor:pointer}tbody tr.va:hover{background:#e4e4f4}
+.cols2,.cols3{display:grid;gap:0 2rem;align-items:start}.cols2{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}.cols3{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+/* controls */
+button,.bouton,select,input[type=text],textarea{font:inherit;color:inherit}
+button,.bouton{display:inline-block;background:#fff;border:1.4px solid var(--ink);border-radius:4px;padding:.5rem 1rem;cursor:pointer}button:hover,.bouton:hover{background:var(--zebra);text-decoration:none}.bouton{color:var(--ink)}
+button.fort,.bouton.fort{background:var(--blue);border-color:var(--blue);color:#fff}button.fort:hover,.bouton.fort:hover{background:#000080}
+button:disabled{opacity:.35;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1.4rem 0}.loin{margin-left:auto;border-color:var(--line);color:var(--grey)}
+select,input[type=text]{background:#fff;border:1.4px solid #8a8e98;border-radius:4px;padding:.4rem .5rem;min-height:2.5rem;max-width:100%}input[type=text]{width:12rem}
+textarea{width:100%;border:1.4px solid #8a8e98;border-radius:4px;padding:.7rem;line-height:1.5}
+input[type=radio],input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--blue);flex:none;margin:.2rem 0 0}
+fieldset{border:0;padding:0;margin:1.2rem 0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:.4rem}
+.choix label{display:flex;gap:.7rem;align-items:flex-start;padding:.45rem .5rem;border-radius:4px;cursor:pointer}.choix label:hover{background:var(--zebra)}.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.ligne{display:flex;gap:1.6rem}.ligne label{display:flex;gap:.5rem;padding:.4rem 0;cursor:pointer}
+.grille{width:100%}.grille td{vertical-align:middle}.grille td.c{padding:0}.case{display:flex;justify-content:center;align-items:center;min-height:2.7rem;min-width:4.5rem;cursor:pointer}.case:hover{background:#dcdcf0}.case input{margin:0}
+.champs{display:grid;gap:.9rem}.champs label{display:grid;grid-template-columns:minmax(0,24rem) auto;justify-content:start;gap:.3rem 1.2rem;align-items:center}.saisie{display:flex;gap:.5rem;align-items:center}
+.filtres{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:end}.filtres label{display:grid;gap:.2rem;font-size:.94rem}.filtres p{margin:0 0 .5rem auto}
+.ordre{padding-left:1.8rem}.ordre li{padding:.35rem 0;border-bottom:1px solid var(--line)}.ordre li::marker{color:var(--grey)}.ordre li>div{display:flex;justify-content:space-between;align-items:center;gap:1rem}.fl{display:flex;gap:.4rem;flex:none}.fl button{padding:.2rem .8rem;min-height:2.4rem}
+/* text to mark */
+.texte{white-space:pre-wrap;border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.2rem;line-height:2;overflow-wrap:anywhere;margin:.8rem 0}
+.mot{all:unset;cursor:pointer;border-radius:3px;padding:.05em 0;line-height:1.35;white-space:pre-wrap}.mot:hover{background:#dcdcf0}.mot[aria-pressed=true]{background:var(--ink);color:#fff}.mot:focus-visible{outline:2px solid var(--blue);outline-offset:2px}fieldset:disabled .mot{cursor:default}
+.bien{background:var(--greenbg);color:var(--green);border-bottom:2px solid var(--green)}.oubli{background:var(--redbg);color:var(--red);border-bottom:2px dashed var(--red);font-weight:700}.trop{background:var(--amberbg);color:var(--amber);border-bottom:2px dotted var(--amber)}.cle span{padding:.1em .4em;margin-right:.5rem}
+/* results */
+.corrige{border-top:2px solid var(--ink);margin-top:2rem;padding-top:.6rem}.note{font-size:1.5rem;margin:.3em 0}.oui{color:var(--green)}.non{color:var(--red)}.oui,.non,.etat{white-space:nowrap}
+.grand{font-size:3.2rem;line-height:1.1;margin:.2em 0;font-variant-numeric:tabular-nums}.alerte{color:var(--red)}.alerte:empty{display:none}
+.retenir{border:1.4px solid #9999ff;background:var(--bluebg);border-radius:4px;padding:.7rem 1rem;margin:1.3em 0}.retenir::before{content:"À retenir";display:block;color:var(--blue);font-size:.86rem}
+.chiffres{display:flex;flex-wrap:wrap;gap:.6rem 3rem;margin:1rem 0}.chiffres dt{color:var(--grey);font-size:.94rem}.chiffres dd{margin:0;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.pas{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1.4rem}.pas button{min-width:2.5rem;padding:.3rem .4rem;border-color:var(--line)}.pas .plein{background:#dcdcf0}.pas [aria-current]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.mots div{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,40rem);gap:.2rem 1.5rem;padding:.55rem 0;border-bottom:1px solid var(--line)}.mots dt{font-weight:700}.mots dd{margin:0}
+footer{max-width:60rem;margin:0 auto;padding:1rem 1.25rem 2.5rem;color:var(--grey);font-size:.9rem;border-top:1px solid var(--line)}
+@media (max-width:640px){.bar b{width:100%;padding-top:.5rem}.bar{gap:0 1.1rem;font-size:.97rem}.champs label,.mots div{grid-template-columns:1fr}.case{min-width:3.2rem}th,td{padding:.4rem .5rem}.filtres p{margin-left:0}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Rubriques"><b>Anonymisation : s’exercer</b><a href="#exemples">Exemples</a><a href="#exercices">Exercices</a><a href="#evaluation">Évaluation</a><a href="#resultats">Résultats</a><a href="#mots">Mots</a></nav>
+<main id="app"><noscript><p>Cette page a besoin de JavaScript. L’aperçu de fichiers d’un iPad ne l’exécute pas : l’ouvrir dans un navigateur, sur l’ordinateur.</p></noscript></main>
+<footer>Libre, licence Apache 2.0, ℓouis. <a href="https://github.com/luyi-louis/conduite-agentique" target="_blank" rel="noopener">Le livre, les sources, une remarque</a></footer>
+<script>
+'use strict';
+/* ===== 1. Les thèmes ===== */
+const THEMES = [
+ {id:'nommer',    nom:'Nommer ce qu’on obtient',      sec:'3.3',  page:25, ano:'ANO-02',         question:'Supprimer, masquer, pseudonymiser, anonymiser : que vient-on de faire ?'},
+ {id:'cachettes', nom:'Où se cachent les valeurs',    sec:'3.4',  page:26, ano:'ANO-05',         question:'Quels endroits du fichier faut-il ouvrir avant de dire « rien trouvé » ?'},
+ {id:'chercher',  nom:'Chercher',                     sec:'3.5',  page:31, ano:'ANO-03',         question:'Comment retrouver toutes les écritures d’une même valeur ?'},
+ {id:'remplacer', nom:'Remplacer',                    sec:'3.6',  page:34, ano:'ANO-04',         question:'De quoi le lecteur a-t-il encore besoin, et quel geste suffit ?'},
+ {id:'nombres',   nom:'Cacher un nombre',             sec:'3.7',  page:37, ano:'ANO-10',         question:'Pourquoi un prix déformé se retrouve-t-il ?'},
+ {id:'relire',    nom:'Réécrire, puis relire',        sec:'3.8',  page:41, ano:'ANO-06, ANO-07', question:'La valeur est-elle retirée, ou seulement couverte ?'},
+ {id:'mesurer',   nom:'Mesurer ce qui reste',         sec:'3.9',  page:44, ano:'ANO-09',         question:'Combien de lignes restent reconnaissables sans aucun nom ?'},
+ {id:'attaquer',  nom:'Attaquer sa propre copie',     sec:'3.10', page:47, ano:'ANO-11',         question:'Qu’apprend un lecteur malin, que n’apprendrait pas un lecteur sans copie ?'},
+ {id:'publier',   nom:'Publier un chiffre',           sec:'3.11', page:49, ano:'ANO-12',         question:'Quand une moyenne livre-t-elle une personne ?'},
+ {id:'decider',   nom:'Décider, et qui décide',       sec:'3.12', page:53, ano:'ANO-01, ANO-08, ANO-13', question:'Que fait le programme, que fait l’agent, que fait la personne ?'},
+];
+
+/* ===== 2. Les exemples commentés, un par thème. Toutes les valeurs sont inventées. ===== */
+const MOTS = [
+ ['Agent','Un programme qui s’appuie sur un modèle de langage, comme Claude ou ChatGPT, et qui agit : il lit des fichiers, en écrit, lance des commandes.'],
+ ['Agrégé (chiffre)','Un nombre qui résume un groupe : effectif, moyenne, minimum, maximum.'],
+ ['Bit','Ce qui divise par deux le nombre de possibilités.'],
+ ['Bruit','Un nombre tiré au hasard que l’on ajoute à un autre. Celui de Laplace est le plus courant : il tombe souvent près de zéro, rarement loin.'],
+ ['Classe','Les lignes d’un tableau qui portent les mêmes quasi-identifiants. Le lecteur ne les distingue pas.'],
+ ['Clé','Un secret tiré au hasard, qu’on ajoute à un calcul. Sans lui, personne ne refait le calcul.'],
+ ['Code de sortie','Le nombre qu’un programme rend en finissant. Ici : 0, seuil tenu ; 1, refus ; 2, non jugé.'],
+ ['Détecteur','Un programme qui cherche des valeurs à taire.'],
+ ['Dictionnaire','La liste des valeurs à taire, avec leurs écritures.'],
+ ['Empreinte','Une suite de signes calculée à partir d’un texte. Même texte, même empreinte ; rien ne remonte de l’empreinte au texte, sauf à essayer tous les textes possibles. SHA-256 est le calcul le plus répandu.'],
+ ['ε (epsilon)','Le prix, en protection, d’une réponse à laquelle on a ajouté du bruit. Plus il est petit, mieux on protège.'],
+ ['Graine','Le nombre de départ d’un tirage au hasard fait par un ordinateur. Même graine, même tirage.'],
+ ['k, ℓ, t','Trois mesures de ce qui reste reconnaissable : la taille de la plus petite classe ; le plus petit nombre de secrets différents dans une classe ; l’écart entre une classe et tout le tableau.'],
+ ['Lecteur','La personne, ou l’agent, qui reçoit la copie. On suppose qu’il est curieux.'],
+ ['Matrice orthogonale','Une rotation, avec ou sans symétrie. Elle change les nombres et garde les distances.'],
+ ['Normaliser','Écrire un texte d’une seule façon avant de chercher : sans majuscules, sans accents, sans signes invisibles.'],
+ ['Politique','La liste des colonnes qui sortent, avec la forme de chacune : telle quelle, codée, en intervalle.'],
+ ['Pseudonymiser','Remplacer chaque valeur par un code, toujours le même. Qui tient la clé retrouve la valeur.'],
+ ['Quasi-identifiant','Une donnée banale, comme l’âge ou la commune, qui désigne quand on la croise avec d’autres.'],
+ ['Segment','Un morceau de texte que Word enregistre à part, à chaque changement de mise en forme.'],
+ ['Seuil','La limite fixée avant de mesurer. Par exemple : chaque ligne se confond avec au moins quatre autres.'],
+ ['Tirage indépendant','Un nombre pris au hasard sans regarder le vrai.'],
+];
+const EXEMPLES = {
+nommer: `
+<p><b>La situation.</b> Une bibliothèque confie ses comptes rendus à un prestataire. L’un d’eux dit : « Mme Falguière a rapporté le livre 40217 en retard. »</p>
+<div class="tw"><table><thead><tr><th>Geste</th><th>La phrase devient</th><th>Ce que le lecteur peut encore faire</th></tr></thead><tbody>
+<tr><td>Supprimer</td><td>« A rapporté le livre en retard. »</td><td>deviner d’après le reste</td></tr>
+<tr><td>Masquer</td><td>« XXX a rapporté le livre XXX en retard. »</td><td>compter les passages masqués, deviner</td></tr>
+<tr><td>Pseudonymiser</td><td>« PERSONNE_M4T2WX8R a rapporté le livre LIVRE_H6N3R8VD en retard. »</td><td>suivre la même personne d’une page à l’autre ; retrouver le nom, avec la clé</td></tr>
+<tr><td>Anonymiser</td><td>aucune phrase type</td><td>rien qui soit raisonnablement à sa portée</td></tr>
+</tbody></table></div>
+<p><b>Pourquoi la dernière ligne est vide.</b> Les trois premiers mots nomment des gestes : un programme les exécute. Le quatrième nomme un résultat. Si une seule lectrice du village rend toujours ses livres en retard, tout le monde la reconnaît, même sous « XXX ».</p>
+<p><b>Une comparaison.</b> Un numéro de vestiaire n’est pas un anonymat : le préposé, qui a le registre, rend le bon manteau à la bonne personne. La clé est ce registre.</p>
+<div class="retenir">Des codes à la place des noms : le fichier s’appelle « pseudonymisé », et se range comme l’original.</div>`,
+
+cachettes: `
+<p><b>La situation.</b> Une cliente, Mme Falguière, veut que son nom disparaisse d’un devis Word avant qu’il ne parte chez un imprimeur. On a remplacé son nom partout dans la page. À l’écran, il n’y est plus.</p>
+<div class="tw"><table><thead><tr><th>Partie du fichier</th><th>Ce qu’elle contient</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Texte de la page</td><td>« la cliente »</td><td>rien trouvé</td></tr>
+<tr><td>Commentaire</td><td>« voir avec Falguière avant envoi »</td><td><b>trouvé</b></td></tr>
+<tr><td>Suivi des modifications</td><td>la phrase d’avant, effacée mais gardée</td><td><b>trouvé</b></td></tr>
+<tr><td>Propriétés</td><td>titre : « Devis Falguière »</td><td><b>trouvé</b></td></tr>
+<tr><td>Image collée</td><td>un courrier scanné</td><td><b>non jugé</b> : le programme ne lit pas les images</td></tr>
+<tr><td>Nom du fichier</td><td>devis_Falguiere_v2.docx</td><td><b>trouvé</b></td></tr>
+</tbody></table></div>
+<p><b>Ce qui se passe.</b> Un document Word est une archive : un paquet de petits fichiers compressés. L’écran n’en montre qu’un. Chercher le nom dans les octets du paquet répond « zéro », parce que la compression a changé les lettres. Ce zéro veut dire « je n’ai pas su lire ».</p>
+<p><b>Une comparaison.</b> Dire « il n’y a personne dans la maison » après avoir regardé par la fenêtre du salon.</p>
+<div class="retenir">Trois verdicts, jamais deux : trouvé ; rien trouvé dans ce qui a été ouvert ; non jugé.</div>`,
+
+chercher: `
+<p><b>La situation.</b> Le dictionnaire des valeurs à taire contient « Lefèvre ». Une lettre porte ce nom coupé en fin de ligne : « LEFÈ- », puis « VRE » à la ligne suivante. Une recherche lettre à lettre ne le voit pas.</p>
+<div class="tw"><table><thead><tr><th>Étape</th><th>Le texte devient</th></tr></thead><tbody>
+<tr><td>1. Réunir les segments</td><td><code>LEFÈ-⏎VRE</code></td></tr>
+<tr><td>2. Retirer les accents et les caractères invisibles</td><td><code>LEFE-⏎VRE</code></td></tr>
+<tr><td>3. Ignorer la casse</td><td><code>lefe-⏎vre</code></td></tr>
+<tr><td>4. Chercher, avec une coupure permise entre deux lettres</td><td><code>lefe-⏎vre</code> : trouvé</td></tr>
+<tr><td>5. Couper à la même position dans l’original</td><td><code>[…]</code></td></tr>
+</tbody></table></div>
+<p><b>Ce que cela ne trouve pas.</b> « Lefebvre », qui est un autre nom. « Lef&amp;egrave;vre », l’écriture des pages web : il faut d’abord la décoder. Et le nom d’un voisin cité dans une phrase, s’il n’est dans aucune liste.</p>
+<p><b>Trois moyens se complètent.</b> La <b>liste</b> : les valeurs connues. La <b>forme</b> : une adresse électronique se reconnaît à son allure. La <b>place</b> : ce qui est dans la colonne « Nom » se tait, quelle que soit la valeur.</p>
+<div class="retenir">On cherche dans le texte normalisé, on coupe dans l’original. Et l’on cherche un mot entier, pour ne pas voir « lin » dans « inline ».</div>`,
+
+remplacer: `
+<p><b>La situation.</b> Un loueur de vélos garde cette note : « Mme Falguière a rendu le vélo V-2207 avec un pneu crevé. Le 12 mai, Mme Falguière a repris le V-2207. » Deux personnes doivent la lire.</p>
+<div class="tw"><table><thead><tr><th>Le lecteur</th><th>Ce dont il a besoin</th><th>Sa copie</th></tr></thead><tbody>
+<tr><td>Un correcteur d’orthographe</td><td>la phrase, rien d’autre</td><td>« […] a rendu le vélo […] avec un pneu crevé. Le […], […] a repris le […]. »</td></tr>
+<tr><td>Un mécanicien qui suit les pannes</td><td>reconnaître le même vélo d’une ligne à l’autre</td><td>« […] a rendu le vélo VELO_9QD4SK7E avec un pneu crevé. Le […], […] a repris le VELO_9QD4SK7E. »</td></tr>
+</tbody></table></div>
+<p><b>La question à se poser.</b> Pour chaque valeur : le travail du lecteur serait-il encore faisable si elle manquait ? Oui : on supprime. Non : on descend vers un geste plus bavard, et l’on s’arrête au premier qui suffit.</p>
+<p><b>Comment se calcule le code.</b> Une empreinte simple de « V-2207 » ne cache rien : il n’y a que dix mille numéros possibles, un programme les essaie tous en quelques millièmes de seconde. On ajoute donc une clé secrète au calcul. Sans elle, le lecteur ne peut plus rien essayer.</p>
+<div class="retenir">Partir du besoin du lecteur, pas de la valeur. Un code se calcule avec une clé, une clé par lecteur.</div>`,
+
+nombres: `
+<p><b>La situation.</b> Un fournisseur veut montrer son barème sans montrer ses prix. Il multiplie tout par un nombre secret, 1,37. Le lecteur, lui, a déjà acheté une lampe : il sait qu’elle coûte 40,00 €.</p>
+<div class="tw"><table><thead><tr><th>Article</th><th class="r">Vrai prix</th><th class="r">Copie, prix × 1,37</th><th class="r">Ce que calcule le lecteur</th><th class="r">Copie, tirage indépendant</th></tr></thead><tbody>
+<tr><td>Lampe</td><td class="r">40,00 €</td><td class="r">54,80 €</td><td class="r">54,80 / 40,00 = 1,37</td><td class="r">87,00 €</td></tr>
+<tr><td>Chaise</td><td class="r">118,00 €</td><td class="r">161,66 €</td><td class="r">161,66 / 1,37 = 118,00 €</td><td class="r">12,00 €</td></tr>
+<tr><td>Étagère</td><td class="r">23,50 €</td><td class="r">32,20 €</td><td class="r">32,20 / 1,37 = 23,50 €</td><td class="r">140,00 €</td></tr>
+<tr><td>Crochet</td><td class="r">9,90 €</td><td class="r">13,56 €</td><td class="r">13,56 / 1,37 = 9,90 €</td><td class="r">63,00 €</td></tr>
+</tbody></table></div>
+<p><b>Ce qui se passe.</b> Une seule vraie valeur suffit à trouver le facteur, donc tous les prix. Un décalage tombe de la même façon ; un ordre conservé encadre les inconnus entre deux connus ; un bruit se filtre quand les colonnes sont liées.</p>
+<p><b>La parade.</b> La dernière colonne ne regarde pas le vrai prix. Elle ne garde ni rapport, ni écart, ni ordre : connaître la lampe n’apprend rien sur la chaise. En échange, elle ne sert qu’à voir la forme du tableau.</p>
+<div class="retenir">Le nombre de remplacement ne doit rien au vrai : ni rapport, ni écart, ni ordre.</div>`,
+
+relire: `
+<p><b>La situation.</b> Un programme vient de traiter un contrat. Il écrit un rapport, que l’agent lira.</p>
+<div class="tw"><table><thead><tr><th>Rapport à refaire</th><th>Rapport correct</th></tr></thead><tbody>
+<tr><td>Fichier : contrat_Falguiere.docx</td><td>Fichier : document n° 3 du lot</td></tr>
+<tr><td>« Falguière » remplacé par PERSONNE_M4T2WX8R</td><td>Personnes remplacées : 12</td></tr>
+<tr><td>Un nom vu dans le commentaire « appeler Falguière »</td><td>Places : corps 9, commentaire 2, propriétés 1</td></tr>
+<tr><td>Tout est propre</td><td>Aucune valeur connue dans ce qui a été ouvert. Non jugé : une image, retirée</td></tr>
+<tr><td>Empreinte de l’original : 81c2…</td><td>Empreinte de la copie : 3f9a…, programme v1.2</td></tr>
+</tbody></table></div>
+<p><b>Ce qui se passe.</b> À gauche, le rapport divulgue ce que la copie cachait. À droite, des comptes, des genres, des places, des verdicts : l’agent sait quoi faire, et n’a rien appris.</p>
+<p><b>Avant le rapport, trois contrôles.</b> La valeur est <b>retirée</b>, pas couverte d’un rectangle noir : sous le rectangle, le texte se copie encore. Le programme tourne <b>deux fois</b>, et rend les mêmes octets. Un <b>second détecteur</b>, bâti autrement, relit le fichier écrit ; s’il voit une valeur, la copie est détruite.</p>
+<div class="retenir">Retirer, jamais couvrir. Le rapport ne porte aucune valeur.</div>`,
+
+mesurer: `
+<p><b>La situation.</b> Un cabinet veut montrer six consultations. Les noms sont retirés. Le lecteur peut connaître l’âge et la commune d’un voisin ; le motif est le secret.</p>
+<div class="cols3">
+<div class="tw"><table><caption>1. Colonnes d’origine</caption><thead><tr><th>Âge</th><th>Commune</th><th>Motif</th></tr></thead><tbody>
+<tr><td>34</td><td>Combrelle</td><td>grippe</td></tr><tr><td>37</td><td>Combrelle</td><td>grippe</td></tr><tr><td>31</td><td>Vaubrun</td><td>entorse</td></tr><tr><td>52</td><td>Vaubrun</td><td>grippe</td></tr><tr><td>58</td><td>Combrelle</td><td>entorse</td></tr><tr><td>55</td><td>Vaubrun</td><td>migraine</td></tr></tbody></table></div>
+<div class="tw"><table><caption>2. Âge élargi à dix ans</caption><thead><tr><th>Âge</th><th>Commune</th><th>Motif</th></tr></thead><tbody>
+<tr><td><b>30-39</b></td><td>Combrelle</td><td>grippe</td></tr><tr><td><b>30-39</b></td><td>Combrelle</td><td>grippe</td></tr><tr><td><b>30-39</b></td><td>Vaubrun</td><td>entorse</td></tr><tr><td><b>50-59</b></td><td>Vaubrun</td><td>grippe</td></tr><tr><td><b>50-59</b></td><td>Combrelle</td><td>entorse</td></tr><tr><td><b>50-59</b></td><td>Vaubrun</td><td>migraine</td></tr></tbody></table></div>
+<div class="tw"><table><caption>3. Commune retirée</caption><thead><tr><th>Âge</th><th>Commune</th><th>Motif</th></tr></thead><tbody>
+<tr><td>30-39</td><td><b>*</b></td><td>grippe</td></tr><tr><td>30-39</td><td><b>*</b></td><td>grippe</td></tr><tr><td>30-39</td><td><b>*</b></td><td>entorse</td></tr><tr><td>50-59</td><td><b>*</b></td><td>grippe</td></tr><tr><td>50-59</td><td><b>*</b></td><td>entorse</td></tr><tr><td>50-59</td><td><b>*</b></td><td>migraine</td></tr></tbody></table></div>
+</div>
+<div class="tw"><table><thead><tr><th>Étape</th><th class="r">Lignes isolées</th><th class="r">k</th><th class="r">ℓ</th><th>Ce que cela veut dire</th></tr></thead><tbody>
+<tr><td>1</td><td class="r">100 %</td><td class="r">1</td><td class="r">1</td><td>chaque ligne est seule : l’âge et la commune désignent</td></tr>
+<tr><td>2</td><td class="r">33 %</td><td class="r">1</td><td class="r">1</td><td>deux lignes sont encore seules ; et les deux trentenaires de Combrelle ont tous deux la grippe</td></tr>
+<tr><td>3</td><td class="r">0 %</td><td class="r">3</td><td class="r">2</td><td>chaque ligne se confond avec deux autres, et chaque groupe a au moins deux motifs</td></tr>
+</tbody></table></div>
+<p><b>Comment compter.</b> Ranger ensemble les lignes qui portent les mêmes âge et commune : ce sont les classes. <b>k</b> est la taille de la plus petite. <b>ℓ</b> est le plus petit nombre de motifs différents dans une classe. <b>t</b> mesure l’écart entre une classe et l’ensemble : ici, 0,17 à l’étape 3.</p>
+<div class="retenir">Le seuil se fixe avant de mesurer. Sous le seuil, on élargit une colonne ; on ne baisse pas le seuil.</div>`,
+
+attaquer: `
+<p><b>La situation.</b> Une médiathèque publie ses emprunts, sans les noms. Un club de marche publie, de son côté, la liste de ses membres. Les deux fichiers sont anodins. Le lecteur sait que les deux marcheurs ont emprunté un livre ce mois-là.</p>
+<div class="cols2">
+<div class="tw"><table><caption>Emprunts, sans noms</caption><thead><tr><th>Naissance</th><th>Commune</th><th>Livre</th></tr></thead><tbody>
+<tr><td>1948</td><td>Vaubrun</td><td>Vivre avec le diabète</td></tr><tr><td>1983</td><td>Combrelle</td><td>Guide du divorce</td></tr><tr><td>1983</td><td>Vaubrun</td><td>Jardiner en ville</td></tr><tr><td>2001</td><td>Combrelle</td><td>Code de la route</td></tr></tbody></table></div>
+<div class="tw"><table><caption>Club de marche</caption><thead><tr><th>Nom</th><th>Naissance</th><th>Commune</th></tr></thead><tbody>
+<tr><td>Odile Perrin</td><td>1948</td><td>Vaubrun</td></tr><tr><td>Karim Sellier</td><td>1983</td><td>Combrelle</td></tr></tbody></table></div>
+</div>
+<p><b>Ce que fait le lecteur.</b> Il cherche « 1948, Vaubrun » dans la première table : une seule ligne. Mme Perrin a emprunté un livre sur le diabète. Il fait de même pour M. Sellier. Aucun des deux fichiers ne le disait seul : c’est un <b>rapprochement</b>.</p>
+<p><b>Ce que vaut une attaque.</b> On compare ce que trouve le lecteur avec la copie et ce qu’il aurait deviné sans elle. La différence est ce que la copie livre. Et avant de croire une attaque qui échoue, on la joue sur une copie faible, fabriquée exprès : elle doit y réussir.</p>
+<div class="retenir">Une attaque qui réussit prouve que la copie est mauvaise. Une attaque qui échoue ne prouve pas qu’elle est bonne.</div>`,
+
+publier: `
+<p><b>La situation.</b> Un atelier affiche chaque mois le salaire moyen. En mars, 9 salariés, 2 410 € de moyenne. En avril, une personne est arrivée : 10 salariés, 2 465 € de moyenne. Personne n’est parti, aucun salaire n’a changé.</p>
+<div class="tw"><table><thead><tr><th>Mois</th><th class="r">Effectif</th><th class="r">Moyenne</th><th class="r">Total = effectif × moyenne</th></tr></thead><tbody>
+<tr><td>Mars</td><td class="r">9</td><td class="r">2 410 €</td><td class="r">21 690 €</td></tr>
+<tr><td>Avril</td><td class="r">10</td><td class="r">2 465 €</td><td class="r">24 650 €</td></tr>
+<tr><td><b>Différence</b></td><td class="r"><b>1</b></td><td class="r"></td><td class="r"><b>2 960 €</b></td></tr>
+</tbody></table></div>
+<p><b>Ce qui se passe.</b> Les deux moyennes sont justes, et chacune porte sur un groupe honnête. Leur différence porte sur une personne : la nouvelle gagne 2 960 €.</p>
+<p><b>La parade.</b> Un registre des chiffres déjà donnés à ce lecteur. Avant d’en publier un nouveau, on compare : si l’écart porte sur moins de personnes que le seuil, le second chiffre ne sort pas. Ici, avec un seuil de 5, il fallait attendre cinq arrivées, ou se taire.</p>
+<div class="retenir">Ce n’est pas la moyenne qui protège, c’est le nombre de lignes derrière elle ; et derrière la différence avec la précédente.</div>`,
+
+decider: `
+<p><b>La situation.</b> Une association d’aide aux démarches veut confier 200 fiches à un agent, pour savoir quelles demandes prennent le plus de temps.</p>
+<div class="tw"><table><thead><tr><th>Geste</th><th>Ce que cela donne ici</th><th>Qui</th></tr></thead><tbody>
+<tr><td>1. Destination</td><td>un agent chez un fournisseur ; il doit relier type de demande et durée</td><td>la personne</td></tr>
+<tr><td>2. Dictionnaire</td><td>noms tirés du registre des adhérents ; pas de clé, l’agent n’a personne à suivre</td><td>la personne</td></tr>
+<tr><td>3. Inventaire</td><td>noms dans 5 colonnes et dans « remarques » ; 3 pièces jointes non jugées</td><td>le programme</td></tr>
+<tr><td>4. Réécriture</td><td>type gardé, durée calculée en jours, commune élargie au canton ; noms, « remarques » et pièces jointes retirés</td><td>le programme</td></tr>
+<tr><td>5. Relecture</td><td>second détecteur : rien ; deux exécutions, mêmes octets</td><td>le programme</td></tr>
+<tr><td>6. Jugement</td><td>une demande très rare désigne une famille connue : elle rejoint « autres »</td><td>la personne</td></tr>
+<tr><td>7. Remise</td><td>« fiches réduites, noms supprimés », avec la date et l’empreinte de la copie</td><td>la personne</td></tr>
+</tbody></table></div>
+<p><b>Ce que l’agent ne fait à aucun moment.</b> Ouvrir les fiches d’origine « pour les nettoyer » : ce qu’il lit est déjà sorti du poste. Il écrit le programme sur des valeurs inventées, le lance, et lit ses comptes.</p>
+<p><b>Après le geste 6, on recommence au 4.</b> La copie ne se retouche pas à la main : on change la liste de ce qui sort, et le programme refait la copie.</p>
+<div class="retenir">Le programme propose une copie. Une personne la diffuse.</div>`,
+};
+/* ===== 3. Les exercices. Toutes les valeurs sont inventées. =====
+   type : qcm, multi [texte, juste ?, pourquoi] ; classer [texte, n° de catégorie, pourquoi] ; ordre ; champs (calcul) ;
+   texte : [[valeur à taire|raison]], ((piège : à garder|raison)), {{discutable|raison}} ; atelier ; redaction.
+   gen(r) : valeurs tirées d'une graine ; le même numéro de graine redonne le même exercice. */
+const VF = ['Vrai', 'Faux'];
+const EX = [];
+const ajoute = (th, liste) => liste.forEach((e, i) => EX.push({...e, th, id: th + '-' + (i + 1)}));
+
+/* ---------- Nommer ---------- */
+ajoute('nommer', [
+{niv:1, type:'classer', titre:'Quel geste a été fait ?', enonce:'La phrase d’origine : « M. Lenoir a réservé la salle B12. » Dire quel geste a produit chaque version.',
+ cats:['Supprimer','Masquer','Pseudonymiser','Faux plausible'],
+ items:[
+ ['« A réservé la salle. »',0,'La valeur est retirée, rien ne la remplace.'],
+ ['« XXX a réservé la salle XXX. »',1,'Le même signe pour toutes les valeurs : on ne distingue plus une personne d’une salle, mais on compte.'],
+ ['« PERSONNE_K3V9T2HA a réservé la salle LIEU_8MW4QZ6C. »',2,'Un code par valeur, toujours le même.'],
+ ['« M. Martin a réservé la salle C07. »',3,'Une valeur inventée qui a l’air vraie. Le lecteur la croit, et le contrôle ne sait plus distinguer.'],
+ ['« ████ a réservé la salle ████. »',1,'Le même signe partout. Si sa longueur suivait celle du mot, elle le trahirait.']],
+ retenir:'Un code se reconnaît comme un code. Un faux nom plausible trompe tout le monde.'},
+{niv:1, type:'qcm', titre:'Le nom du fichier', enonce:'Dans une liste d’adhérents, chaque nom est devenu un code stable. La clé est au coffre. Comment appeler le fichier ?',
+ choix:[
+ ['adherents_pseudonymises.csv',true,'C’est le geste qui a été fait. Le nom exact évite que quelqu’un le publie.'],
+ ['adherents_anonymes.csv',false,'« Anonyme » veut dire que plus personne n’y est raisonnablement reconnaissable, et quelqu’un doit l’avoir examiné.'],
+ ['adherents_public.csv',false,'Qui tient la clé retrouve les noms : le fichier n’est pas public.'],
+ ['adherents_sans_donnees_personnelles.csv',false,'Pour qui tient la clé, ce sont toujours des données personnelles.']],
+ retenir:'Le nom du fichier dit le geste, pas l’espoir.'},
+{niv:1, type:'classer', titre:'Isoler, relier, déduire', enonce:'Trois risques restent quand les noms ont disparu. Dire lequel illustre chaque situation.',
+ cats:['Isoler','Relier','Déduire'],
+ items:[
+ ['Une seule ligne porte « né en 1931, commune de 80 habitants ».',0,'La ligne est seule de son espèce.'],
+ ['Le même code client figure dans l’export de mars et dans celui d’avril.',1,'Deux enregistrements se rattachent à la même personne.'],
+ ['Tous les trentenaires du tableau ont le même diagnostic.',2,'On apprend le secret sans trouver la ligne.'],
+ ['Deux prestataires ont reçu des copies qui portent les mêmes codes.',1,'Ils posent leurs copies côte à côte.'],
+ ['Un seul salarié de la liste travaille à 20 %.',0,'Ses collègues savent qui c’est.'],
+ ['Les cinq vendeurs de l’agence Nord ont tous reçu la prime maximale.',2,'Savoir qu’il y travaille suffit à connaître sa prime.']],
+ retenir:'Les trois questions à poser à toute copie : peut-on isoler, relier, déduire ?'},
+{niv:2, type:'classer', titre:'Vrai ou faux : les quatre mots', enonce:'Juger chaque phrase.', cats:VF,
+ items:[
+ ['Un fichier pseudonymisé peut être publié, puisque les noms n’y sont plus.',1,'La clé les rend, et le reste du texte suffit parfois à deviner.'],
+ ['Masquer par XXX empêche de compter les passages masqués.',1,'On compte les XXX, même sans savoir combien de personnes ils cachent.'],
+ ['« Anonyme » est un résultat qu’une personne constate, pas un geste du programme.',0,'Cela dépend du lecteur et de ce qu’il sait déjà.'],
+ ['L’avis européen de 2014 range la pseudonymisation parmi les méthodes d’anonymisation.',1,'Il la tient pour une mesure de sécurité utile, pas pour une anonymisation.'],
+ ['Une copie pseudonymisée se range avec les données privées.',0,'Elle se protège comme l’original.'],
+ ['Une fois publiée, une copie jugée sûre le reste.',1,'Le risque croît avec le temps et avec ce que les lecteurs apprennent ailleurs.']],
+ retenir:'La pseudonymisation protège le travail, pas la publication.'},
+{niv:3, type:'redaction', titre:'Le message d’accompagnement', enonce:'Un prestataire a demandé « la liste anonymisée » des 40 adhérents d’un club. Les noms y sont devenus des codes stables. Écrire le message qui accompagne le fichier, en quatre phrases au plus.',
+ modele:'« Voici la liste pseudonymisée des 40 adhérents, copie du 12 mai. Chaque nom y est remplacé par un code, le même d’une ligne à l’autre. Ce fichier n’est pas anonyme : merci de ne pas le transmettre et de l’effacer à la fin de la mission. L’empreinte jointe permet de vérifier que c’est bien cette copie. »',
+ criteres:['Le mot « pseudonymisée » y est ; « anonyme » n’est pas promis.','Il dit que les codes sont stables : le lecteur sait qu’il peut suivre une personne.','Il borne l’usage : ni diffusion, ni conservation sans fin.','Il ne cite aucun nom, ni la façon de calculer les codes.','Il permet d’identifier la copie : date, empreinte ou version.'],
+ retenir:'Le message qui accompagne la copie porte le nom exact de ce qu’on a fait.'},
+]);
+
+/* ---------- Cachettes ---------- */
+ajoute('cachettes', [
+{niv:1, type:'multi', titre:'Le nom n’est plus à l’écran', enonce:'On a retiré le nom d’un client de toutes les pages d’un document Word. Où peut-il être encore ?',
+ choix:[
+ ['Dans un commentaire',true,'Une partie séparée de l’archive.'],
+ ['Dans le suivi des modifications',true,'La phrase effacée y est gardée.'],
+ ['Dans les propriétés du document',true,'Auteur, titre, société, mots-clés.'],
+ ['Dans l’en-tête ou une note de bas de page',true,'Ce sont d’autres parties que le corps du texte.'],
+ ['Dans le nom du fichier',true,'Un contrôle qui ouvre le fichier oublie souvent de lire son nom.'],
+ ['Dans un classeur inséré dans la page',true,'Un document dans le document, avec ses propres cachettes.'],
+ ['Dans le nombre de pages',false,'Ce nombre ne porte pas de nom.'],
+ ['Dans la largeur des marges',false,'Un réglage de mise en page, sans texte.']],
+ retenir:'Partir de la liste des parties du fichier, pas de ce que montre l’écran.'},
+{niv:1, type:'classer', titre:'Trois verdicts', enonce:'Un programme cherche des valeurs. Quel verdict doit-il rendre ?',
+ cats:['Trouvé','Rien trouvé dans ce qui a été ouvert','Non jugé'],
+ items:[
+ ['Un courrier scanné, et le programme ne lit pas les images.',2,'Il n’a rien lu : il ne peut rien dire.'],
+ ['Toutes les parties d’un .docx ouvertes et lues ; aucune valeur du dictionnaire.',1,'Le verdict le plus favorable. Il ne dit pas « anonyme ».'],
+ ['Un PDF protégé par un mot de passe.',2,'Pas ouvert, donc pas jugé.'],
+ ['Le nom est celui de l’auteur d’un commentaire.',0,'Une cachette reste une fuite.'],
+ ['Recherche dans les octets d’un .xlsx, sans le décompresser : zéro occurrence.',2,'Le fichier est compressé. Ce zéro veut dire « je n’ai pas su lire ».'],
+ ['Un classeur contient une macro que le programme ne décode pas.',2,'Une partie non lue suffit.'],
+ ['Le contenu est propre ; le nom est dans le nom du fichier.',0,'Le nom du fichier fait partie de ce qui part.']],
+ retenir:'Ce qui n’est pas ouvert n’est pas jugé.'},
+{niv:2, type:'qcm', titre:'Trois lettres en gras', enonce:'Dans un document Word, « Marchetti » a ses trois premières lettres en gras. On décompresse le fichier et l’on cherche « Marchetti » dans son contenu. Que trouve-t-on ?',
+ choix:[
+ ['Rien : le mot est enregistré en deux morceaux',true,'Word coupe le texte à chaque changement de mise en forme. Il faut réunir les segments avant de chercher.'],
+ ['Le mot, puisque le fichier est décompressé',false,'Décompresser est nécessaire, pas suffisant : « Mar » et « chetti » sont dans deux segments.'],
+ ['Le mot, deux fois',false,'Chaque lettre n’est écrite qu’une fois ici, mais dans deux segments.'],
+ ['Une erreur : le fichier est illisible',false,'Le fichier se lit très bien. C’est le mot qui est coupé.']],
+ retenir:'Réunir les segments, puis chercher.'},
+{niv:2, type:'texte', titre:'Sous le texte', enonce:'Voici ce qu’un programme a extrait d’un document Word, hors de ses pages. La copie part chez un graphiste, qui refera la mise en page. Marquer tout ce qui doit disparaître.',
+ texte:`Fichier : [[devis_Marchetti_v3.docx|le nom du client est dans le nom du fichier]]
+Titre : ((Devis|un mot banal, qui ne désigne personne))
+Auteur : [[Claire Vasseur|une personne, dans les propriétés]]
+Modifié par : [[cvasseur|un identifiant de connexion : le nom s’y lit encore]]
+Commentaire de [[Claire Vasseur|la même personne, qui signe un commentaire]] : « baisser à [[4 200 €|un prix en discussion, inutile au graphiste]] avant envoi »
+Texte effacé, gardé par le suivi : « remise accordée à la [[mairie de Vaubrun|un autre client, dans une phrase qu’on croyait effacée]] »
+Modèle : [[\\\\srv-compta\\clients\\Marchetti\\modele.dotx|un chemin du réseau : un serveur, un service et un client]]
+Langue : ((français|sert à la mise en page, ne désigne personne))
+Pages : ((2|sert à la mise en page))`,
+ retenir:'Les propriétés, les commentaires et le suivi partent avec le document. Une copie les vide.'},
+{niv:2, type:'qcm', titre:'La photo rognée', enonce:'Sur une photo collée dans un document, un badge nominatif est visible. On rogne la photo : le badge sort du cadre. On enregistre. Que contient le fichier ?',
+ choix:[
+ ['La photo entière, badge compris',true,'Le logiciel garde la partie coupée, pour pouvoir annuler le rognage.'],
+ ['La photo rognée seulement',false,'C’est ce que montre l’écran, pas ce que garde le fichier.'],
+ ['La photo entière, mais le badge est flouté',false,'Rogner ne floute rien.'],
+ ['Une photo vide à l’endroit du badge',false,'Le rognage est un réglage d’affichage.']],
+ retenir:'Supprimer ce que l’on voit ne supprime pas son double.'},
+{niv:2, type:'qcm', titre:'Cinq nombres, huit mégaoctets', enonce:'On enregistre un extrait de cinq nombres, de 8 octets chacun, tiré d’un grand tableau de mesures. Le fichier pèse 8 Mo. Que conclure ?',
+ choix:[
+ ['Le fichier contient sans doute tout le tableau',true,'Cinq nombres font 40 octets. Huit mégaoctets en font un million.'],
+ ['Rien : un fichier a toujours un en-tête',false,'Un en-tête pèse quelques centaines d’octets, pas huit millions.'],
+ ['L’enregistrement a échoué',false,'Il a réussi, et trop bien.'],
+ ['Les nombres sont enregistrés avec plus de décimales',false,'Aucune précision ne multiplie la taille par deux cent mille.']],
+ retenir:'Comparer la taille du fichier à ce qu’on croit y avoir mis.'},
+{niv:2, type:'champs', titre:'Étalonner un détecteur', nouv:true, gen(r){
+  const n = r.un([40,50,60,80]), m = r.ent(3,9), t = r.un([10,20]), f = r.ent(1,3);
+  return {enonce:`On fabrique ${n} fichiers, chacun avec une valeur cachée, et ${t} témoins sans valeur. Le détecteur signale ${n-m} des ${n} fichiers piégés, et ${f} des ${t} témoins.`,
+   champs:[{l:'Part des valeurs manquées', u:'%', v:100*m/n, abs:.6},{l:'Part des témoins signalés à tort', u:'%', v:100*f/t, abs:.6}],
+   explique:`Manquées : ${n} − ${n-m} = ${m}, sur ${n}, soit ${fr(100*m/n,1)} %. Fausses alertes : ${f} sur ${t}, soit ${fr(100*f/t,1)} %. Le premier nombre est le plus grave : une fausse alerte coûte une minute, un oubli ne se rattrape pas.`};},
+ retenir:'Un détecteur se livre avec ce qu’il manque, mesuré sur des fichiers fabriqués.'},
+{niv:3, type:'ordre', titre:'Éprouver un détecteur, dans l’ordre', enonce:'Remettre les étapes dans l’ordre.',
+ etapes:['Inventer des valeurs, qui n’existent nulle part','Fabriquer des fichiers, une seule cachette dans chacun, et des témoins sans valeur','Lancer le détecteur, et noter ce qu’il voit et ce qu’il manque','Un vrai document révèle une cachette nouvelle : l’ajouter aux fichiers fabriqués','Constater que le détecteur la manque','Corriger le détecteur'],
+ explique:'L’avant-dernier pas compte : si l’on corrige avant d’avoir vu l’essai échouer, on ne sait pas si l’essai sait échouer.',
+ retenir:'On n’a confiance dans un essai qu’après l’avoir vu échouer.'},
+]);
+
+/* ---------- Chercher ---------- */
+ajoute('chercher', [
+{niv:1, type:'classer', titre:'Liste, forme ou place', enonce:'Par quel moyen un programme trouvera-t-il chaque valeur ?',
+ cats:['La liste','La forme','La place','Aucun des trois'],
+ items:[
+ ['Le nom d’un client présent dans la base des clients',0,'Une source qui fait autorité donne la valeur.'],
+ ['Une adresse électronique jamais vue',1,'Elle se reconnaît à son allure, avec son @.'],
+ ['Tout ce qui est écrit dans la colonne « Nom de naissance »',2,'La colonne suffit : la valeur se tait, quelle qu’elle soit.'],
+ ['Un chemin qui commence par <code>\\\\serveur\\</code>',1,'Le modèle est connu, pas la valeur.'],
+ ['La référence d’un article, sans forme fixe, présente au catalogue',0,'Le catalogue la donne.'],
+ ['Le contenu du champ « Auteur » des propriétés',2,'Ce champ se vide toujours.'],
+ ['Le nom d’un voisin, cité au milieu d’une phrase, dans aucune base',3,'Un modèle local peut le proposer ; une personne l’inscrit au dictionnaire.']],
+ retenir:'La liste connaît des valeurs, la forme reconnaît une allure, la place désigne un champ. Le reste revient à une personne.'},
+{niv:1, type:'texte', titre:'Une lettre à faire corriger', enonce:'Cette lettre part chez un correcteur d’orthographe. Marquer toutes les valeurs à taire, et seulement elles.',
+ texte:`Madame [[Ozanne|une personne]],
+
+Suite à votre appel, je vous confirme que votre dossier n° [[2024-0817|un numéro de dossier mène à une personne]] a été transmis à M. [[Thibaut Kerbrat|une personne]]. Vous pouvez le joindre au [[02 61 91 41 17|un numéro de téléphone]] ou à [[t.kerbrat@example.org|une adresse, qui contient en plus le nom]].
+
+Votre voisine, Mme [[OZANNE-RIOU|une autre personne, écrite en capitales]], sera prévenue par ((courrier|un mot ordinaire)), au [[12 rue des Tanneurs|une adresse postale]], à [[Combrelle|une commune : avec le reste, elle resserre le cercle]].
+
+Le ((dossier|un mot ordinaire)) sera traité sous {{quinze jours|un délai banal : on peut le garder}}.
+
+Cordialement,
+[[S. Ozenne|une autre personne encore : une lettre d’écart avec la première]]`,
+ retenir:'Un nom se cache aussi dans une adresse, en capitales, ou à une lettre près d’un autre.'},
+{niv:2, type:'multi', titre:'Ce que voit la recherche normalisée', enonce:'Le programme retire les accents, ignore la casse, admet des tirets, des blancs ou un retour à la ligne entre deux lettres, et exige un mot entier. Il cherche « Lefèvre ». Que trouve-t-il ?',
+ choix:[
+ ['LEFEVRE',true,'Casse et accents ignorés.'],
+ ['Lefè-⏎vre, coupé en fin de ligne',true,'La coupure entre deux lettres est admise.'],
+ ['« le fèvre », deux mots',true,'Un blanc est admis entre deux lettres. C’est peut-être une fausse alerte : une personne tranche.'],
+ ['Lefebvre',false,'Un b de plus : un autre nom, donc une autre ligne du dictionnaire.'],
+ ['Lef&amp;egrave;vre, dans le code d’une page web',false,'Il faut d’abord décoder l’écriture des pages web.'],
+ ['TGVmw6h2cmU=, dans un courriel',false,'C’est « Lefèvre » en Base64 : à décoder d’abord.'],
+ ['les Lefèvres',false,'Le s final prolonge le mot : le mot entier n’est plus « Lefèvre ». Ajouter le pluriel au dictionnaire.']],
+ retenir:'Normaliser ne remplace ni le décodage, ni les variantes du dictionnaire.'},
+{niv:2, type:'qcm', titre:'Soixante alertes', enonce:'Un contrôle cherche le client « LIN » dans une page web, en ignorant la casse. Il signale 60 fuites, toutes dans le mot technique <code>inline</code>. Que faire ?',
+ choix:[
+ ['Exiger un mot entier',true,'Les 60 alertes disparaissent, et un vrai « Lin » reste vu.'],
+ ['Respecter la casse à nouveau',false,'« Lin » et « lin » ne seraient plus vus.'],
+ ['Retirer « LIN » du dictionnaire',false,'Le client ne serait plus cherché du tout.'],
+ ['Laisser les 60 alertes : mieux vaut trop que pas assez',false,'Personne ne lit la soixante et unième, qui est peut-être la bonne.']],
+ retenir:'Mieux vaut une fausse alerte qu’un oubli, tant qu’elles restent assez rares pour être lues.'},
+{niv:2, type:'qcm', titre:'La liste a déménagé', enonce:'Chaque nuit, un programme masque des noms d’après une liste. Cette nuit, il ne trouve pas la liste. Que doit-il faire ?',
+ choix:[
+ ['S’arrêter, et ne rien écrire',true,'Un fichier manque au matin : quelqu’un vient voir.'],
+ ['Écrire un avertissement au journal, et continuer',false,'Le travail continue sans liste, et recopie les noms qu’il devait taire.'],
+ ['Reprendre la liste de la veille, gardée en mémoire',false,'Elle peut être périmée, et personne ne saura qu’elle a servi.'],
+ ['Continuer avec la recherche par forme seulement',false,'Elle ne trouve pas les noms.']],
+ retenir:'Dictionnaire absent, vide ou raccourci : arrêt, aucun fichier écrit.'},
+{niv:2, type:'multi', titre:'La liste des champs à retirer', enonce:'Un programme prépare la version publique d’un tableau. Il retire les champs d’une liste : client, contact, prix. Le tableau a six colonnes. Lesquelles arrivent dans la copie ?',
+ choix:[
+ ['remarques',true,'Personne ne l’avait prévue. Quelqu’un y a peut-être écrit un nom.'],
+ ['commune',true,'Elle n’est pas dans la liste.'],
+ ['date de livraison',true,'Elle n’est pas dans la liste.'],
+ ['client',false,'Retirée.'],['contact',false,'Retirée.'],['prix',false,'Retirée.']],
+ explique:'La liste inverse est la bonne : déclarer ce qui sort. Une colonne ajoutée demain reste alors dehors par défaut.',
+ retenir:'Ce qui sort se déclare. Tout le reste est retiré.'},
+{niv:3, type:'qcm', titre:'L’essai qui ne pouvait pas échouer', enonce:'Le programme de l’exercice précédent a un essai automatique. Il écrit <code>SECRET</code> dans client, contact et prix, et vérifie que le mot n’apparaît plus. L’essai réussit toujours. Comment le rendre utile ?',
+ choix:[
+ ['Mettre une valeur différente dans chaque champ existant, et regarder lesquelles sortent',true,'L’essai ne lit plus la même liste que le programme : il peut le contredire.'],
+ ['Le lancer plus souvent',false,'Il répondra la même chose à chaque fois.'],
+ ['Écrire SECRET en minuscules aussi',false,'Il ne regarde toujours que les trois champs prévus.'],
+ ['Lui faire relire la liste des champs avant chaque essai',false,'C’est justement le défaut : il vérifie la liste par la liste.']],
+ retenir:'Un essai qui part de la même liste que le programme ne vérifie que ce qui était déjà prévu.'},
+{niv:3, type:'texte', titre:'Les mots du dictionnaire, et eux seuls', enonce:'Le dictionnaire contient quatre valeurs : les clients « LIN » et « Dune », les modèles « ZB-70 » et « ZB-704 ». Marquer leurs vraies occurrences, et seulement elles.',
+ texte:`[[LIN|le client, en mot entier]] a commandé trois [[ZB-704|le modèle le plus long, à chercher en premier]] et un [[ZB-70|le modèle court]]. La livraison à [[Dune|le client : on livre chez lui]] est prévue le lendemain. Le camion longera la ((dune|le relief, pas le client : la phrase le dit, pas la casse)), puis le port.
+
+À l’écran, le réglage ((inline|« lin » au milieu d’un mot)) garde l’image dans la ligne. [[Dune|le client : il signe]] a signé le bon ; [[Lin|le client, dans une autre casse]] a demandé un second [[zb 704|le même modèle, écrit avec un blanc et en minuscules]].`,
+ retenir:'Mot entier, casse ignorée, valeur la plus longue d’abord. Le reste des doutes revient à une personne.'},
+{niv:2, type:'ordre', titre:'Normaliser, dans l’ordre', enonce:'Un programme cherche un nom dans un paragraphe Word. Remettre les étapes dans l’ordre.',
+ etapes:['Réunir les segments du paragraphe','Écrire le texte d’une seule façon : sans casse, sans accents, sans caractères invisibles','Chercher la valeur par une expression régulière, dans le texte normalisé','Retrouver sa position dans le texte d’origine','Couper dans l’original'],
+ explique:'Normaliser avant de réunir laisserait le nom coupé en deux. Couper dans le texte normalisé rendrait une copie sans accents ni majuscules.',
+ retenir:'On cherche dans le texte normalisé, on coupe dans l’original.'},
+]);
+
+/* ---------- Remplacer ---------- */
+ajoute('remplacer', [
+{niv:1, type:'classer', titre:'Du besoin au geste', enonce:'Choisir, pour chaque lecteur, le geste le plus discret qui lui suffit.',
+ cats:['Supprimer','Code stable','Tirage au hasard','Intervalle','Chiffre agrégé','Retirer ou refuser'],
+ items:[
+ ['Un correcteur relit un compte rendu ; le nom du client ne lui sert à rien.',0,'Son travail se fait sans la valeur.'],
+ ['Une infirmière suit le même patient sur douze visites, sans devoir savoir qui il est.',1,'Il faut reconnaître la même chose d’une page à l’autre.'],
+ ['Un programmeur écrit un script qui lira la colonne des prix.',2,'Il lui faut la forme d’un prix, pas un vrai prix.'],
+ ['Un acheteur veut situer l’ordre de grandeur d’un devis.',3,'« 10 à 20 » suffit.'],
+ ['Une directrice compare deux fournisseurs, sur 300 commandes chacun.',4,'Elle juge un ensemble, pas une ligne.'],
+ ['Le document contient la photo d’un tableau blanc.',5,'Le programme ne sait pas la lire.']],
+ retenir:'Partir du besoin du lecteur, et s’arrêter au premier geste qui suffit.'},
+{niv:1, type:'qcm', titre:'Choisir un code', enonce:'Par quoi remplacer « Jeanne Dorval » dans une série de comptes rendus, pour un lecteur qui doit la suivre ?',
+ choix:[
+ ['PERSONNE_R5C8NZ3J, calculé avec une clé',true,'Stable, visible, assez long, sans rien dire de la valeur.'],
+ ['Jeanne Martin',false,'Un faux nom plausible passe pour vrai, et le contrôle ne le distingue plus.'],
+ ['J. D.',false,'Des initiales disent encore quelque chose, et deux personnes peuvent les partager.'],
+ ['PERSONNE_17, dix-septième de la liste alphabétique',false,'Le rang alphabétique situe le nom ; il change si l’on ajoute quelqu’un.'],
+ ['Les huit premiers caractères de l’empreinte SHA-256 du nom',false,'Sans clé, il suffit d’essayer une liste de noms.']],
+ retenir:'Un code : le genre, puis des caractères sans signification, tirés d’un calcul à clé.'},
+{niv:2, type:'champs', titre:'Essayer toutes les valeurs', nouv:true, gen(r){
+  const [nom,a,l] = r.un([['chiffres',10,[6,7,8,9]],['lettres majuscules',26,[4,5,6]],['chiffres et lettres majuscules mêlés',36,[4,5,6]]]);
+  const L = r.un(l), n = a**L, s = n/1.8e6;
+  return {enonce:`Un code est remplacé par son empreinte SHA-256, sans clé. Il a ${L} caractères, tous des ${nom}. Un petit programme, sur un ordinateur de bureau, essaie 1,8 million de valeurs par seconde.`,
+   aide:'Une puissance peut s’écrire 26^5.',
+   champs:[{l:'Nombre de codes possibles', u:'', v:n, rel:.03},{l:'Temps pour les essayer tous', u:'secondes', v:s, rel:.06}],
+   explique:`${a} signes permis, ${L} places : ${a}<sup>${L}</sup> = ${fr(n,0)} codes. Divisé par 1 800 000 par seconde : ${duree(s)}. Et c’est le pire cas pour le lecteur : avec une liste, ou une carte graphique, il va bien plus vite.`};},
+ retenir:'Une empreinte ne protège que si les valeurs possibles sont trop nombreuses pour être essayées.'},
+{niv:2, type:'champs', titre:'Compter les codes', nouv:true, gen(r){
+  const noms = r.melange(['la boulangerie Astier','la quincaillerie Ferrand','le garage Morvan','la fleuriste Quillet','le cabinet Santerre']);
+  const codes = noms.map(() => 'CLIENT_' + r.code(8)), eff = [r.ent(9,12), r.ent(3,4), r.ent(2,4), r.ent(1,3), r.ent(1,2)];
+  const lignes = r.melange(codes.flatMap((c,i) => Array(eff[i]).fill(c)));
+  return {enonce:`Un tableau de commandes est pseudonymisé. Le lecteur sait une chose : le client principal est, de loin, ${noms[0]}.` +
+    table(['Commande','Client'], lignes.map((c,i) => [String(i+1), `<code>${c}</code>`]), 'dense'),
+   champs:[{l:`Quel code désigne sans doute ${noms[0]} ?`, t:'choix', opts:[...codes].sort(), v:codes[0]},{l:'Combien de ses commandes le lecteur peut-il maintenant suivre ?', u:'', v:eff[0], abs:0}],
+   explique:`Le code <code>${codes[0]}</code> revient ${eff[0]} fois, le suivant ${eff[1]}. Changer de clé changerait les codes, pas leur nombre. Si le lecteur n’a pas besoin de suivre un client, il faut supprimer la colonne.`};},
+ retenir:'Un code stable garde les fréquences.'},
+{niv:2, type:'qcm', titre:'Le bout qui dépasse', enonce:'Le dictionnaire contient les modèles ZB-70 et ZB-704. Un programme remplace d’abord ZB-70 partout, puis ZB-704. Que devient « ZB-704 » ?',
+ choix:[
+ ['MODELE_7KQ2M9TX4',true,'ZB-70 est remplacé à l’intérieur de ZB-704 ; le 4 reste, et dit que les deux modèles sont parents.'],
+ ['MODELE_3VH8WP6B, son propre code',false,'Quand vient son tour, « ZB-704 » n’existe plus dans le texte.'],
+ ['ZB-704, inchangé',false,'Le premier remplacement l’a déjà abîmé.'],
+ ['Une erreur : deux valeurs se chevauchent',false,'Rien ne signale le problème, et c’est le danger.']],
+ retenir:'Un seul passage, la valeur la plus longue d’abord.'},
+{niv:2, type:'multi', titre:'Ce qui entre dans le calcul du code', enonce:'Le code d’une valeur doit être le même dans tout le document, se refaire à l’identique l’an prochain, et distinguer un client d’une personne qui porte le même nom. Que donne-t-on au calcul ?',
+ choix:[
+ ['La clé, propre au lecteur',true,'Sans elle, personne ne refait le calcul.'],
+ ['Le genre : personne, client, produit',true,'« Lin » client et « Lin » personne reçoivent deux codes.'],
+ ['La forme principale, donnée par le dictionnaire',true,'« M. Dorval » et « DORVAL Jeanne » donnent alors le même code.'],
+ ['L’écriture trouvée dans le texte',false,'Chaque variante aurait son code : on ne suivrait plus la personne.'],
+ ['La date du jour',false,'La copie de demain ne serait plus la même.'],
+ ['Le numéro de la page',false,'La même personne changerait de code d’une page à l’autre.']],
+ retenir:'Clé, genre, forme principale : trois entrées, et rien d’autre.'},
+{niv:2, type:'qcm', titre:'Deux prestataires se parlent', enonce:'Deux prestataires ont chacun une copie du même fichier. Ils les posent côte à côte. Qu’est-ce qui les empêche de rapprocher les lignes par les codes ?',
+ choix:[
+ ['Une clé différente pour chacun',true,'La même personne a deux codes différents : plus aucun code commun.'],
+ ['Des codes plus longs',false,'Plus longs, mais identiques dans les deux copies.'],
+ ['Une fonction de hachage plus récente',false,'Même calcul, mêmes entrées, mêmes codes.'],
+ ['Une clause de confidentialité',false,'Utile, mais elle n’empêche rien : elle punit après.']],
+ retenir:'Une clé par destination.'},
+{niv:2, type:'texte', titre:'Un journal d’erreur pour un prestataire', enonce:'Un prestataire doit corriger un programme qui ne sait pas lire un montant. Marquer ce qui doit disparaître du journal.',
+ texte:`((ERREUR|sert au prestataire)) ((import_commandes.py|le programme à corriger : il en a besoin)) ligne ((212|l’endroit de la panne : il en a besoin))
+client = "[[Quincaillerie Ferrand|un client]]", code = [[C-20931|un code client, qui mène au nom]]
+fichier : /home/[[mlegall|une personne, dans un nom de dossier]]/compta/[[ferrand_mars.csv|un client, dans un nom de fichier]]
+connexion : base=ventes hôte=[[10.20.4.17|l’adresse d’une machine du réseau]] utilisateur=[[mlegall|la même personne, par son identifiant]] mot_de_passe=[[Tulipe!47|un secret d’accès : à retirer, puis à changer]]
+((ValueError|le genre d’erreur : il en a besoin)) : montant illisible : {{« 1 284,50 »|sa forme est la cause de la panne : le remplacer par un montant inventé de même forme}}
+Python ((3.12.3|la version : il en a besoin))`,
+ retenir:'Garder ce qui sert à réparer : le programme, la ligne, le genre d’erreur, la forme de la donnée. Taire le reste.'},
+{niv:3, type:'champs', titre:'Deux valeurs, un même code', nouv:true, gen(r){
+  const n = r.un([2000,5000,10000,20000]), L = r.un(n > 5000 ? [6,7] : [5,6]), x = n*n/(2*32**L), p = 100*(1-Math.exp(-x));
+  return {enonce:`On donne des codes de ${L} caractères, pris parmi 32 signes, à ${fr(n,0)} valeurs. La probabilité que deux valeurs au moins partagent un code vaut environ <span class="nb">p = 1 − e<sup>−x</sup></span>, avec <span class="nb">x = n² / (2 × 32<sup>L</sup>)</span>.`,
+   champs:[{l:'Nombre de codes possibles', u:'', v:32**L, rel:.03},{l:'Probabilité d’un code partagé', u:'%', v:p, rel:.06, abs:.05}],
+   aide:'Une puissance peut s’écrire 32^6. Une calculatrice est utile.',
+   explique:`32<sup>${L}</sup> = ${fr(32**L,0)}. x = ${fr(n,0)}² / (2 × ${fr(32**L,0)}) = ${fr(x,4)}, donc p = ${fr(p, p<1?2:1)} %. C’est le paradoxe des anniversaires : le risque croît avec le carré du nombre de valeurs. Avec 8 caractères, il serait ${fr(32**(8-L),0)} fois plus petit.`};},
+ retenir:'Huit caractères suffisent pour des dizaines de milliers de valeurs ; le programme vérifie, et refuse un code partagé.'},
+]);
+/* ---------- Nombres ---------- */
+const euros = x => fr(x, 2) + ' €';
+ajoute('nombres', [
+{niv:1, type:'champs', titre:'Le facteur secret', nouv:true, gen(r){
+  const a = r.ent(112,290)/100, art = r.melange(['Lampe','Chaise','Étagère','Tapis','Miroir','Bureau']).slice(0,5), x = art.map(() => r.ent(12,240));
+  while (new Set(x).size < 5) x[x.findIndex((v,i) => x.indexOf(v) < i)]++;
+  const [i,j] = r.melange([0,1,2,3,4]);
+  return {enonce:`Un fournisseur multiplie tous ses prix par un même nombre secret. Le lecteur sait que l’article « ${art[i]} » coûte en vérité ${euros(x[i])}.` + table(['Article','>Prix dans la copie'], art.map((n,k) => [n, euros(a*x[k])])),
+   champs:[{l:'Le nombre secret', u:'', v:a, abs:.0051},{l:`Le vrai prix de l’article « ${art[j]} »`, u:'€', v:x[j], rel:.01}],
+   explique:`${euros(a*x[i])} / ${euros(x[i])} = ${fr(a,2)}. Puis ${euros(a*x[j])} / ${fr(a,2)} = ${euros(x[j])}. Les trois autres prix tombent de même.`};},
+ retenir:'Une seule vraie valeur connue annule un facteur.'},
+{niv:1, type:'champs', titre:'Des dates décalées', nouv:true, gen(r){
+  const d = r.ent(20,400)*(r()<.5?-1:1), base = Date.UTC(2025, r.ent(0,11), r.ent(1,28)), J = 864e5;
+  const ev = r.melange(['Première visite','Signature du bail','Dégât des eaux','Passage de l’expert']), t = ev.map(() => base + r.ent(3,300)*J), f = x => dateFr(new Date(x));
+  return {enonce:`Pour garder les durées, on a décalé toutes les dates d’un dossier du même nombre de jours. Le lecteur retrouve dans son agenda la vraie date de « ${ev[0]} » : le ${f(t[0])}.` + table(['Événement','Date dans la copie'], ev.map((e,k) => [e, f(t[k]+d*J)])),
+   aide:'Une date s’écrit JJ/MM/AAAA.',
+   champs:[{l:'Décalage appliqué', u:'jours', v:d, abs:0, signe:true},{l:`Vraie date de « ${ev[1]} »`, t:'date', v:f(t[1])}],
+   explique:`Du ${f(t[0])} au ${f(t[0]+d*J)}, il y a ${fr(Math.abs(d),0)} jours, vers ${d>0?'l’avenir':'le passé'}. On retire ce décalage : ${f(t[1]+d*J)} devient ${f(t[1])}. Une seule date publique, et tout le dossier est daté.`};},
+ retenir:'Une date connue rend toutes celles qui s’y rattachent. Si le lecteur veut des durées, ne donner que des durées sans date commune.'},
+{niv:2, type:'classer', titre:'Combien faut-il en connaître ?', enonce:'Combien de vraies valeurs suffisent au lecteur pour retrouver les autres, ou pour les encadrer ?',
+ cats:['Une','Deux','Aucun nombre ne suffit'],
+ items:[
+ ['Tous les prix multipliés par un facteur secret',0,'a = y / x.'],
+ ['Toutes les dates décalées du même nombre de jours',0,'b = y − x.'],
+ ['Un facteur et un décalage à la fois',1,'Deux inconnues, deux équations.'],
+ ['Un tirage au hasard qui garde l’ordre des prix',1,'Deux prix connus encadrent tous ceux qui sont entre eux.'],
+ ['Un tirage indépendant de la vraie valeur',2,'Aucun lien entre la copie et l’original : rien à défaire.'],
+ ['Tous les poids convertis dans une unité inventée',0,'Une unité inventée est un facteur secret.']],
+ retenir:'Rapport, écart, ordre : tout ce que la copie garde est une prise.'},
+{niv:2, type:'champs', titre:'La droite secrète', nouv:true, gen(r){
+  const a = r.un([1.2,1.5,1.8,2.5]), b = r.ent(3,40), x = r.melange([10,20,30,40,50,60,80,90,100]).slice(0,4);
+  return {enonce:`Chaque montant x, en euros, a été remplacé par y = a × x + b. Le lecteur connaît les deux premiers.` + table(['Personne','>Vraie valeur','>Copie'], x.map((v,k) => ['Personne '+(k+1), k<2?fr(v,2):'?', fr(a*v+b,2)])),
+   champs:[{l:'a', u:'', v:a, abs:.005},{l:'b', u:'', v:b, abs:.05},{l:'Vraie valeur, personne 3', u:'', v:x[2], abs:.05}],
+   explique:`a = (${fr(a*x[0]+b,2)} − ${fr(a*x[1]+b,2)}) / (${x[0]} − ${x[1]}) = ${fr(a,2)}. b = ${fr(a*x[0]+b,2)} − ${fr(a,2)} × ${x[0]} = ${fr(b,2)}. Personne 3 : (${fr(a*x[2]+b,2)} − ${fr(b,2)}) / ${fr(a,2)} = ${x[2]}.`};},
+ retenir:'Compliquer la formule ajoute une inconnue, donc une seule valeur à connaître de plus.'},
+{niv:2, type:'champs', titre:'L’ordre conservé', nouv:true, gen(r){
+  const x = [], y = []; let u = r.ent(8,20), v = r.ent(5,60);
+  for (let i=0;i<7;i++){ x.push(u); y.push(v); u += r.ent(3,22); v += r.ent(4,90); }
+  const lo = r.ent(0,2), hi = lo + r.ent(2,3), c = lo + 1, noms = ['A','B','C','D','E','F','G'], o = r.melange([0,1,2,3,4,5,6]);
+  return {enonce:'Les prix ont été tirés au hasard, en gardant seulement leur ordre : le moins cher le reste. Le lecteur connaît deux vrais prix.' + table(['Article','>Copie','>Vrai prix'], o.map((k,i) => [noms[i], fr(y[k],0)+' €', k===lo||k===hi ? fr(x[k],0)+' €' : '?'])),
+   champs:[{l:`Entre quels prix se trouve l’article ${noms[o.indexOf(c)]} ? Plus petit`, u:'€', v:x[lo], abs:.01},{l:'Plus grand', u:'€', v:x[hi], abs:.01}],
+   explique:`Dans la copie, l’article vaut ${y[c]} €, entre ${y[lo]} € et ${y[hi]} €. Son vrai prix est donc entre ${x[lo]} € et ${x[hi]} €. Chaque prix connu de plus resserre l’étau.`};},
+ retenir:'Garder l’ordre, c’est livrer un encadrement.'},
+{niv:1, type:'qcm', titre:'Les bornes du tirage', enonce:'On remplace des prix par des nombres tirés au hasard. Les vrais prix vont de 12,40 € à 87,10 €. Entre quelles bornes tirer ?',
+ choix:[
+ ['1 et 200, de sens commun pour ce genre d’article',true,'Ces bornes ne disent rien du tableau.'],
+ ['12,40 et 87,10',false,'Le lecteur apprendrait le vrai minimum et le vrai maximum.'],
+ ['12 et 88, arrondis',false,'À peine mieux : l’étendue réelle se lit encore.'],
+ ['11,16 et 95,81, soit 10 % de marge',false,'La marge se devine, et se retire.']],
+ retenir:'Les bornes viennent du sens commun, jamais du tableau.'},
+{niv:1, type:'classer', titre:'Quand le lecteur veut un vrai nombre', enonce:'Choisir ce que l’on donne.',
+ cats:['L’année seule','La durée, calculée sur le poste','Un intervalle','Un tirage au hasard'],
+ items:[
+ ['Situer un sinistre dans le temps',0,'L’année est exacte, le jour est tu.'],
+ ['Savoir combien de temps prend une réparation',1,'Les durées sortent, les dates restent. À condition qu’aucune durée ne parte d’une date connue.'],
+ ['Comparer l’ordre de grandeur de deux devis',2,'« 10 à 20 k€ » suffit.'],
+ ['Écrire un programme qui lit une colonne de montants',3,'Seule la forme compte. Le rapport dit que les nombres sont inventés.'],
+ ['Savoir si les demandes sont traitées plus vite qu’avant',1,'Il compare des durées. Il n’a pas besoin des jours.']],
+ retenir:'Lire ce que la copie livre avant de choisir le geste.'},
+{niv:3, type:'champs', titre:'Le bruit qui se filtre', nouv:true, gen(r){
+  const n = r.un([8,10,12,16,20]), k = r.ent(2,Math.min(5,n-4));
+  return {enonce:`Un tableau de budgets a ${n} colonnes, très liées entre elles : ${k} profils de dépense suffisent à les décrire. On ajoute un bruit indépendant dans chaque case : il se répartit également entre les ${n} directions du tableau. Le lecteur ne garde que les ${k} directions utiles.`,
+   champs:[{l:'Part de la puissance du bruit qui lui reste', u:'%', v:100*k/n, abs:.6},{l:'Part qu’il a retirée', u:'%', v:100*(n-k)/n, abs:.6}],
+   explique:`Le bruit s’étale autant dans les ${n} directions ; les données n’en occupent que ${k}. Il reste ${k}/${n} = ${fr(100*k/n,1)} % du bruit, et ${n-k}/${n} = ${fr(100*(n-k)/n,1)} % est parti. C’est le filtre du traitement du signal : garder la bande étroite où est la note, couper le souffle partout ailleurs.`};},
+ retenir:'Quand les colonnes sont liées, une grande part du bruit se retire : il protège moins qu’il n’en a l’air.'},
+{niv:3, type:'champs', titre:'Une rotation garde les produits scalaires', nouv:true, gen(r){
+  const [c,s] = r.un([[.6,.8],[.8,.6],[.28,.96],[.96,.28]]), x = [r.ent(2,9)*10, r.ent(2,9)*10], A = [c,s], B = [-s,c], y = [x[0]*c - x[1]*s, x[0]*s + x[1]*c];
+  const v = p => `(${fr(p[0],2)} ; ${fr(p[1],2)})`;
+  return {enonce:`Chaque ligne d’un tableau à deux colonnes, loyer et nourriture, a été multipliée par une même matrice orthogonale secrète. Le lecteur connaît deux vraies lignes, et les a repérées dans la copie. Les valeurs sont simplifiées.` +
+    table(['Ligne','Vraie ligne x','Copie y'], [['A','(1 ; 0)',v(A)],['B','(0 ; 1)',v(B)],['Inconnue','?',v(y)]]),
+   aide:'Le produit scalaire de deux lignes est le même dans la copie et dans l’original.',
+   champs:[{l:'Vrai loyer de la ligne inconnue', u:'', v:x[0], abs:.5},{l:'Vraie dépense de nourriture', u:'', v:x[1], abs:.5}],
+   explique:`x · x<sub>A</sub> = y · y<sub>A</sub> = ${fr(y[0],2)} × ${fr(A[0],2)} + ${fr(y[1],2)} × ${fr(A[1],2)} = ${fr(x[0],0)}. Comme x<sub>A</sub> = (1 ; 0), c’est le loyer. De même avec B : ${fr(y[0],2)} × (${fr(B[0],2)}) + ${fr(y[1],2)} × ${fr(B[1],2)} = ${fr(x[1],0)}. Autant de lignes connues que de colonnes, et tout est retrouvé.`};},
+ retenir:'Ce qui rend la copie utile aux calculs, les produits scalaires intacts, est ce qui la trahit.'},
+]);
+
+/* ---------- Réécrire, relire ---------- */
+ajoute('relire', [
+{niv:1, type:'qcm', titre:'Le rectangle noir', enonce:'Dans un PDF, on dessine un rectangle noir sur un nom, puis on enregistre. Que peut faire le lecteur ?',
+ choix:[
+ ['Sélectionner la ligne, la copier, et lire le nom',true,'Le texte est toujours sous le rectangle.'],
+ ['Rien : le nom est couvert',false,'Couvert à l’écran, présent dans le fichier.'],
+ ['Rien, sauf s’il a le logiciel d’origine',false,'N’importe quel lecteur de PDF suffit.'],
+ ['Deviner seulement la longueur du nom',false,'Ce serait vrai si le texte avait été retiré. Ici, il y est.']],
+ retenir:'Retirer, jamais couvrir.'},
+{niv:1, type:'classer', titre:'Retiré, ou seulement couvert ?', enonce:'Une valeur était écrite dans un fichier. Est-elle encore lisible, pour qui sait chercher ?',
+ cats:['Retirée','Encore là'],
+ items:[
+ ['Texte passé en blanc sur fond blanc',1,'La couleur change, pas le texte.'],
+ ['Colonne masquée dans un tableur',1,'Deux clics l’affichent.'],
+ ['Texte supprimé, pages recomposées, propriétés vidées, fichier neuf',0,'C’est le geste complet.'],
+ ['Phrase effacée dans un document qui suit les modifications',1,'Le suivi la garde.'],
+ ['Feuille supprimée, mais le tableau croisé qui la résumait est resté',1,'Le tableau croisé garde une copie de toutes les lignes.'],
+ ['Fichier mis à la corbeille, corbeille vidée, sur un disque dur magnétique',1,'Le contenu reste sur le disque jusqu’à ce qu’autre chose s’écrive dessus.']],
+ retenir:'L’écran montre un effet. Le fichier garde la cause.'},
+{niv:2, type:'texte', titre:'Un rapport qui en dit trop', enonce:'Un programme vient d’anonymiser un devis. L’agent lira ce rapport. Marquer ce qui n’a rien à y faire.',
+ texte:`Programme ((v1.2|dit quel programme a tourné)), copie du ((12 mai 2026|la date de la copie est attendue))
+Document : [[devis_Marchetti.docx|un nom de fichier qui porte une valeur]]
+Valeurs remplacées : ((14|un compte ne dit aucune valeur)), dont ((9|un compte ne dit aucune valeur)) personnes et ((5|un compte ne dit aucune valeur)) produits
+Exemple : [[Marchetti|une valeur, et son code en face : le dictionnaire entier en miniature]] devient {{CLIENT_E2G7TB4Y|le code seul ne dit rien ; à côté de la valeur, il dit tout}}
+Places : ((corps|un genre de place)), ((commentaire|un genre de place)), ((feuille masquée|un genre de place))
+Non jugé : ((une image|dit ce qui n’a pas été lu : indispensable)), retirée
+Avertissement, ligne 212 : valeur inattendue « [[06 39 98 12 40|un message d’erreur qui cite la valeur]] »
+Empreinte de la copie : ((3f9a07c2|permet de vérifier que c’est bien cette copie))
+Empreinte de l’original : [[81c2e5d0|elle reste avec les données privées : elle permettrait de reconnaître l’original]]`,
+ retenir:'Des comptes, des genres, des places, des verdicts. Jamais une valeur, même dans un message d’erreur.'},
+{niv:2, type:'qcm', titre:'Deux exécutions, deux empreintes', enonce:'On lance deux fois le programme sur le même document. Les deux copies affichent le même texte, mais leurs empreintes diffèrent. Que faire ?',
+ choix:[
+ ['Traiter l’écart comme un défaut, et chercher ce qui varie',true,'Souvent l’heure d’enregistrement, ou l’ordre des parties dans l’archive. On les fixe.'],
+ ['Rien : le texte est le même',false,'Quelque chose d’autre que les entrées a pesé sur le résultat. Quoi ?'],
+ ['Garder la plus récente',false,'On ne saurait toujours pas ce qui a changé.'],
+ ['Comparer désormais les textes, et non les octets',false,'On cesserait de voir l’écart au lieu de l’expliquer.']],
+ retenir:'Mêmes entrées, mêmes octets.'},
+{niv:2, type:'classer', titre:'Un second détecteur, pour quoi faire ?', enonce:'On a déjà un détecteur. Celui-ci apporte-t-il quelque chose ?',
+ cats:['Il apporte','Presque rien'],
+ items:[
+ ['Le même programme, lancé une seconde fois',1,'Il oubliera la même chose.'],
+ ['Un programme écrit par quelqu’un d’autre, avec la même bibliothèque de lecture, pour voir ce que cette bibliothèque ne montre pas',1,'Ce qu’elle ne montre pas, aucun des deux ne le voit.'],
+ ['Une autre bibliothèque pour ouvrir le fichier, et une recherche par forme',0,'Deux différences : il se trompe ailleurs.'],
+ ['Un programme qui lit le même dictionnaire incomplet, pour trouver les noms absents',1,'Le nom absent est absent pour les deux.'],
+ ['Un programme qui voit, sur les fichiers fabriqués, une cachette que le premier manque',0,'C’est la meilleure raison de l’ajouter : on l’a mesuré.']],
+ retenir:'Deux détecteurs valent par leurs différences.'},
+{niv:3, type:'champs', titre:'La cause commune', nouv:true, gen(r){
+  const p = r.un([10,20]), b = r.un([10,20,30,50]), N = r.un([2,3]), c = b/100*p, t = c + 100*((1-b/100)*p/100)**N;
+  return {enonce:`${N === 2 ? 'Deux' : 'Trois'} détecteurs manquent chacun p = ${p} % des valeurs. Une part β = ${b} % de ces manques a une cause commune. La part manquée par tous vaut <span class="nb">β p + ((1 − β) p)<sup>N</sup></span>.`,
+   champs:[{l:'Part due à la cause commune, β p', u:'%', v:c, abs:.06},{l:'Part manquée par tous', u:'%', v:t, abs:.06}],
+   explique:`β p = ${fr(b/100,2)} × ${p} % = ${fr(c,2)} %. Second terme : (${fr(1-b/100,2)} × ${fr(p/100,2)})<sup>${N}</sup> = ${fr(t-c,2)} %. Total : ${fr(t,2)} %. Ajouter un détecteur fait fondre le second terme ; le premier, ${fr(c,2)} %, ne bouge pas.`};},
+ retenir:'Une cause commune ne s’efface pas en ajoutant des détecteurs, mais en les choisissant différents.'},
+{niv:2, type:'qcm', titre:'L’original, sur un disque SSD', enonce:'La copie est remise. L’original doit disparaître d’un disque SSD. Qu’est-ce qui protège vraiment ?',
+ choix:[
+ ['Un disque chiffré dès le premier jour',true,'Ce qui reste après la suppression est illisible sans la clé du disque.'],
+ ['Sept passes d’écriture sur le fichier',false,'Un SSD écrit chaque nouvelle version ailleurs, et peut laisser l’ancienne en place.'],
+ ['Vider la corbeille',false,'Le fichier est rayé de la table des matières ; son contenu peut rester, et rien ne le dit.'],
+ ['Renommer le fichier avant de le supprimer',false,'Le nom change, pas le contenu.']],
+ retenir:'La protection se prend avant : disque chiffré pour les originaux, le dictionnaire et la clé.'},
+{niv:3, type:'redaction', titre:'Écrire le rapport d’une copie', enonce:'Un programme, version 1.2, a traité « bail_Dorval.pdf » le 12 mai. Il a remplacé « Dorval » 7 fois, « Quillet » 2 fois et une adresse. Une occurrence était dans une annotation. Un plan scanné n’a pas pu être lu : il a été retiré. Le second détecteur n’a rien trouvé. L’empreinte de la copie commence par 5e1b. Écrire le rapport que lira l’agent.',
+ modele:'« Document n° 1 du lot, copie du 12 mai, programme v1.2. Valeurs remplacées : 10, dont 9 noms de personnes et 1 adresse. Places : corps 9, annotation 1. Non jugé : une image, retirée. Aucune valeur connue trouvée dans ce qui a été ouvert. Empreinte de la copie : 5e1b… »',
+ criteres:['Aucun nom, aucune adresse, et pas « bail_Dorval.pdf ».','Les comptes y sont, par genre.','Les places y sont, dont l’annotation.','L’image non lue est déclarée, avec ce qu’on en a fait.','La version du programme et l’empreinte de la copie y sont.','Le verdict est « aucune valeur connue trouvée », pas « anonyme ».'],
+ retenir:'Le rapport d’une anonymisation est ce que l’agent lira : il suit la même règle que la copie.'},
+]);
+
+/* ---------- Mesurer ---------- */
+const mesures = (lignes, qi, sec) => {          /* lignes isolées, k, l, t */
+  const cl = new Map(), tout = new Map();
+  lignes.forEach(x => { const c = qi.map(q => x[q]).join('|'); if (!cl.has(c)) cl.set(c, []); cl.get(c).push(x[sec]); tout.set(x[sec], (tout.get(x[sec])||0)+1); });
+  const g = [...cl.values()], n = lignes.length;
+  const t = Math.max(...g.map(c => [...tout].reduce((s,[v,m]) => s + Math.abs(c.filter(u => u===v).length/c.length - m/n), 0)/2));
+  return {iso: g.filter(c => c.length===1).length/n, k: Math.min(...g.map(c => c.length)), l: Math.min(...g.map(c => new Set(c).size)), t, classes: g.length};
+};
+const PRENOMS_QI = ['Combrelle','Vaubrun','Sainte-Elvire'];
+ajoute('mesurer', [
+{niv:1, type:'classer', titre:'Quel rôle joue chaque colonne ?', enonce:'Un hôpital veut montrer un tableau de séjours à une équipe de recherche. Ranger ses colonnes.',
+ cats:['Identifiant direct','Quasi-identifiant','Secret','Ni l’un ni l’autre'],
+ items:[
+ ['Nom',0,'Il désigne à lui seul.'],['Numéro de sécurité sociale',0,'Un numéro par personne.'],
+ ['Date de naissance',1,'Banale seule ; avec la commune, elle isole.'],['Code postal',1,'Le voisin le connaît.'],['Profession',1,'Il n’y a qu’un notaire dans le village.'],
+ ['Diagnostic',2,'Ce que le lecteur voudrait apprendre.'],['Numéro de ligne, tiré au hasard pour cette copie',3,'Il ne vient de rien, et ne mène à rien.']],
+ retenir:'Un quasi-identifiant ne nomme personne ; c’est la combinaison qui désigne.'},
+{niv:2, type:'champs', titre:'Compter les classes', nouv:true, gen(r){
+  const tailles = r.melange(r.un([[1,3,3,3],[2,4,4],[3,3,4],[1,2,3,4],[2,2,3,3],[1,1,4,4]]));
+  const qis = r.melange(['20-29','30-39','40-49','50-59'].flatMap(a => PRENOMS_QI.map(c => [a,c]))), sec = ['grippe','entorse','migraine'];
+  const uni = r() < .4 ? tailles.findIndex(t => t > 1) : -1;
+  const L = r.melange(tailles.flatMap((t,i) => { const u = r.un(sec); return Array.from({length:t}, () => ({a:qis[i][0], c:qis[i][1], s: i===uni ? u : r.un(sec)})); }));
+  const m = mesures(L, ['a','c'], 's');
+  const cl = {}; L.forEach(x => { const c = x.a+', '+x.c; (cl[c] = cl[c]||[]).push(x.s); });
+  return {enonce:'Le lecteur connaît l’âge et la commune. Le motif est le secret.' + table(['Âge','Commune','Motif'], L.map(x => [x.a,x.c,x.s])),
+   champs:[{l:'Part de lignes isolées', u:'%', v:100*m.iso, abs:.6},{l:'k, taille de la plus petite classe', u:'', v:m.k, abs:0},{l:'ℓ, plus petit nombre de motifs différents dans une classe', u:'', v:m.l, abs:0}],
+   explique:'Les classes :' + table(['Âge, commune','>Lignes','Motifs différents'], Object.entries(cl).map(([c,s]) => [c, String(s.length), `${new Set(s).size} : ${[...new Set(s)].join(', ')}`])) + `La plus petite a ${m.k} ligne${m.k>1?'s':''} : k = ${m.k}. ${m.l===1?'Une classe au moins n’a qu’un motif : ℓ = 1, et ce motif est livré.':'Chaque classe a au moins '+m.l+' motifs : ℓ = '+m.l+'.'}`};},
+ retenir:'Ranger les lignes par quasi-identifiants, puis compter : la plus petite classe donne k.'},
+{niv:1, type:'qcm', titre:'k = 3, et pourtant', enonce:'Trois hommes du même âge et de la même rue forment une classe. Tous trois ont la grippe. Le voisin sait que M. Santerre est l’un des trois. Qu’apprend-il ?',
+ choix:[
+ ['Que M. Santerre a la grippe',true,'Il n’a pas besoin de trouver la ligne : ℓ = 1.'],
+ ['Rien, puisque k = 3',false,'k protège la ligne, pas le secret.'],
+ ['Que M. Santerre a une chance sur trois d’avoir la grippe',false,'Les trois l’ont : c’est certain.'],
+ ['Laquelle des trois lignes est la sienne',false,'Non, et il n’en a pas besoin.']],
+ retenir:'k compte les lignes, ℓ compte les secrets. Il faut les deux.'},
+{niv:2, type:'champs', titre:'L’écart d’une classe à l’ensemble', nouv:true, gen(r){
+  const [n1,n2] = r.un([[8,12],[10,10],[5,15],[10,30]]); let a = r.ent(0,n1), b = r.ent(1,n2-1); if (Math.abs(a/n1-b/n2) < .1) a = a > n1/2 ? 0 : n1;
+  const N = n1+n2, p = (a+b)/N, d1 = Math.abs(a/n1-p), d2 = Math.abs(b/n2-p), t = Math.max(d1,d2);
+  return {enonce:'Un tableau a deux classes. Le secret prend deux valeurs : grippe, ou non.' + table(['Classe','>Lignes','>Dont grippe'], [['Rue du Port',String(n1),String(a)],['Rue Haute',String(n2),String(b)],['Tout le tableau',String(N),String(a+b)]]),
+   aide:'Avec deux valeurs possibles, l’écart d’une classe est la différence des deux parts de grippe. t est le plus grand.',
+   champs:[{l:'Part de grippe dans tout le tableau', u:'%', v:100*p, abs:.6},{l:'t, entre 0 et 1', u:'', v:t, abs:.0101}],
+   explique:`Ensemble : ${a+b}/${N} = ${fr(100*p,1)} %. Rue du Port : ${fr(100*a/n1,1)} %, écart ${fr(d1,2)}. Rue Haute : ${fr(100*b/n2,1)} %, écart ${fr(d2,2)}. Le plus grand donne t = ${fr(t,2)}. Savoir la rue d’une personne change d’autant ce que l’on croit d’elle.`};},
+ retenir:'t vaut 0 quand toutes les classes ressemblent au tableau.'},
+{niv:2, type:'classer', titre:'Six mots de retard', enonce:'Un club de natation montre six mots de retard, sans les noms. Le lecteur sait, pour chacun, pourquoi il était en retard, comment il est venu, et s’il joue du violoncelle. Dire ce qui arrive à chaque message.<ul class="plain"><li><b>A</b> « Bus en panne, arrivé à pied. »</li><li><b>B</b> « À pied : le bus était en panne. »</li><li><b>C</b> « Réveil oublié, venu à vélo. »</li><li><b>D</b> « À vélo, et réveil oublié. »</li><li><b>E</b> « Bus en panne, venu à vélo. »</li><li><b>F</b> « Bus en panne, à pied, avec le violoncelle sur le dos. »</li></ul>',
+ cats:['Confondu avec un autre','Isolé par un mot','Isolé par une combinaison'],
+ items:[
+ ['Message A',0,'Bus et pied, comme B.'],['Message C',0,'Réveil et vélo, comme D.'],
+ ['Message E',2,'« bus » et « vélo » sont chacun dans plusieurs messages ; lui seul a les deux.'],
+ ['Message F',1,'« violoncelle » n’est que là. Une fois ce mot retiré, F rejoint A et B.']],
+ retenir:'Retirer les mots rares ne suffit pas : il faut compter les combinaisons.'},
+{niv:3, type:'atelier', titre:'Élargir juste assez', nouv:true, seuils:{k:3,l:2}, gen(r){
+  const vil = [['Combrelle','canton Nord'],['Vaubrun','canton Nord'],['Sainte-Elvire','canton Sud'],['Brumelle','canton Sud']], sec = ['grippe','entorse','migraine','allergie'], mois = ['01','04','06','09','11'];
+  const cols = [
+   {nom:'Âge', niv:['âge exact','tranche de 10 ans','moins de 40, ou 40 et plus','colonne retirée'], f:[x=>String(x.age), x=>{const d=Math.floor(x.age/10)*10; return d+'-'+(d+9);}, x=>x.age<40?'< 40':'≥ 40', ()=>'*']},
+   {nom:'Commune', niv:['commune','canton','colonne retirée'], f:[x=>vil[x.v][0], x=>vil[x.v][1], ()=>'*']},
+   {nom:'Visite', niv:['mois et année','année','colonne retirée'], f:[x=>x.m+'/'+x.an, x=>String(x.an), ()=>'*']}];
+  let lignes, best;
+  for (let essai=0; essai<400; essai++) {
+    lignes = Array.from({length:12}, () => ({age:r.ent(24,67), v:r.ent(0,3), m:r.un(mois), an:r.un([2024,2025]), s:r.un(sec)}));
+    best = meilleur(cols, lignes, {k:3,l:2}); if (best.crans >= 3 && best.crans <= 5) break;
+  }
+  return {cols, lignes, best, enonce:'Le lecteur connaît l’âge, la commune et la date de visite. Le motif est le secret. Seuils fixés d’avance : <b>k ≥ 3</b> et <b>ℓ ≥ 2</b>. Élargir les colonnes pour les atteindre, en perdant le moins de précision : chaque cran coûte un point.'};},
+ retenir:'Le programme compte. Une personne fixe le seuil avant, et dit quelle colonne lui manquerait le moins.'},
+{niv:2, type:'classer', titre:'Ce que ces nombres ne disent pas', enonce:'Juger chaque phrase.', cats:VF,
+ items:[
+ ['Deux tableaux, chacun avec k ≥ 4, restent sûrs mis ensemble.',1,'Une personne présente dans les deux peut se retrouver au croisement.'],
+ ['Plus un tableau a de colonnes, plus il est facile d’atteindre k = 5.',1,'Chaque colonne de plus rend les lignes plus uniques.'],
+ ['k = 5 prouve que la copie est anonyme.',1,'k suppose que l’on a bien deviné ce que sait le lecteur.'],
+ ['ℓ = 1 dans une classe livre le secret de toute la classe.',0,'Tous ses membres ont le même.'],
+ ['Un tableau trié rend au lecteur une part de ce qu’on a retiré.',0,'L’ordre des lignes est une information : on les mélange.'],
+ ['En cas de doute sur ce que sait le lecteur, on se place dans le pire des cas.',0,'C’est ce que recommande un document de travail de l’Insee (Bergeat, 2016).']],
+ retenir:'Ces nombres mesurent un risque. Ils ne donnent aucune garantie.'},
+{niv:2, type:'qcm', titre:'Sous le seuil', enonce:'Une personne a fixé k ≥ 5. L’agent mesure k = 2. Que fait-il ?',
+ choix:[
+ ['Il s’arrête, rapporte la mesure, et propose une colonne à élargir',true,'Le choix revient à la personne ; puis on refait la copie et l’on mesure à nouveau.'],
+ ['Il baisse le seuil à 2, et l’écrit dans le rapport',false,'Le seuil serait choisi en connaissant le résultat.'],
+ ['Il relance avec une autre clé, jusqu’à passer',false,'La clé change les codes, pas la taille des classes. Et relancer jusqu’à passer, c’est tricher.'],
+ ['Il livre la copie, en précisant k = 2',false,'Un seuil manqué est un refus, pas une note de bas de page.']],
+ retenir:'Sous le seuil, on change la copie, jamais le seuil.'},
+]);
+/* ---------- Attaquer ---------- */
+ajoute('attaquer', [
+{niv:1, type:'classer', titre:'Reconnaître l’attaque', enonce:'Nommer ce que fait le lecteur.',
+ cats:['Essais','Fréquence','Copies comparées','Rapprochement','Valeurs connues','Différence','Moyenne'],
+ items:[
+ ['Il calcule l’empreinte de tous les codes postaux de France.',0,'Parade : une empreinte à clé.'],
+ ['Il compte le code le plus répété, et pense au client principal.',1,'Parade : supprimer plutôt que coder.'],
+ ['Il pose sa copie à côté de celle d’un confrère.',2,'Parade : une clé par lecteur.'],
+ ['Il cherche dans la copie l’année de naissance et la commune d’un membre de son club.',3,'Parade : mesurer k, élargir.'],
+ ['Il divise un prix de la copie par le prix de sa propre facture.',4,'Parade : un tirage indépendant.'],
+ ['Il soustrait le total de lundi de celui de mardi.',5,'Parade : un registre des chiffres publiés.'],
+ ['Il pose cent fois la même question, et fait la moyenne des réponses.',6,'Parade : le même bruit tant que les données ne changent pas.']],
+ retenir:'Chaque attaque a sa parade ; aucune parade ne les couvre toutes.'},
+{niv:2, type:'champs', titre:'Le rapprochement', nouv:true, gen(r){
+  const sec = r.melange(['Vivre avec le diabète','Guide du divorce','Arrêter de boire','Chercher un emploi','Jardiner en ville','Code de la route','Apprendre le piano','Vivre seul']);
+  const noms = r.melange(['Odile Perrin','Karim Sellier','Nadia Bressan','Luc Aumont','Inès Corbin']).slice(0,4);
+  let L, P, c0, vus, combi, jumeaux;
+  do {
+    combi = r.melange([1948,1957,1966,1983,1990,2001].flatMap(a => PRENOMS_QI.map(c => [a,c]))).slice(0,6);
+    L = combi.map((q,i) => ({a:q[0], c:q[1], s:sec[i]}));
+    r.un([[],[1],[1,2]]).forEach((d,j) => L.push({a:combi[d][0], c:combi[d][1], s:sec[6+j]}));  /* classes de deux, deux secrets */
+    jumeaux = r() < .5; if (jumeaux) L.push({a:combi[3][0], c:combi[3][1], s:L[3].s});          /* une classe de deux, un seul secret */
+    P = noms.map((n,i) => ({n, a:combi[i][0], c:combi[i][1]}));
+    c0 = P[0]; vus = P.filter(p => new Set(L.filter(x => x.a===p.a && x.c===p.c).map(x => x.s)).size === 1);
+  } while (!vus.includes(c0));
+  const cache = P.filter(p => !vus.includes(p)).map(p => p.n);
+  return {enonce:`Une médiathèque publie des emprunts sans les noms. Un club publie sa liste. Les quatre membres du club ont tous emprunté un livre dans cette table.` +
+    '<div class="cols2">' + table(['Naissance','Commune','Livre'], r.melange(L).map(x => [String(x.a),x.c,x.s])) + table(['Membre','Naissance','Commune'], r.melange(P).map(x => [x.n,String(x.a),x.c])) + '</div>',
+   champs:[{l:`Quel livre a emprunté ${c0.n} ?`, t:'choix', opts:[...new Set(L.map(x => x.s))].sort((a,b) => a.localeCompare(b,'fr')), v:L[0].s},{l:'De combien de membres, sur quatre, apprend-on le livre à coup sûr ?', u:'', v:vus.length, abs:0}],
+   explique:`« ${c0.a}, ${c0.c} » ne mène qu’à un livre : ${L[0].s}. ${cache.length ? cache.join(' et ') + (cache.length>1?' se confondent chacun':' se confond') + ' avec une autre ligne, au livre différent.' : 'Aucun membre ne se confond avec une ligne au livre différent.'} ${jumeaux ? `Pour ${P[3].n}, deux lignes portent le même livre : le lecteur ne sait pas laquelle est la bonne, et connaît pourtant le livre.` : ''}`};},
+ retenir:'Deux fichiers anodins, côte à côte, désignent. On juge une copie avec ce que le lecteur possède déjà.'},
+{niv:2, type:'champs', titre:'Ce que la copie donne en plus', nouv:true, gen(r){
+  const s0 = r.ent(3,9), a = r.melange([s0 + r.ent(-2,1), s0 + r.ent(-1,3), s0 + r.un([r.ent(1,4), r.ent(8,45)])]), g = Math.max(...a) - s0;
+  return {enonce:`On joue trois attaques contre une copie. Le seuil, fixé d’avance, est un gain de 5 points au plus.` + table(['Lecteur','>Prix retrouvés'], [['Sans la copie',s0+' %'],['Avec la copie, par un facteur',a[0]+' %'],['Avec la copie, par l’ordre',a[1]+' %'],['Avec la copie, par une droite',a[2]+' %']]),
+   champs:[{l:'Gain g de la meilleure attaque', u:'points', v:g, abs:.05, signe:true},{l:'Verdict', t:'choix', opts:['Seuil tenu','Refus'], v:g<=5?'Seuil tenu':'Refus'}],
+   explique:`La meilleure attaque trouve ${Math.max(...a)} % des prix ; un lecteur sans copie en devine déjà ${s0} %. La copie livre donc g = ${g} point${Math.abs(g)>1?'s':''}. ${g<=5?'Le seuil est tenu, contre ces attaques-là.':'Le seuil est dépassé : on change la copie.'}`};},
+ retenir:'Le succès d’une attaque se compare à ce que le lecteur aurait deviné seul.'},
+{niv:1, type:'qcm', titre:'« L’attaque a échoué »', enonce:'Un programme attaque une copie et ne retrouve aucun prix. Avant de s’en réjouir, que vérifier ?',
+ choix:[
+ ['Que la même attaque réussit sur une copie faible, fabriquée exprès',true,'Sinon, on ne sait pas si la copie est bonne ou si l’attaque est mauvaise.'],
+ ['Que l’attaque a duré assez longtemps',false,'Une mauvaise attaque échoue aussi longtemps qu’on veut.'],
+ ['Que la copie a été faite avec la bonne clé',false,'Ce n’est pas ce que l’attaque mesure.'],
+ ['Rien : zéro prix retrouvé est une preuve',false,'La liste des attaques reste ouverte : elle ne prouve jamais qu’une copie est bonne.']],
+ retenir:'Une attaque se montre d’abord gagnante.'},
+{niv:3, type:'champs', titre:'La largeur du blanc', nouv:true, gen(r){
+  const N = r.un([20000,50000,150000,200000]), b = r.un([8,10,11,13]), bn = Math.log2(N), reste = N/2**b;
+  return {enonce:`Un nom a été retiré d’un PDF, mais le blanc a gardé sa largeur. Le lecteur part d’une liste de ${fr(N,0)} noms. La largeur du blanc et la place des lettres voisines lui apportent ${b} bits. Un bit divise par deux le nombre de candidats.`,
+   champs:[{l:'Bits nécessaires pour désigner un seul nom', u:'bits', v:bn, abs:.11},{l:'Nombre de noms encore possibles, en moyenne', u:'', v:reste, rel:.06, abs:.6}],
+   aide:'Le nombre de bits est le logarithme en base 2 du nombre de noms : log₂(n) = ln(n) / ln(2).',
+   explique:`log₂(${fr(N,0)}) = ${fr(bn,1)} bits. Il en reçoit ${b} : il reste ${fr(N,0)} / 2<sup>${b}</sup> = ${fr(reste, reste<20?1:0)} noms. Qui connaît un peu l’affaire fait le reste.`};},
+ retenir:'Un code de longueur fixe, dans un texte recomposé, ne laisse aucune largeur à mesurer.'},
+{niv:3, type:'texte', titre:'Aucun nom, et pourtant', enonce:'Ce portrait doit paraître dans une revue nationale, sans que l’on reconnaisse la commerçante. Aucun nom n’y figure. Marquer les passages qui la désignent quand même.',
+ texte:`Elle tient la [[seule boulangerie|« seule » isole : il n’y en a qu’une]] d’un village de [[340 habitants|un effectif précis, que l’on retrouve dans les tables publiques]], [[au pied du phare|un repère unique dans le canton]]. Avant le pain, elle a [[représenté la France aux Jeux|un passé public : une recherche suffit]]. [[Mère de triplés|rare : tout le village sait de qui l’on parle]], elle se lève à {{trois heures|courant dans le métier ; à élargir en « très tôt » si l’on hésite}}.
+
+Son ((pain au levain|beaucoup de boulangeries en font)) a du succès, et la ((farine|un mot du métier)) coûte de plus en plus cher. Elle cherche un ((apprenti|une situation très répandue)) depuis {{plusieurs mois|vague, mais une annonce publiée se retrouve}}.`,
+ retenir:'Ce qui désigne n’est pas toujours un nom : c’est ce qui n’est vrai que d’une personne.'},
+{niv:2, type:'ordre', titre:'Faire attaquer un texte', enonce:'On veut savoir si un rapport trahit encore son auteur. Remettre les étapes dans l’ordre.',
+ etapes:['Chercher par programme les mots à taire, dans le texte et dans les noms de fichiers','Donner la copie à un agent neuf, sans rien lui dire de l’affaire','Lui demander qui a écrit, avec quelle probabilité, et quels mots le lui ont dit','Corriger ces mots','Recommencer avec un autre agent neuf','Quand un agent neuf ne devine plus rien, une personne décide de diffuser'],
+ explique:'Le programme passe en premier : l’agent lit la copie entière, et tout ce qui restait à taire serait déjà sorti. Un autre agent à chaque tour : le premier sait où regarder.',
+ retenir:'Une liste trouve les mots auxquels on a pensé ; un lecteur neuf trouve ce qui se déduit.'},
+]);
+
+/* ---------- Publier ---------- */
+ajoute('publier', [
+{niv:1, type:'champs', titre:'Une arrivée dans l’équipe', nouv:true, gen(r){
+  const n = r.ent(6,24), m = r.ent(210,290)*10, d = r.un([-1,1])*r.ent(1,Math.min(5, Math.floor(900/(n+1)/5)||1))*5, x = m + (n+1)*d;
+  return {enonce:'Le même lecteur reçoit deux moyennes, à un mois d’écart. Entre les deux, une personne est arrivée, et aucun salaire n’a changé.' + table(['Mois','>Effectif','>Salaire moyen'], [['Mars',String(n),fr(m,0)+' €'],['Avril',String(n+1),fr(m+d,0)+' €']]),
+   champs:[{l:'Salaire de la personne arrivée', u:'€', v:x, abs:1}],
+   explique:`Avril : ${n+1} × ${fr(m+d,0)} = ${fr((n+1)*(m+d),0)} €. Mars : ${n} × ${fr(m,0)} = ${fr(n*m,0)} €. La différence est son salaire : ${fr(x,0)} €.`};},
+ retenir:'Deux chiffres sûrs séparément peuvent livrer une personne par leur différence.'},
+{niv:2, type:'champs', titre:'Moyenne et écart-type de deux personnes', nouv:true, gen(r){
+  const a = r.ent(20,60), s = r.ent(2,15), hi = a + 2*s;
+  return {enonce:`Deux habitants d’un hameau ont répondu à une enquête sur leur âge. On publie la moyenne, ${a+s} ans, et l’écart-type, ${s} ans. Pour l’écart-type, on a divisé par 2, le nombre de valeurs.`,
+   champs:[{l:'Âge du plus jeune', u:'ans', v:a, abs:.01},{l:'Âge du plus âgé', u:'ans', v:hi, abs:.01}],
+   explique:`Deux valeurs sont à égale distance de leur moyenne, et cette distance est l’écart-type : ${a+s} − ${s} = ${a}, ${a+s} + ${s} = ${hi}. Avec la moyenne seule, chacun des deux trouvait déjà l’âge de l’autre ; avec le second chiffre, tout le monde trouve les deux.`};},
+ retenir:'Dans un petit groupe, chaque statistique de plus est une équation de plus.'},
+{niv:2, type:'champs', titre:'Trois personnes, trois chiffres', nouv:true, gen(r){
+  const lo = r.ent(18,30), hi = r.ent(60,90); let mid = r.ent(lo+3,hi-3); while ((lo+mid+hi)%3) mid = mid > lo+5 ? mid-1 : mid+4;
+  return {enonce:`On publie sur un groupe de trois personnes : âge moyen ${(lo+mid+hi)/3} ans, minimum ${lo} ans, maximum ${hi} ans.`,
+   champs:[{l:'Âge de la troisième personne', u:'ans', v:mid, abs:.01}],
+   explique:`La somme vaut 3 × ${(lo+mid+hi)/3} = ${lo+mid+hi}. On retire ${lo} et ${hi} : il reste ${mid}.`};},
+ retenir:'Moyenne, minimum et maximum d’un groupe de trois : les trois valeurs sont publiées.'},
+{niv:1, type:'champs', titre:'La case masquée', nouv:true, gen(r){
+  const n = ['Combrelle','Vaubrun','Sainte-Elvire','Brumelle','Brumelle-le-Bas'], i = r.ent(0,4), v = n.map((_,k) => k===i ? r.ent(1,4) : r.ent(11,60)), T = v.reduce((a,b) => a+b);
+  return {enonce:'Un tableau compte les personnes suivies pour une maladie rare. Une commune a trop peu de cas : on a masqué sa case.' + table(['Commune','>Personnes'], [...n.map((c,k) => [c, k===i ? '*' : String(v[k])]), ['<b>Total</b>','<b>'+T+'</b>']]),
+   champs:[{l:'Valeur masquée', u:'', v:v[i], abs:0},{l:'Que fallait-il faire ?', t:'choix', opts:['Masquer une seconde case','Arrondir la case masquée','Trier les communes'], v:'Masquer une seconde case'}],
+   explique:`${T} − ${T-v[i]} = ${v[i]}. Une seule case masquée se retrouve par soustraction. Avec deux cases masquées, le lecteur ne connaît plus que leur somme.`};},
+ retenir:'Une case masquée seule, dans un tableau avec total, n’est pas masquée.'},
+{niv:2, type:'classer', titre:'Publier, ou se taire ?', enonce:'Le seuil est de 5 personnes. Tous ces chiffres iraient au même lecteur.',
+ cats:['Publier','Se taire'],
+ items:[
+ ['L’autonomie moyenne de 5 000 vélos.',0,'Un grand groupe, une seule question.'],
+ ['L’autonomie moyenne d’un vélo, dans un village où deux personnes ont ce vélo.',1,'Chacune déduit celui de l’autre.'],
+ ['418 malades parmi les salariés entrés avant le 11 mai, après avoir publié 417 pour ceux entrés avant le 10 mai.',1,'La différence désigne une personne entrée le 10 mai, et dit qu’elle est malade.'],
+ ['Le salaire maximum d’un groupe de 3.',1,'C’est le salaire de quelqu’un.'],
+ ['La répartition en trois régions de 120, 85 et 240 personnes, première publication.',0,'Chaque groupe dépasse le seuil.'],
+ ['Un tableau avec total, où seul le groupe de 3 est masqué.',1,'Une soustraction le rend.']],
+ retenir:'Le seuil vaut pour chaque groupe, et pour chaque différence avec un chiffre déjà donné.'},
+{niv:1, type:'classer', titre:'Un chiffre d’ensemble suffit-il ?', enonce:'Le lecteur peut-il travailler avec une moyenne, un effectif et une dispersion ?',
+ cats:['Oui','Non'],
+ items:[
+ ['Comparer deux fournisseurs',0,'Il juge un ensemble.'],['Réparer un vélo précis',1,'Il décide sur une chose.'],['Suivre une tendance sur trois ans',0,'Il juge un ensemble.'],
+ ['Comprendre une mesure aberrante',1,'Il lui faut cette ligne-là.'],['Écrire une fiche technique',0,'Elle parle du modèle, pas d’un exemplaire.'],['Refaire un calcul pour le vérifier',1,'Il lui faut les lignes.']],
+ retenir:'L’agrégat convient à qui décide sur un ensemble.'},
+{niv:2, type:'champs', titre:'Le sondage à pile ou face', nouv:true, gen(r){
+  const n = r.un([800,1000,1200,2000]), p = r.un([10,15,20,25,30,40]), oui = n*(.25 + p/200);
+  return {enonce:`On demande à ${fr(n,0)} élèves s’ils ont déjà triché. Chacun lance une pièce en secret. Pile : il dit la vérité. Face : il relance, et répond « oui » sur pile, « non » sur face. On compte ${fr(oui,0)} « oui ».`,
+   champs:[{l:'Part de « oui »', u:'%', v:100*oui/n, abs:.06},{l:'Part estimée de tricheurs', u:'%', v:p, abs:.15}],
+   explique:`${fr(oui,0)} / ${fr(n,0)} = ${fr(100*oui/n,1)} %. Les pièces donnent à elles seules 25 % de « oui ». Le reste, ${fr(100*oui/n-25,1)} %, vient de la moitié des élèves qui a dit la vérité : on double, ${p} %. Et un « oui » ne prouve rien contre personne : c’était peut-être la pièce.`};},
+ retenir:'Le hasard protège chaque réponse, et l’ensemble parle encore.'},
+{niv:3, type:'champs', titre:'Le budget ε', nouv:true, gen(r){
+  const D = r.un([1,2,5]), e = r.un([.1,.2,.5]), q = r.ent(3,8);
+  return {enonce:`On publie ${q} totaux tirés de la même base, chacun avec un bruit de Laplace et ε = ${fr(e,1)}. La même personne compte dans tous les totaux, et change chacun de Δ = ${D} au plus. L’échelle du bruit vaut Δ / ε.`,
+   champs:[{l:'Échelle du bruit sur chaque total', u:'', v:D/e, abs:.01},{l:'ε dépensé en tout', u:'', v:q*e, abs:.005}],
+   explique:`Échelle : ${D} / ${fr(e,1)} = ${fr(D/e,0)}. Les ε s’additionnent : ${q} × ${fr(e,1)} = ${fr(q*e,1)}. Autour de 1 ou au-dessous, la protection passe pour raisonnable ; au-delà de 10, elle ne protège presque plus.`};},
+ retenir:'La protection est un budget : chaque réponse en dépense une part.'},
+{niv:3, type:'champs', titre:'Répondre à peu près', nouv:true, gen(r){
+  const n = r.un([500,1000,2000]), E = r.un([5,10,15,20]);
+  return {enonce:`Une base contient ${fr(n,0)} personnes, avec un secret par oui ou non. On répond à toutes les questions de comptage, chaque réponse étant fausse d’au plus E = ${E} personnes. Un théorème dit que le lecteur retrouve tous les secrets, sauf 4 E au plus.`,
+   champs:[{l:'Secrets protégés, au plus', u:'', v:4*E, abs:0},{l:'Part des secrets retrouvés, au moins', u:'%', v:100*(n-4*E)/n, abs:.06}],
+   explique:`4 × ${E} = ${4*E} secrets protégés au plus, sur ${fr(n,0)}. Le lecteur en a donc au moins ${fr(100*(n-4*E)/n,1)} %. Se tromper un peu ne protège pas : il faut aussi limiter le nombre de réponses.`};},
+ retenir:'Trop de réponses trop justes livrent la base.'},
+{niv:3, type:'classer', titre:'De quoi faire la graine ?', enonce:'On ajoute un bruit à chaque total publié. Selon la façon de le tirer, quelle attaque réussit ?',
+ cats:['La moyenne de réponses répétées','La différence entre deux jours','Aucune des deux'],
+ items:[
+ ['Un bruit neuf à chaque demande',0,'Les bruits se compensent quand on répète la question.'],
+ ['Une graine faite de la clé et de la question',1,'La même question a le même bruit la veille et le lendemain : il s’annule dans la soustraction.'],
+ ['Une graine faite de la clé, de la question et de l’empreinte des données',2,'Même demande, même réponse ; données changées, bruit changé.']],
+ retenir:'Un hasard qui se rejoue : graine secrète, tirée de la clé, de la question et des données.'},
+{niv:3, type:'redaction', titre:'Répondre à une demande de chiffres', enonce:'Une directrice demande la note moyenne, la plus basse et la plus haute de chaque groupe de soutien. Les groupes comptent 14, 11 et 2 élèves. Elle a déjà reçu la moyenne des 27 élèves. Le seuil est de 5. Lui répondre.',
+ modele:'« Je ne peux pas donner ces chiffres par groupe. Le troisième ne compte que deux élèves : sa note la plus basse et sa note la plus haute sont celles de quelqu’un. Et comme vous avez déjà la moyenne des 27, les moyennes des deux premiers groupes suffiraient à calculer la sienne. Je peux vous donner la dispersion des notes pour les 27 élèves, ou refaire le calcul sur des groupes d’au moins cinq. »',
+ criteres:['Il refuse les chiffres du groupe de 2.','Il voit que les deux autres moyennes, avec celle des 27, livrent la troisième.','Il ne donne ni minimum ni maximum : c’est la note d’un élève.','Il propose ce qui reste possible.','Le refus ne livre lui-même aucune note.'],
+ retenir:'Avant de donner un chiffre, le comparer à ceux que ce lecteur a déjà.'},
+]);
+
+/* ---------- Décider ---------- */
+ajoute('decider', [
+{niv:1, type:'classer', titre:'Qui fait quoi ?', enonce:'Attribuer chaque tâche.',
+ cats:['Le programme','L’agent','La personne'],
+ items:[
+ ['Chercher, remplacer, réécrire, relire, refuser',0,'Des gestes déterministes.'],
+ ['Fixer le seuil avant la mesure',2,'Un jugement sur ce que sait le lecteur.'],
+ ['Écrire le programme, et l’essayer sur des valeurs inventées',1,'Il n’a pas besoin des vraies.'],
+ ['Approuver le dictionnaire des valeurs à taire',2,'Elle seule sait ce qui doit rester secret.'],
+ ['Lire les comptes, et signaler une forme douteuse',1,'Il lit le rapport, pas l’original.'],
+ ['Regarder les images et le contexte',2,'Le programme ne sait pas les lire.'],
+ ['Comparer la mesure au seuil',0,'Un calcul, et un code de sortie.'],
+ ['Décider de diffuser',2,'Cette ligne ne se délègue pas.']],
+ retenir:'Le programme propose une copie, une personne la diffuse.'},
+{niv:1, type:'qcm', titre:'« Nettoie ce document, puis résume-le »', enonce:'Une personne donne un contrat plein de noms, avec cette consigne, à un agent dont le modèle est chez un fournisseur. Que doit faire l’agent ?',
+ choix:[
+ ['Ne pas l’ouvrir, et demander la copie faite par le programme',true,'S’il lit l’original pour le nettoyer, l’original est déjà sorti.'],
+ ['Le lire, retirer les noms, et résumer la version propre',false,'Tout le contrat est déjà parti chez le fournisseur du modèle.'],
+ ['Le lire en diagonale, sans retenir les noms',false,'Un agent ne choisit pas ce qu’il a lu.'],
+ ['Le résumer sans citer de noms',false,'Le résumé serait propre ; la lecture, non.']],
+ retenir:'Le programme passe avant l’agent.'},
+{niv:2, type:'classer', titre:'Quel code de sortie ?', enonce:'0 : le seuil est tenu. 1 : il ne l’est pas, ou la copie est refusée. 2 : le programme n’a pas pu juger.',
+ cats:['0','1','2'],
+ items:[
+ ['k mesuré à 6, seuil fixé à 5',0,'La copie et le rapport vont à la personne qui décide.'],
+ ['k mesuré à 3, seuil fixé à 5',1,'Refus : on change la politique et on refait la copie.'],
+ ['Personne n’a donné de seuil',2,'La mesure sort, le jugement non.'],
+ ['Le second détecteur voit une valeur dans la copie',1,'Il a un veto : la copie est détruite.'],
+ ['Le fichier de la clé est introuvable',2,'Rien n’a été fait, donc rien n’est jugé.'],
+ ['La colonne demandée n’existe pas',2,'On n’a pas mesuré ce qu’on croyait.']],
+ retenir:'Un 2 n’est jamais un 0.'},
+{niv:2, type:'classer', titre:'Écrire une politique', enonce:'La politique est la liste des colonnes qui sortent, avec la forme de chacune. Le lecteur doit suivre chaque client, comparer les pays, comparer des poids à peu près, et situer les commandes dans le temps. Un script lira les prix, sans calcul dessus. Que déclarer pour chaque colonne ?',
+ cats:['Tel quel','Code','Tirage au hasard','Année seule','Intervalle','Ne pas déclarer'],
+ items:[
+ ['client',1,'Suivre sans connaître.'],['prix',2,'Seule la forme sert.'],['date de commande',3,'Situer dans le temps.'],['poids',4,'Un ordre de grandeur.'],
+ ['téléphone',5,'Il ne sert pas : absent de la politique, il ne sort pas.'],['remarques',5,'Un texte libre peut tout contenir.'],['pays',0,'Il doit les comparer. Peu de valeurs, très partagées ; k dira si c’est trop.']],
+ retenir:'La politique dit ce qui sort, et sous quelle forme. Le silence vaut retrait.'},
+{niv:2, type:'qcm', titre:'Juste une colonne de plus', enonce:'Une copie a passé tous les contrôles. Le lecteur demande qu’on y ajoute la commune. Que faire ?',
+ choix:[
+ ['Ajouter la commune à la politique, et refaire toute la copie',true,'Copie, relecture, mesure : le verdict porte sur des octets précis.'],
+ ['Coller la colonne dans la copie contrôlée',false,'Personne n’aurait relu le résultat. Et la commune est un quasi-identifiant.'],
+ ['Envoyer la commune dans un second fichier, dans le même ordre',false,'Le lecteur recolle les deux.'],
+ ['L’ajouter, puis relancer seulement le second détecteur',false,'Il cherche des valeurs ; il ne mesure pas combien de lignes deviennent uniques.']],
+ retenir:'Une copie ne se retouche pas : on change la politique, et on la refait.'},
+{niv:2, type:'ordre', titre:'Les sept gestes', enonce:'Remettre dans l’ordre l’anonymisation d’un document.',
+ etapes:['Destination : qui lira, que doit-il suivre, que sait-il déjà','Dictionnaire : valeurs tirées des sources, clé propre à la destination','Inventaire : où sont les valeurs, ce qui n’est pas jugé','Réécriture, sur une copie','Relecture par le second détecteur, double exécution, rapport','Mesure de ce qui reste, puis jugement d’une personne','Remise, sous le nom exact de ce qu’on a fait'],
+ explique:'La destination vient en premier : sans elle, on ne sait ni quoi taire, ni quelle clé prendre.',
+ retenir:'Destination, dictionnaire, inventaire, réécriture, relecture, jugement, remise.'},
+{niv:3, type:'texte', titre:'Le compte rendu complet', enonce:'Ce compte rendu part chez un prestataire informatique, qui doit reproduire une panne d’impression. Marquer tout ce qui doit disparaître : ce qui nomme, et ce qui désigne.',
+ texte:`Compte rendu, agence de [[Vaubrun|le lieu : avec les prénoms, il dit qui sont les présents]]
+Présents : [[Hélène Garnaud|une personne]], M. [[Le Goff|une personne, dont le nom est en deux mots]], [[la stagiaire allemande|aucun nom, mais il n’y en a qu’une]]
+
+La panne survient à l’impression d’une ((facture|le genre de document : il en a besoin)) de ((plus de cent lignes|la condition de la panne : il en a besoin)). Elle a été vue sur le dossier [[Santerre|un client]], facture [[F-2026-0388|un numéro de facture mène au client]], pour [[18 420 €|un montant, inutile à la panne]].
+
+[[Hélène|la même personne, par son prénom]] a essayé l’imprimante ((du couloir|une place banale)), puis celle de [[la directrice|une fonction que tient une seule personne]]. Même résultat : ((la dernière page est blanche|le symptôme : il en a besoin)). [[Garnaud|la même personne, par son nom seul]] pense à la mise à jour du ((logiciel de facturation, version 8.2|la version : il en a besoin)).
+
+Le fichier est dans [[\\\\srv-vaubrun\\factures\\santerre|un chemin du réseau, avec le lieu et le client]]. Rappeler [[Le Goff|la même personne, par son nom seul]] au [[01 99 00 27 63|un numéro de téléphone]], sauf {{mercredi|une habitude de travail : inutile au prestataire, mais peu bavarde}}, son jour d’absence.`,
+ retenir:'Garder la condition, le symptôme, la version. Taire les personnes sous toutes leurs formes : nom, prénom, fonction, singularité.'},
+{niv:3, type:'redaction', titre:'Le plan complet', enonce:'Une association veut confier à un agent l’analyse de 200 fiches d’adhérents : nom, date de naissance, commune, situation, remarques libres, montant de l’aide. Question posée : quelles situations reçoivent le plus d’aide ? Écrire le plan, du fichier d’origine à la remise.',
+ modele:'Destination : un agent chez un fournisseur ; il relie situation et montant. Il n’a pas besoin des noms, ni de suivre une personne. Politique : situation telle quelle, montant en intervalles ; nom, naissance, commune et remarques non déclarés. Une question d’ensemble : on peut même calculer sur le poste et ne donner que des moyennes par situation, avec effectifs. Seuil fixé par une personne, par exemple 5 par situation ; les situations rares rejoignent « autres ». Programme essayé sur des fiches inventées, deux exécutions identiques, second détecteur. Mesure et attaque de la copie. Une personne lit ce qui reste, décide, et remet « fiches réduites, noms supprimés » ou « chiffres agrégés », avec date et empreinte.',
+ criteres:['Il part du lecteur et de sa question.','L’agent n’ouvre jamais les fiches d’origine.','Les remarques libres ne sortent pas.','Il voit qu’un chiffre agrégé suffirait.','Un seuil est fixé avant de mesurer, par une personne.','Les situations rares sont traitées.','La copie est relue par un second détecteur, puis attaquée.','Une personne décide de la remise, sous un nom exact.'],
+ retenir:'Le meilleur secret est celui qu’on n’a pas besoin d’envoyer : souvent, un chiffre d’ensemble suffit.'},
+]);
+/* ===== 4. Outils ===== */
+function fr(x, d = 0) {
+  const p = 10**d; x = Math.round(x * p * (1 + 1e-12)) / p;
+  return x.toLocaleString('fr-FR', {minimumFractionDigits: d === 2 ? 2 : 0, maximumFractionDigits: d}).replace('-', '−');
+}
+function duree(s) {
+  if (s < 1) return fr(s, s < .1 ? 3 : 2) + ' s'; if (s < 120) return fr(s, 1) + ' secondes'; if (s < 7200) return `${fr(s,0)} secondes, soit ${fr(s/60,1)} minutes`;
+  return `${fr(s,0)} secondes, soit ${fr(s/3600,1)} heures`;
+}
+function dateFr(d) { return [d.getUTCDate(), d.getUTCMonth()+1, d.getUTCFullYear()].map(n => String(n).padStart(2,'0')).join('/'); }
+function table(tete, lignes, cl = '') {
+  const d = tete.map(t => t[0] === '>');
+  return `<div class="tw"><table class="${cl}"><thead><tr>${tete.map((t,i) => `<th${d[i]?' class="r"':''}>${d[i]?t.slice(1):t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c,i) => `<td${d[i]?' class="r"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function hasard(graine) {                       /* même graine, mêmes valeurs */
+  let a = graine >>> 0;
+  const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  r.ent = (x, y) => x + Math.floor(r() * (y - x + 1));
+  r.un = l => l[Math.floor(r() * l.length)];
+  r.melange = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  r.code = n => Array.from({length:n}, () => r.un([...'ABCDEFGHJKMNPQRSTVWXYZ23456789'])).join('');
+  return r;
+}
+const graine = () => Math.floor(Math.random() * 2**31);
+const typo = s => String(s).replace(/ ([?!:;»%€])/g, '\u202f$1').replace(/« /g, '«\u202f');
+function el(nom, props = {}, ...enfants) {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = typo(v); else if (k === 'value') e.value = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e && k !== 'list' && typeof v !== 'string') e[k] = v; else e.setAttribute(k === 'cl' ? 'class' : k, v);
+  }
+  e.append(...enfants.flat().filter(x => x != null && x !== false).map(x => typeof x === 'string' ? typo(x) : x));
+  return e;
+}
+function nombre(s) {
+  s = String(s).trim().replace(/[\s\u00a0\u202f]/g, '').replace(/−/g, '-').replace(',', '.').replace(/(€|%|ans|jours|bits|s)$/i, '');
+  let m;
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\^(\d+)$/))) return Number(m[1]) ** Number(m[2]);
+  if ((m = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/))) return Number(m[1]) / Number(m[2]);
+  return /^[+-]?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+const dateLue = s => { const m = String(s).trim().match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/); return m ? `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[3]}` : null; };
+const pc = x => fr(100 * x, 0) + ' %';
+const theme = id => THEMES.find(t => t.id === id);
+const exo = id => EX.find(e => e.id === id);
+const LIVRE = 'https://github.com/luyi-louis/conduite-agentique/releases/download/v2.01.3/Conduite-agentique.pdf';
+const relire = t => el('a', {href: `${LIVRE}#s-${t.sec}`, target: '_blank', rel: 'noopener'}, `§ ${t.sec}, p. ${t.page}`);
+
+/* ===== 5. Les formes d’exercice : zone de réponse, note, corrigé ===== */
+const FORMES = {
+qcm: {
+  nom: 'Choix', vide: () => ({c: null}), rempli: r => r.c !== null,
+  zone(q, rep, maj) { const n = 'c' + graine(); return el('div', {cl:'choix'}, q.rang.map(i => el('label', {}, el('input', {type:'radio', name:n, checked: rep.c === i, onchange(){ rep.c = i; maj(); }}), el('span', {html: q.choix[i][0]})))); },
+  note: (q, rep) => rep.c !== null && q.choix[rep.c][1] ? 1 : 0,
+  corrige: (q, rep) => table(['Réponse','Verdict','Pourquoi'], q.rang.map(i => { const [t, bon, p] = q.choix[i]; return [(rep.c === i ? '<b>▸ ' + t + '</b>' : t), bon ? marque(1,'juste') : (rep.c === i ? marque(0,'faux') : 'non'), p]; })),
+},
+multi: {
+  nom: 'Choix multiples', vide: () => ({c: []}), rempli: r => r.c.length > 0,
+  zone: (q, rep, maj) => el('div', {cl:'choix'}, el('p', {cl:'aide'}, 'Plusieurs réponses possibles.'), q.rang.map(i => el('label', {}, el('input', {type:'checkbox', checked: rep.c.includes(i), onchange(e){ rep.c = e.target.checked ? [...rep.c, i] : rep.c.filter(x => x !== i); maj(); }}), el('span', {html: q.choix[i][0]})))),
+  note(q, rep) { const P = q.choix.filter(c => c[1]).length; let s = 0; rep.c.forEach(i => s += q.choix[i][1] ? 1 : -1); return Math.max(0, s / P); },
+  corrige: (q, rep) => table(['Réponse','Coché','Verdict','Pourquoi'], q.rang.map(i => { const [t, bon, p] = q.choix[i], c = rep.c.includes(i); return [t, c ? 'oui' : 'non', c === bon ? marque(1, bon ? 'juste' : 'à laisser') : marque(0, bon ? 'oublié' : 'en trop'), p]; })),
+},
+classer: {
+  nom: 'Classement', vide: q => ({c: q.items.map(() => null)}), rempli: r => r.c.some(x => x !== null), complet: r => r.c.every(x => x !== null),
+  zone(q, rep, maj) {
+    if (q.cats.length > 4) return el('div', {cl:'tw'}, el('table', {cl:'large'}, el('tbody', {}, q.rang.map(i => el('tr', {}, el('td', {html: q.items[i][0]}), el('td', {},
+      el('select', {'aria-label': 'Réponse', onchange(e){ rep.c[i] = e.target.value === '' ? null : Number(e.target.value); maj(); }}, el('option', {value:''}, 'choisir'), q.cats.map((c, k) => el('option', {value: String(k), selected: rep.c[i] === k}, c)))))))));
+    return el('div', {cl:'tw'}, el('table', {cl:'grille'}, el('thead', {}, el('tr', {}, el('th', {}), q.cats.map(c => el('th', {cl:'c'}, c)))), el('tbody', {}, q.rang.map(i => { const n = 'g' + graine();
+      return el('tr', {}, el('td', {html: q.items[i][0]}), q.cats.map((c, k) => el('td', {cl:'c'}, el('label', {cl:'case'}, el('input', {type:'radio', name:n, 'aria-label': c, checked: rep.c[i] === k, onchange(){ rep.c[i] = k; maj(); }}))))); }))));
+  },
+  note: (q, rep) => q.items.filter((x, i) => rep.c[i] === x[1]).length / q.items.length,
+  corrige: (q, rep) => table(['Élément','Votre réponse','Attendu','Pourquoi'], q.rang.map(i => { const [t, k, p] = q.items[i], c = rep.c[i]; return [t, c === null ? marque(0,'vide') : marque(c === k, q.cats[c]), q.cats[k], p]; })),
+},
+ordre: {
+  nom: 'Ordre', vide: q => ({o: [...q.depart]}), rempli: () => true,
+  zone(q, rep, maj) {
+    const ol = el('ol', {cl:'ordre'});
+    const pose = foyer => { ol.replaceChildren(...rep.o.map((e, i) => el('li', {}, el('div', {}, el('span', {html: q.etapes[e]}), el('span', {cl:'fl'},
+      ...[[-1,'↑','Monter'],[1,'↓','Descendre']].map(([d, s, m]) => el('button', {type:'button', 'aria-label': `${m} : ${q.etapes[e]}`, 'data-k': e + '/' + d, disabled: !rep.o[i + d] && rep.o[i + d] !== 0, onclick(){ [rep.o[i], rep.o[i+d]] = [rep.o[i+d], rep.o[i]]; maj(); pose(e + '/' + d); }}, s)))))));
+      if (foyer) { const b = ol.querySelector(`[data-k="${foyer}"]`); (b.disabled ? b.parentNode.querySelector('button:not(:disabled)') : b).focus(); } };
+    pose(); return ol;
+  },
+  note(q, rep) { const n = rep.o.length; let b = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (rep.o[i] < rep.o[j]) b++; return Math.max(0, 2 * b / (n * (n - 1) / 2) - 1); },
+  corrige: (q, rep) => table(['>Place','Étape attendue','>Placée en'], q.etapes.map((e, i) => { const p = rep.o.indexOf(i); return [String(i + 1), e, marque(p === i, String(p + 1))]; })),
+},
+champs: {
+  nom: 'Calcul', vide: q => ({v: q.champs.map(() => '')}), rempli: r => r.v.some(x => x !== ''),
+  illisible(q, rep) { const i = q.champs.findIndex((c, k) => rep.v[k] !== '' && ((!c.t && Number.isNaN(nombre(rep.v[k]))) || (c.t === 'date' && !dateLue(rep.v[k])))); return i < 0 ? null : `« ${rep.v[i]} » ne se lit pas comme ${q.champs[i].t ? 'une date JJ/MM/AAAA' : 'un nombre'}.`; },
+  zone: (q, rep, maj) => el('div', {cl:'champs'}, q.champs.map((c, i) => el('label', {}, el('span', {html: c.l}),
+    c.t === 'choix' ? el('select', {onchange(e){ rep.v[i] = e.target.value; maj(); }}, el('option', {value:''}, 'choisir'), c.opts.map(o => el('option', {value:o, selected: rep.v[i] === o}, o)))
+      : el('span', {cl:'saisie'}, el('input', {type:'text', autocomplete:'off', inputmode: c.t || q.aide && q.aide.includes('^') ? 'text' : 'decimal', value: String(rep.v[i]), placeholder: c.t === 'date' ? 'JJ/MM/AAAA' : null, oninput(e){ rep.v[i] = e.target.value; maj(); }}), c.u ? el('span', {}, c.u) : null)))),
+  juste(c, s) {
+    if (s === '') return false; if (c.t === 'choix') return s === c.v; if (c.t === 'date') return dateLue(s) === c.v;
+    let x = nombre(s), v = c.v; if (c.signe) { x = Math.abs(x); v = Math.abs(v); }
+    return Math.abs(x - v) <= Math.max(c.abs || 0, (c.rel || 0) * Math.abs(v)) + 1e-9;
+  },
+  note(q, rep) { return q.champs.filter((c, i) => this.juste(c, rep.v[i])).length / q.champs.length; },
+  corrige(q, rep) { return table(['Question','Votre réponse','Attendu'], q.champs.map((c, i) => [c.l, marque(this.juste(c, rep.v[i]), rep.v[i] === '' ? 'vide' : echappe(rep.v[i])), c.t ? c.v : `${fr(c.v, Number.isInteger(c.v) ? 0 : Math.abs(c.v) < .1 ? 4 : 2)}${c.u ? ' ' + c.u : ''}`])); },
+},
+texte: {
+  nom: 'Texte à marquer', vide: () => ({m: []}), rempli: r => r.m.length > 0,
+  lire(q) {                                      /* le texte balisé devient une suite de mots ; g : le groupe dont le mot fait partie */
+    if (q._t) return q._t;
+    const mots = [], groupes = [], re = /\[\[([\s\S]+?)\|([\s\S]+?)\]\]|\(\(([\s\S]+?)\|([\s\S]+?)\)\)|\{\{([\s\S]+?)\|([\s\S]+?)\}\}/g;
+    const coupe = (s, g) => s.split(/(\s+)/).filter(Boolean).forEach(m => {
+      if (/^\s+$/.test(m)) return mots.push({s: m});
+      const [, a, c, b] = m.match(/^([«"“„(]*)(.*?)([»"”).,;:!?]*)$/s);
+      if (a) mots.push({s: a, p: 1}); if (c) mots.push({s: c, g, mot: 1}); if (b) mots.push({s: b, p: 1});
+    });
+    let i = 0, m;
+    while ((m = re.exec(q.texte))) {
+      coupe(q.texte.slice(i, m.index), null); i = re.lastIndex;
+      const k = m[1] ? 0 : m[3] ? 2 : 4, g = groupes.length;
+      groupes.push({v: m[k+1], p: m[k+2], sorte: 'taire garder doute'.split(' ')[k/2]}); coupe(m[k+1], g);
+    }
+    coupe(q.texte.slice(i), null);
+    return (q._t = {mots, groupes});
+  },
+  zone(q, rep, maj) {
+    const {mots} = this.lire(q); let avant = null;
+    return el('div', {}, el('p', {cl:'aide'}, 'Cliquer sur chaque mot à taire ; un second clic l’enlève ; Maj + clic étend jusqu’à ce mot. Un oubli coûte autant que quatre fausses alertes, et plafonne la note à 75 %.'),
+      el('div', {cl:'texte'}, mots.map((m, i) => !m.mot ? document.createTextNode(typo(m.s)) : el('button', {type:'button', cl:'mot', 'aria-pressed': String(rep.m.includes(i)), 'data-i': String(i), onclick(e){
+        const on = !rep.m.includes(i), de = e.shiftKey && avant !== null ? avant : i;          /* Maj + clic : tout l’intervalle */
+        e.currentTarget.parentNode.querySelectorAll('.mot').forEach(b => { const k = Number(b.dataset.i); if (k < Math.min(de, i) || k > Math.max(de, i)) return; rep.m = rep.m.filter(x => x !== k).concat(on ? [k] : []); b.setAttribute('aria-pressed', String(on)); });
+        avant = i; maj(); }}, m.s))));
+  },
+  bilan(q, rep) {
+    const {mots, groupes} = this.lire(q), gr = groupes.map((g, i) => { const w = mots.map((m, k) => m.g === i ? k : -1).filter(k => k >= 0), n = w.filter(k => rep.m.includes(k)).length; return {...g, n, tout: w.every(k => rep.m.includes(k) || MENUS.has(mots[k].s))}; });
+    const faux = rep.m.filter(k => mots[k].g == null || groupes[mots[k].g].sorte === 'garder');
+    return {gr, faux, taire: gr.filter(g => g.sorte === 'taire')};
+  },
+  note(q, rep) { const {taire, faux} = this.bilan(q, rep), ok = taire.filter(g => g.tout).length, s = Math.max(0, (ok - .25 * faux.length) / taire.length); return ok < taire.length ? Math.min(.75, s) : s; },
+  corrige(q, rep) {
+    const {mots, groupes} = this.lire(q), {gr, faux, taire} = this.bilan(q, rep), oublis = taire.filter(g => !g.tout).length;
+    const vu = mots.map((m, i) => { if (!m.mot) return echappe(typo(m.s)); const on = rep.m.includes(i), so = m.g == null ? 'garder' : groupes[m.g].sorte;
+      const c = so === 'taire' ? (on ? 'bien' : MENUS.has(m.s) ? '' : 'oubli') : so === 'garder' ? (on ? 'trop' : '') : ''; return c ? `<span class="${c}">${echappe(m.s)}</span>` : echappe(m.s); }).join('');
+    const lignes = new Map(); gr.forEach(g => { const e = g.sorte === 'taire' ? (g.tout ? marque(1,'trouvé') : marque(0, g.n ? 'à moitié' : 'oublié')) : g.sorte === 'garder' ? (g.n ? marque(0,'en trop') : 'gardé') : 'à discuter', c = [g.v, g.p, e].join('|'); lignes.set(c, {g, e, n: (lignes.get(c)||{n:0}).n + 1}); });
+    return `<p>${taire.length - oublis} valeur${taire.length - oublis > 1 ? 's' : ''} sur ${taire.length} ; ${faux.length} fausse${faux.length > 1 ? 's' : ''} alerte${faux.length > 1 ? 's' : ''}.</p><div class="texte fige">${vu}</div><p class="cle"><span class="bien">trouvé</span> <span class="oubli">oublié</span> <span class="trop">en trop</span></p>` +
+      table(['Passage','Verdict','Pourquoi'], [...lignes.values()].map(({g, e, n}) => [echappe(g.v) + (n > 1 ? ` <span class="gris">× ${n}</span>` : ''), e, g.p]));
+  },
+},
+atelier: {
+  nom: 'Atelier', vide: q => ({n: q.cols.map(() => 0)}), rempli: () => true,
+  etat(q, rep) { const L = q.lignes.map(x => ({...Object.fromEntries(q.cols.map((c, i) => [i, c.f[rep.n[i]](x)])), s: x.s})), m = mesures(L, q.cols.map((_, i) => i), 's'); return {L, m, crans: rep.n.reduce((a, b) => a + b), ok: m.k >= q.seuils.k && m.l >= q.seuils.l}; },
+  zone(q, rep, maj) {
+    const vue = el('div'), pose = () => { const {L, m, crans, ok} = this.etat(q, rep), cle = x => q.cols.map((_, i) => x[i]).join('|'), n = {}; L.forEach(x => n[cle(x)] = (n[cle(x)]||0) + 1);
+      vue.innerHTML = typo(table(['Lignes isolées','k','ℓ','Seuils','Crans perdus'], [[pc(m.iso), String(m.k), String(m.l), ok ? marque(1,'tenus') : marque(0,'manqués'), String(crans)]], 'mesure') +
+        table([...q.cols.map(c => c.nom), 'Motif', '>Taille de la classe'], [...L].sort((a, b) => cle(a).localeCompare(cle(b), 'fr')).map(x => [...q.cols.map((_, i) => echappe(x[i])), x.s, String(n[cle(x)])]))); };
+    const regl = el('div', {cl:'champs'}, q.cols.map((c, i) => el('label', {}, el('span', {}, c.nom), el('select', {onchange(e){ rep.n[i] = Number(e.target.value); pose(); maj(); }}, c.niv.map((t, k) => el('option', {value:String(k), selected: rep.n[i] === k}, t))))));
+    pose(); return el('div', {}, regl, vue);
+  },
+  note(q, rep) { const e = this.etat(q, rep); return e.ok ? Math.max(.5, 1 - .15 * (e.crans - q.best.crans)) : 0; },
+  corrige(q, rep) { const e = this.etat(q, rep), b = this.etat(q, {n: q.best.n}); const l = (t, n, x) => [t, ...q.cols.map((c, i) => c.niv[n[i]]), String(x.m.k), String(x.m.l), String(x.crans)];
+    return table(['', ...q.cols.map(c => c.nom), '>k', '>ℓ', '>Crans'], [l('Votre réglage', rep.n, e), l('Un réglage au plus juste', q.best.n, b)]) + `<p>${!e.ok ? 'Les seuils ne sont pas tenus : la copie serait refusée.' : e.crans === q.best.crans ? 'Seuils tenus, sans cran inutile.' : `Seuils tenus, avec ${e.crans - q.best.crans} cran${e.crans - q.best.crans > 1 ? 's' : ''} de trop.`} D’autres réglages de même coût peuvent exister : c’est au lecteur de dire quelle colonne lui manquerait le moins.</p>`; },
+},
+redaction: {
+  nom: 'Rédaction', vide: q => ({t: '', c: q.criteres.map(() => false)}), rempli: r => r.t.trim().length > 0,
+  zone: (q, rep, maj) => el('textarea', {rows: 8, 'aria-label': 'Votre texte', value: rep.t, oninput(e){ rep.t = e.target.value; maj(); }}),
+  note: (q, rep) => rep.c.filter(Boolean).length / rep.c.length, corrige: () => '',
+},
+};
+const MENUS = new Set(['le','la','les','un','une','du','de','des','au','aux','à','et','M','Mme','€']);   /* mots qu’on peut laisser dans un passage à taire */
+const echappe = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const marque = (ok, t) => `<span class="${ok ? 'oui' : 'non'}">${ok ? '✓' : '✗'} ${t}</span>`;
+function meilleur(cols, lignes, seuils) {        /* le réglage qui tient les seuils avec le moins de crans */
+  let best = null; const essai = n => { const e = FORMES.atelier.etat({cols, lignes, seuils}, {n}); if (e.ok && (!best || e.crans < best.crans)) best = {n, crans: e.crans}; };
+  const va = (i, n) => i === cols.length ? essai(n) : cols[i].niv.forEach((_, k) => va(i + 1, [...n, k])); va(0, []);
+  return best || {n: cols.map(c => c.niv.length - 1), crans: 99};
+}
+function question(id, g) {                       /* un exercice et une graine donnent toujours la même question */
+  const e = exo(id), r = hasard(g), q = {...e, ...(e.gen ? e.gen(r) : {})};
+  if (q.choix || q.items) q.rang = r.melange((q.choix || q.items).map((_, i) => i));
+  if (q.etapes) do q.depart = r.melange(q.etapes.map((_, i) => i)); while (q.depart.every((x, i) => x === i));
+  return q;
+}
+const forme = e => FORMES[e.type].nom + (e.nouv ? ', valeurs renouvelées' : '');
+const NIV = ['', 'base', 'moyen', 'difficile'];
+
+/* ===== 6. Ce que la page retient, sur ce poste seulement ===== */
+const CLE = 'anonymisation-exercices-v1';
+let S = {essais: [], copies: [], epreuve: null}, garde = true;
+try { S = {...S, ...JSON.parse(localStorage.getItem(CLE) || '{}')}; } catch (e) { garde = false; }
+const sauve = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { garde = false; } };
+const essaisDe = id => S.essais.filter(x => x.id === id);
+const dernier = id => essaisDe(id).at(-1);
+const etat = id => { const d = dernier(id); return !d ? 'à faire' : d.n >= .8 ? 'réussi' : 'à revoir'; };
+const bilanTheme = t => { const l = EX.filter(e => e.th === t.id), f = l.filter(e => dernier(e.id)); return {total: l.length, faits: f.length, note: f.length ? f.reduce((s, e) => s + dernier(e.id).n, 0) / f.length : null, quand: f.map(e => dernier(e.id).d).sort().at(-1)}; };
+const jour = d => d ? new Date(d).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'numeric'}) : '';
+const jourHeure = d => jour(d) + ' ' + new Date(d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+
+/* ===== 7. Les vues ===== */
+const app = document.getElementById('app'), filtre = {th:'', niv:'', etat:''}, tris = {};
+const titre = (t, ...sous) => el('header', {cl:'titre'}, el('h1', {}, t), ...sous);
+const lien = (h, t, cl) => el('a', {href: h, cl}, t);
+/* Un tableau trié par un clic sur l’en-tête. cols : [nom, valeur de tri, cellule, à droite ?] */
+function liste(cle, cols, lignes, vers) {
+  const boite = el('div', {cl:'tw'}), t = tris[cle] = tris[cle] || {c: -1, s: 1};
+  const pose = foyer => {
+    const L = t.c < 0 ? lignes : [...lignes].sort((a, b) => { const x = cols[t.c][1](a), y = cols[t.c][1](b); return t.s * (typeof x === 'string' ? x.localeCompare(y, 'fr') : x - y); });
+    boite.replaceChildren(el('table', {cl:'large'}, el('thead', {}, el('tr', {}, cols.map((c, i) => el('th', {cl: c[3] ? 'r' : null, 'aria-sort': t.c === i ? (t.s > 0 ? 'ascending' : 'descending') : 'none'}, el('button', {type:'button', cl:'tri', onclick(){ if (t.c === i) t.s = -t.s; else { t.c = i; t.s = 1; } pose(i); }}, c[0] + (t.c === i ? (t.s > 0 ? ' ▲' : ' ▼') : '')))))),
+      el('tbody', {}, L.map(x => el('tr', {cl: vers ? 'va' : null, onclick(e){ if (vers && !e.target.closest('a')) location.hash = vers(x); }}, cols.map(c => el('td', {cl: c[3] ? 'r' : null}, c[2] ? c[2](x) : String(c[1](x)))))))));
+    if (foyer != null) boite.querySelectorAll('.tri')[foyer].focus();
+  };
+  pose(); return boite;
+}
+const etiq = e => el('span', {cl: 'etat ' + (e === 'réussi' ? 'oui' : e === 'à revoir' ? 'non' : 'gris')}, (e === 'réussi' ? '✓ ' : e === 'à revoir' ? '✗ ' : '') + e);
+
+function vueExemples() {
+  app.append(titre('Exemples', el('p', {}, 'Dix thèmes, un exemple commenté chacun. Toutes les valeurs sont inventées.')),
+    el('div', {cl:'tw'}, el('table', {cl:'large'}, el('thead', {}, el('tr', {}, ['Thème','La question','Exercices faits','Note'].map((t, i) => el('th', {cl: i > 1 ? 'r' : null}, t)))), el('tbody', {}, THEMES.map((t, i) => { const b = bilanTheme(t);
+      return el('tr', {cl:'va', onclick(e){ if (!e.target.closest('a')) location.hash = 'exemple/' + t.id; }}, el('td', {}, lien('#exemple/' + t.id, `${i + 1}. ${t.nom}`)), el('td', {}, t.question), el('td', {cl:'r'}, `${b.faits} / ${b.total}`), el('td', {cl:'r'}, b.note === null ? '–' : pc(b.note))); })))));
+}
+function vueExemple(id) {
+  const i = THEMES.findIndex(t => t.id === id), t = THEMES[i]; if (!t) return vueExemples();
+  app.append(el('p', {cl:'fil'}, lien('#exemples', 'Tous les exemples')), titre(`${i + 1}. ${t.nom}`, el('p', {}, t.question)), el('div', {cl:'exemple', html: EXEMPLES[id]}),
+    el('p', {cl:'gris'}, 'Dans le livre : ', relire(t), `. Édition courte : ${t.ano}.`),
+    el('div', {cl:'actions'}, el('button', {type:'button', cl:'fort', onclick(){ Object.assign(filtre, {th: id, niv:'', etat:''}); location.hash = 'ex/' + (EX.find(e => e.th === id && etat(e.id) !== 'réussi') || EX.find(e => e.th === id)).id; }}, 'S’exercer sur ce thème'),
+      i > 0 ? lien('#exemple/' + THEMES[i-1].id, 'Précédent', 'bouton') : null, i < THEMES.length - 1 ? lien('#exemple/' + THEMES[i+1].id, 'Suivant', 'bouton') : null));
+}
+function vueMots() {
+  app.append(titre('Mots', el('p', {}, 'Les mots des exemples et des exercices.')), el('dl', {cl:'mots'}, MOTS.flatMap(([m, d]) => el('div', {}, el('dt', {}, m), el('dd', {}, d)))));
+}
+const choisis = () => EX.filter(e => (!filtre.th || e.th === filtre.th) && (!filtre.niv || e.niv === Number(filtre.niv)) && (!filtre.etat || etat(e.id) === filtre.etat));
+function vueExercices() {
+  const boite = el('div'), compte = el('p', {cl:'gris', role:'status'});
+  const pose = () => { const L = choisis(); compte.textContent = `${L.length} exercice${L.length > 1 ? 's' : ''}`;
+    boite.replaceChildren(L.length ? liste('ex', [
+      ['Thème', e => THEMES.findIndex(t => t.id === e.th), e => theme(e.th).nom], ['Exercice', e => e.titre, e => lien('#ex/' + e.id, e.titre)], ['Forme', forme], ['Niveau', e => e.niv, e => NIV[e.niv]],
+      ['État', e => ['à faire','à revoir','réussi'].indexOf(etat(e.id)), e => etiq(etat(e.id))], ['Dernière note', e => dernier(e.id) ? dernier(e.id).n : -1, e => dernier(e.id) ? pc(dernier(e.id).n) : '–', 1], ['Essais', e => essaisDe(e.id).length, null, 1]], L, e => 'ex/' + e.id) : el('p', {}, 'Aucun exercice pour ce filtre.')); };
+  const choix = (k, nom, opts) => el('label', {}, el('span', {}, nom), el('select', {onchange(e){ filtre[k] = e.target.value; pose(); }}, el('option', {value:''}, 'tous'), opts.map(([v, t]) => el('option', {value:v, selected: filtre[k] === v}, t))));
+  pose();
+  app.append(titre('Exercices'), el('div', {cl:'filtres'}, choix('th', 'Thème', THEMES.map(t => [t.id, t.nom])), choix('niv', 'Niveau', [['1','base'],['2','moyen'],['3','difficile']]), choix('etat', 'État', ['à faire','à revoir','réussi'].map(x => [x, x])), compte), boite);
+}
+const entete = q => el('p', {cl:'fil'}, theme(q.th).nom, ' · ', NIV[q.niv], ' · ', forme(q));
+const corps = q => [el('h1', {}, q.titre), el('div', {cl:'enonce', html: q.enonce}), q.aide ? el('p', {cl:'aide', html: q.aide}) : null];
+function corrige(q, rep, n) {
+  return el('section', {cl:'corrige', tabindex:'-1'}, el('p', {cl: 'note ' + (n >= .8 ? 'oui' : 'non')}, `${n >= .8 ? '✓' : '✗'} ${pc(n)}`), el('div', {html: FORMES[q.type].corrige(q, rep)}),
+    q.explique ? el('div', {html: q.explique}) : null, el('div', {cl:'retenir', html: q.retenir}), el('p', {cl:'gris'}, 'À relire : ', lien('#exemple/' + q.th, 'l’exemple du thème'), ', ', lien('#mots', 'les mots'), ', et dans le livre ', relire(theme(q.th)), '.'));
+}
+function vueExercice(id, g = graine()) {
+  const e = exo(id); if (!e) return vueExercices();
+  const q = question(id, g), F = FORMES[q.type], rep = F.vide(q), alerte = el('p', {cl:'alerte', role:'alert'}), suite = choisis(), L = suite.some(x => x.id === id) ? suite : EX, svt = L[L.findIndex(x => x.id === id) + 1];
+  const zone = el('fieldset', {}, F.zone(q, rep, () => alerte.textContent = '')), boutons = el('div', {cl:'actions'}), apres = el('div');
+  const refaire = () => { app.replaceChildren(); vueExercice(id); scrollTo(0, 0); };
+  const fin = n => { S.essais.push({id, d: new Date().toISOString(), n: Math.round(n * 1000) / 1000, s: g}); sauve();
+    boutons.replaceChildren(...[svt ? lien('#ex/' + svt.id, 'Suivant : ' + svt.titre, 'bouton fort') : lien('#exercices', 'Dernier de la liste : retour aux exercices', 'bouton fort'), el('button', {type:'button', onclick: refaire}, e.nouv ? 'Refaire avec d’autres valeurs' : 'Refaire')]); };
+  const valider = () => {
+    if (!F.rempli(rep)) return alerte.textContent = 'Aucune réponse pour l’instant.';
+    if (F.complet && !F.complet(rep)) return alerte.textContent = 'Il reste des lignes sans réponse.';
+    const mal = F.illisible && F.illisible(q, rep); if (mal) return alerte.textContent = typo(mal);
+    zone.disabled = true; zone.hidden = !['atelier','redaction'].includes(q.type);   /* le corrigé reprend les réponses */
+    if (q.type === 'redaction') {
+      const c = el('section', {cl:'corrige', tabindex:'-1'}, el('h2', {}, 'Une réponse possible'), el('p', {html: q.modele}), el('h2', {}, 'Votre texte tient-il ces points ?'), el('div', {cl:'choix'}, q.criteres.map((t, i) => el('label', {}, el('input', {type:'checkbox', onchange(ev){ rep.c[i] = ev.target.checked; }}), el('span', {html: t})))), el('div', {cl:'retenir', html: q.retenir}));
+      apres.append(c); c.focus({preventScroll: true}); c.scrollIntoView({block:'start'});
+      return boutons.replaceChildren(el('button', {type:'button', cl:'fort', onclick(){ const n = F.note(q, rep); c.querySelectorAll('input').forEach(i => i.disabled = true); c.prepend(el('p', {cl:'note ' + (n >= .8 ? 'oui' : 'non')}, `${n >= .8 ? '✓' : '✗'} ${pc(n)}`)); fin(n); }}, 'Enregistrer la note'));
+    }
+    const n = F.note(q, rep), c = corrige(q, rep, n); apres.append(c); fin(n); c.focus({preventScroll: true}); c.scrollIntoView({block:'start'});
+  };
+  boutons.append(el('button', {type:'submit', cl:'fort'}, q.type === 'redaction' ? 'Voir une réponse possible' : 'Valider'));
+  app.append(el('p', {cl:'fil'}, lien('#exercices', 'Tous les exercices')), entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); if (!zone.disabled) valider(); }}, zone, alerte, apres, boutons));
+}
+
+/* L’évaluation : un tirage équilibré entre les thèmes, sans corrigé avant la fin. */
+const NB = [10, 20, 30];
+function vueEvaluation() {
+  if (S.epreuve) return vueEpreuve();
+  const reg = {n: 20, th: new Set(THEMES.map(t => t.id))}, alerte = el('p', {cl:'alerte', role:'alert'});
+  app.append(titre('Évaluation', el('p', {}, 'Des questions tirées au hasard, réparties entre les thèmes. Le corrigé vient à la fin. Les rédactions n’y sont pas : elles se notent soi-même.')),
+    el('form', {onsubmit(ev){ ev.preventDefault(); if (!reg.th.size) return alerte.textContent = 'Choisir au moins un thème.';
+      const r = hasard(graine()), piles = r.melange([...reg.th]).map(th => r.melange(EX.filter(e => e.th === th && e.type !== 'redaction'))), q = [];
+      while (q.length < reg.n && piles.some(p => p.length)) for (const p of piles) if (p.length && q.length < reg.n) q.push(p.pop().id);
+      S.epreuve = {d: new Date().toISOString(), i: 0, q: q.map(id => { const s = graine(); return {id, s, rep: FORMES[exo(id).type].vide(question(id, s))}; })}; sauve(); affiche(); }},
+      el('fieldset', {}, el('legend', {}, 'Nombre de questions'), el('div', {cl:'ligne'}, NB.map(n => el('label', {}, el('input', {type:'radio', name:'nb', checked: n === reg.n, onchange(){ reg.n = n; }}), String(n))))),
+      el('fieldset', {}, el('legend', {}, 'Thèmes'), el('div', {cl:'choix deux'}, THEMES.map(t => { const b = bilanTheme(t); return el('label', {}, el('input', {type:'checkbox', checked:true, onchange(ev){ alerte.textContent = ''; ev.target.checked ? reg.th.add(t.id) : reg.th.delete(t.id); }}), el('span', {}, t.nom, el('span', {cl:'gris'}, b.note === null ? '' : ` ${pc(b.note)}`))); }))),
+      alerte, el('div', {cl:'actions'}, el('button', {type:'submit', cl:'fort'}, 'Commencer'))));
+  if (S.copies.length) app.append(el('p', {}, lien('#resultats', `${S.copies.length} évaluation${S.copies.length > 1 ? 's' : ''} déjà passée${S.copies.length > 1 ? 's' : ''}`)));
+}
+function vueEpreuve() {
+  const E = S.epreuve, c = E.q[E.i], q = question(c.id, c.s), F = FORMES[q.type], alerte = el('p', {cl:'alerte', role:'alert'}), n = E.q.length;
+  const repondu = x => { const e = exo(x.id), f = FORMES[e.type]; return ['ordre','atelier'].includes(e.type) ? !!x.vu : f.rempli(x.rep); };
+  const va = i => { const mal = F.illisible && F.illisible(q, c.rep); if (mal) return alerte.textContent = typo(mal); c.vu = true; E.i = i; sauve(); affiche(); };
+  const finir = () => { const mal = F.illisible && F.illisible(q, c.rep); if (mal) return alerte.textContent = typo(mal); c.vu = true;
+    const vides = E.q.filter(x => !repondu(x)).length; if (vides && !confirm(`${vides} question${vides > 1 ? 's' : ''} sans réponse. Terminer quand même ?`)) return;
+    const d = new Date().toISOString(); E.q.forEach(x => { const Q = question(x.id, x.s); x.n = Math.round(FORMES[Q.type].note(Q, x.rep) * 1000) / 1000; S.essais.push({id: x.id, d, n: x.n, s: x.s}); });
+    S.copies.push({d, n: E.q.reduce((s, x) => s + x.n, 0) / n, q: E.q}); S.epreuve = null; sauve(); location.hash = 'copie/' + (S.copies.length - 1); };
+  app.append(el('nav', {cl:'pas', 'aria-label':'Questions'}, E.q.map((x, i) => el('button', {type:'button', cl: repondu(x) ? 'plein' : '', 'aria-current': i === E.i ? 'step' : null, 'aria-label': `Question ${i + 1}${repondu(x) ? ', répondue' : ''}`, onclick: () => va(i)}, String(i + 1)))),
+    entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); E.i < n - 1 ? va(E.i + 1) : finir(); }}, el('fieldset', {}, F.zone(q, c.rep, () => { alerte.textContent = ''; sauve(); })), alerte,
+      el('div', {cl:'actions'}, el('button', {type:'submit', cl:'fort'}, E.i < n - 1 ? 'Question suivante' : 'Terminer et voir la note'), E.i > 0 ? el('button', {type:'button', onclick: () => va(E.i - 1)}, 'Précédente') : null, E.i < n - 1 ? el('button', {type:'button', onclick: finir}, 'Terminer maintenant') : null,
+        el('button', {type:'button', cl:'loin', onclick(){ if (confirm('Abandonner cette évaluation ? Ses réponses seront perdues.')) { S.epreuve = null; sauve(); affiche(); } }}, 'Abandonner'))));
+}
+function vueCopie(k, i) {
+  const C = S.copies[k]; if (!C) return vueResultats();
+  if (i !== undefined && C.q[i]) { i = Number(i); const c = C.q[i], q = question(c.id, c.s);
+    return app.append(el('p', {cl:'fil'}, lien('#copie/' + k, `Évaluation du ${jourHeure(C.d)}`), ` · question ${i + 1} sur ${C.q.length}`), entete(q), ...corps(q).filter(Boolean), corrige(q, c.rep, c.n),
+      el('div', {cl:'actions'}, i < C.q.length - 1 ? lien(`#copie/${k}/${i + 1}`, 'Question suivante', 'bouton fort') : lien('#copie/' + k, 'Retour à la note', 'bouton fort'), i > 0 ? lien(`#copie/${k}/${i - 1}`, 'Précédente', 'bouton') : null, lien('#ex/' + c.id, 'Refaire cet exercice', 'bouton'))); }
+  const parT = THEMES.map(t => { const l = C.q.filter(x => exo(x.id).th === t.id); return {t, l, n: l.reduce((s, x) => s + x.n, 0) / l.length}; }).filter(x => x.l.length).sort((a, b) => a.n - b.n);
+  app.append(titre(`Évaluation du ${jourHeure(C.d)}`), el('p', {cl:'grand'}, pc(C.n)), el('p', {cl:'gris'}, `Questions réussies : ${C.q.filter(x => x.n >= .8).length} sur ${C.q.length}.`),
+    el('h2', {}, 'Par thème, du plus faible au plus solide'), el('div', {cl:'tw'}, el('table', {cl:'large'}, el('thead', {}, el('tr', {}, ['Thème','Questions','Note','À relire'].map((t, j) => el('th', {cl: j === 1 || j === 2 ? 'r' : null}, t)))), el('tbody', {}, parT.map(x => el('tr', {}, el('td', {}, lien('#exemple/' + x.t.id, x.t.nom)), el('td', {cl:'r'}, String(x.l.length)), el('td', {cl:'r'}, pc(x.n)), el('td', {}, relire(x.t))))))),
+    el('h2', {}, 'Par question'), liste('copie', [['N°', x => x.i, x => String(x.i + 1), 1], ['Question', x => exo(x.id).titre, x => lien(`#copie/${k}/${x.i}`, exo(x.id).titre)], ['Thème', x => THEMES.findIndex(t => t.id === exo(x.id).th), x => theme(exo(x.id).th).nom], ['État', x => x.n, x => etiq(x.n >= .8 ? 'réussi' : 'à revoir')], ['Note', x => x.n, x => pc(x.n), 1]], C.q.map((x, j) => ({...x, i: j})), x => `copie/${k}/${x.i}`));
+}
+function vueResultats() {
+  const faits = EX.filter(e => dernier(e.id)), note = faits.length ? faits.reduce((s, e) => s + dernier(e.id).n, 0) / faits.length : null;
+  app.append(titre('Résultats'));
+  if (!garde) app.append(el('p', {cl:'alerte'}, 'Ce navigateur ne garde pas les résultats d’une visite à l’autre.'));
+  app.append(el('dl', {cl:'chiffres'}, ...[['Exercices faits', `${faits.length} / ${EX.length}`], ['Note moyenne', note === null ? '–' : pc(note)], ['À revoir', String(faits.filter(e => etat(e.id) === 'à revoir').length)], ['Évaluations', String(S.copies.length)]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))),
+    el('h2', {}, 'Par thème'), liste('th', [['Thème', t => THEMES.indexOf(t), t => lien('#exemple/' + t.id, t.nom)], ['Faits', t => bilanTheme(t).faits / bilanTheme(t).total, t => `${bilanTheme(t).faits} / ${bilanTheme(t).total}`, 1], ['Note', t => bilanTheme(t).note ?? -1, t => bilanTheme(t).note === null ? '–' : pc(bilanTheme(t).note), 1], ['Dernière fois', t => bilanTheme(t).quand || '', t => jour(bilanTheme(t).quand) || '–'], ['À relire', t => THEMES.indexOf(t), relire]], THEMES),
+    el('h2', {}, 'Évaluations'), S.copies.length ? liste('cp', [['Date', c => c.d, c => lien('#copie/' + S.copies.indexOf(c), jourHeure(c.d))], ['Questions', c => c.q.length, null, 1], ['Réussies', c => c.q.filter(x => x.n >= .8).length, null, 1], ['Note', c => c.n, c => pc(c.n), 1]], [...S.copies].reverse(), c => 'copie/' + S.copies.indexOf(c)) : el('p', {}, lien('#evaluation', 'Passer une première évaluation')));
+  if (faits.length) {
+    const txt = `Mes résultats, exercices d’anonymisation, ${jour(new Date().toISOString())}\n` + THEMES.map(t => { const b = bilanTheme(t); return `- ${t.nom} : ${b.faits}/${b.total} faits${b.note === null ? '' : ', note ' + pc(b.note)}`; }).join('\n') + '\nÀ revoir : ' + (faits.filter(e => etat(e.id) === 'à revoir').map(e => `${e.titre} (${e.id})`).join(' ; ') || 'rien') + '\nLa page : exercices/anonymisation.html, https://github.com/luyi-louis/conduite-agentique\n';
+    const z = el('textarea', {rows: 7, readonly:'', 'aria-label':'Bilan', value: txt}), dit = el('span', {role:'status', cl:'gris'});
+    app.append(el('h2', {}, 'Bilan à donner à un agent'), el('p', {}, 'Collé dans une session, il permet de demander de nouveaux exercices sur les points faibles.'), z,
+      el('div', {cl:'actions'}, el('button', {type:'button', onclick(){ z.select(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => dit.textContent = 'Copié.'); }}, 'Copier'), dit,
+        el('button', {type:'button', cl:'loin', onclick(){ if (confirm('Effacer tous les résultats et toutes les évaluations ?')) { S = {essais: [], copies: [], epreuve: null}; sauve(); affiche(); } }}, 'Effacer tous les résultats')));
+  }
+}
+function affiche() {
+  const [v, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  app.replaceChildren();
+  ({exemples: vueExemples, exemple: () => vueExemple(a), exercices: vueExercices, ex: () => vueExercice(a), mots: vueMots, evaluation: vueEvaluation, resultats: vueResultats, copie: () => vueCopie(a, b)}[v] || (S.essais.length ? vueExercices : vueExemples))();
+  const onglet = {exemple:'exemples', ex:'exercices', copie:'resultats'}[v] || v || (S.essais.length ? 'exercices' : 'exemples');
+  document.querySelectorAll('.bar a').forEach(l => l.getAttribute('href') === '#' + onglet ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', affiche);
+affiche();
+</script>
+</body>
+</html>
