@@ -63,8 +63,8 @@ que sur la couche 1 serait insuffisant.}
           ports réels --- ainsi, même un serveur de banc
           resté allumé ne peut pas être percuté.
     \item \textbf{Couche 4 — le monde}~: la campagne s'est déroulée sans
-          accès physique au banc. C'est une couche qu'on ne choisit pas
-          toujours, mais qu'on peut créer (matériel débranché, alimentation
+          accès physique au banc. C'est une couche que l'on ne choisit pas
+          toujours, mais que l'on peut créer (matériel débranché, alimentation
           coupée à la main --- l'opérateur du projet le
           fait pendant les sessions de codage à risque).
 \end{itemize}
@@ -72,7 +72,7 @@ que sur la couche 1 serait insuffisant.}
 
 
 \begin{avertissement}
-\regletag{securite}{Une borne se prouve par ce qui refuse, pas par ce qu'on surveille}
+\regletag{securite}{Une borne se prouve par ce qui refuse, pas par ce que l'on surveille}
 \label{box:6da819d328a4}
 Pour établir qu'un acteur n'a rien écrit hors de son périmètre, la première
 question est de savoir s'il le \emph{pouvait}. S'il le pouvait, une
@@ -101,7 +101,7 @@ Deux conséquences pratiques~:
           l'humain, parfois longtemps et silencieusement~;
     \item l'autorisation large (« accept edits ») se justifie précisément
           parce que les couches 2--4 bornent ce que les agents peuvent
-          atteindre~: on élargit le \emph{consentement} parce qu'on a
+          atteindre~: on élargit le \emph{consentement} parce que l'on a
           rétréci le \emph{possible}. L'utilisateur de la campagne l'a
           formulé ainsi~: auto-accepter, \emph{mais uniquement ce qui peut
           être fait sans connexion au matériel}.
@@ -168,12 +168,12 @@ l'agent n'a pas besoin de se souvenir~; et le refus lui montre une issue.}
 \end{figure}
 
 \begin{avertissement}
-\regletag{securite}{Un interdit qui compte se tient hors de portée de l'agent}
+\regletag{securite}{Ce que l'agent ne doit surtout pas faire, il ne doit pas pouvoir le faire}
 \label{box:9b47e2d0c6a1}
-Dès qu'une action interdite aurait un effet grave ou irréversible, la consigne ne
-suffit plus~: l'environnement doit la rendre impossible. L'agent ne peut modifier ni
-cet environnement, ni ses réglages, ni le journal qui enregistre ses gestes. La
-consigne reste, pour lui expliquer le refus qu'il va rencontrer.
+Quand une action aurait un effet grave ou irréversible, l'agent n'en reçoit pas le moyen. Un agent qui ne doit
+envoyer aucun courriel n'a pas accès à la messagerie~; le lui interdire dans sa consigne ne suffit pas.
+L'agent ne peut pas non plus se rendre ce moyen~: il ne modifie ni ses droits, ni ses réglages, ni le journal
+qui enregistre ses gestes. La consigne reste, pour lui expliquer le refus qu'il va rencontrer.
 \end{avertissement}
 
 Un même interdit peut être tenu à cinq hauteurs (tableau~\ref{tab:hauteurs-interdit}).
@@ -192,7 +192,7 @@ d'exploitation, ou la machine hôte.
 1. La consigne & l'agent lui-même & il l'oublie, ou juge sa tâche plus importante & une préférence \\
 2. Le crochet qui lit la commande & le harnais & il écrit la même commande autrement~: un autre nom, un script intermédiaire & une maladresse fréquente \\
 3. Les droits du compte & le système d'exploitation & un droit accordé trop large & des fichiers, un programme \\
-4. Le conteneur, sans réseau & la machine hôte & un dossier partagé de trop, une faille & ce qui ne doit pas sortir \\
+4. Le conteneur ou la machine virtuelle, sans réseau & la machine hôte & un dossier partagé de trop, une faille & ce qui ne doit pas sortir \\
 5. Le monde & personne & aucun chemin & un appareil dangereux \\
 \bottomrule
 \end{tabularx}
@@ -214,7 +214,7 @@ l'orthographe.
 Les principes sont anciens. Saltzer et Schroeder les ont posés en 1975 pour les
 ordinateurs partagés~\cite{saltzer1975}~: donner le moins de droits possible~; refuser
 par défaut, et permettre par exception~; contrôler chaque accès, pas seulement le
-premier. L'agence française de cybersécurité demande de même de cloisonner un système
+premier. Le choix de l'enclos, du simple dossier à la machine virtuelle, est à la \textsection\,\ref{sec:harnais-enclos}. L'agence française de cybersécurité demande de même de cloisonner un système
 d'IA et de ne pas lui confier seul une action critique~\cite{anssi2024ia}.
 
 \begin{methode}
@@ -223,7 +223,7 @@ d'IA et de ne pas lui confier seul une action critique~\cite{anssi2024ia}.
 \begin{enumerate}
     \item \textbf{Écrire ce qui ne doit jamais arriver}, en une courte liste~:
     effacer tel dossier, joindre tel appareil, envoyer un fichier hors de la machine.
-    \item \textbf{Partir de rien.} Un compte ou un conteneur sans droit, sans réseau,
+    \item \textbf{Partir de rien.} Un compte ou un \mot{conteneur}{conteneur} sans droit, sans réseau,
     sans mot de passe enregistré. Puis ajouter un à un les droits dont la tâche a
     besoin.
     \item \textbf{Donner une copie de travail}, pas l'original. L'intégration dans
@@ -238,7 +238,7 @@ d'IA et de ne pas lui confier seul une action critique~\cite{anssi2024ia}.
 \end{enumerate}
 \end{methode}
 
-L'étape~4 est celle qu'on oublie. Un agent bloqué sans issue continue de chercher, et il
+L'étape~4 est celle que l'on oublie. Un agent bloqué sans issue continue de chercher, et il
 cherche bien~: c'est ainsi que naît le contournement. Transformer une consigne en
 contrôle qui refuse et explique améliore d'ailleurs son respect~: sur 300~tâches, 88~\%
 des contraintes sont tenues, contre 67~\% quand elles sont seulement
@@ -271,7 +271,7 @@ est branché.
 \label{box:b63bbe8890e8}
 \textbf{Cas possible.} Un \texttt{Get-Process python | Stop-Process -Force} --- tuer « tous les
 python » pour nettoyer un serveur de test --- tue aussi \textbf{le serveur
-du banc réel}, celui qui commande l'alimentation. D'où la règle, écrite dans les consignes
+du banc réel}, celui qui commande la haute tension. D'où la règle, écrite dans les consignes
 d'intégration~: ne tuer un processus que par son \textbf{PID}\index{PID (identifiant de processus)}, après avoir
 vérifié sa ligne de commande (\texttt{Get-CimInstance Win32\_Process}),
 et faire tourner tout serveur de test sur son port dédié pour ne jamais
@@ -303,7 +303,7 @@ donc \textbf{sérialiser les tests ne protège de rien}.
 \label{box:b726fa195af9}
 Un port, une URL, un socket disent \emph{où} quelque chose répond, jamais
 \emph{qui} répond. Avant la première requête utile, l'identité du processus se
-\textbf{constate}\index{attestation d'identité}~: le PID \emph{propriétaire du socket}, sa date de
+\textbf{constate}\index{attestation d'identité}~: le \mot{pid}{PID} \emph{propriétaire du socket}, sa date de
 création, sa parenté, sa ligne de commande exacte --- y compris le jeton qui
 garantit le mode simulé --- et le profil de navigateur de \emph{cette} exécution (\emph{run})~;
 seulement ensuite une requête applicative, dont la réponse est confrontée à
@@ -330,7 +330,7 @@ plus une \emph{phase} qui teste, c'est un \textbf{rôle} --- et un rôle,
 \begin{attention}
 \attentiontag{verification}{Un guichet qui n'a jamais refusé n'est pas un guichet}
 \label{box:58f62ed314bb}
-Le contrôle d'identité tombe sous la règle des gardes
+Le contrôle d'identité tombe sous la règle des \mot{garde}{gardes}
 (annexe~\ref{chap:annexes-audit}, « voir chaque garde refuser pour son propre
 compte »)~: il doit avoir été \emph{vu} refuser. Celui-ci a été mis en
 présence d'un navigateur survivant, monté exprès, et l'a refusé. Sans cette
@@ -345,7 +345,7 @@ Deux règles du projet s'appliquent telles quelles aux agents~:
 \begin{itemize}
     \item \textbf{sonder = écrire}\index{sonder = écrire}~: interroger un port série pour savoir
           qui répond, c'est écrire des octets dans l'appareil qui s'y
-          trouve --- peut-être l'alimentation. Le point d'accès de
+          trouve --- peut-être l'alimentation haute tension. Le point d'accès de
           détection écrit pendant la campagne n'interroge que les appareils
           en réseau ou en USB, et rapporte ceux du port série comme « présence
           inconnue »~; l'interface le reflète honnêtement (aucun badge,

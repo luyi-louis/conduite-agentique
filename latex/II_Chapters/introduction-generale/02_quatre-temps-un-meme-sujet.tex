@@ -1,7 +1,7 @@
 \section{Quatre temps, un même sujet}
 
 Le livre suit la vie d'un travail confié à un agent~: ce qui le précède, son déroulement, sa
-vérification, et ce qu'on en retire pour le suivant. À chaque temps sa question.
+vérification, et ce que l'on en retire pour le suivant. À chaque temps sa question.
 
 \subsection{Préparer (partie~\ref{part:preparer})}
 
@@ -15,9 +15,9 @@ quoi que ce soit.
 
 \emph{Comment faire travailler un agent, puis plusieurs~?} Au
 chapitre~\ref{chap:gestion-agentique}, un agent principal\index{orchestrateur} décompose le
-travail en lots disjoints, délègue chaque lot à un sous-agent\index{sous-agent} autonome, puis
+travail en lots disjoints, délègue chaque lot à un \mot{sousagent}{sous-agent}\index{sous-agent} autonome, puis
 intègre\index{intégrateur unique} et vérifie l'ensemble. Le cas suivi est une
-campagne\index{campagne (d'agents)} réelle~: onze agents, dix-huit tâches, et aucun n'a touché au
+\mot{campagne}{campagne}\index{campagne (d'agents)} réelle~: onze agents, dix-huit tâches, et aucun n'a touché au
 matériel qu'ils pilotaient. Le chapitre~\ref{chap:sessions-couplees} en prolonge un cas limite~:
 des sessions qui s'écrivent directement, hors de tout protocole.
 
@@ -29,15 +29,16 @@ frontières de confiance\index{frontière de confiance} d'une application en con
 et publie son propre périmètre~: « non lu » n'est pas « conforme ». Le
 chapitre~\ref{chap:agent-monitoring} met en regard les jetons facturés et les octets transmis,
 que les tableaux de bord\index{tableau de bord} existants ne rapprochent pas, et s'en sert pour
-arbitrer le compactage de contexte\index{compactage (du contexte)}. Le chapitre~\ref{chap:bancs}
+arbitrer le compactage de \mot{contexte}{contexte}\index{compactage (du contexte)}. Le chapitre~\ref{chap:bancs}
 monte le banc d'essai qui départage deux façons de faire.
 
 \subsection{Améliorer (partie~\ref{part:ameliorer})}
 
 \emph{De quoi l'agent a-t-il vraiment besoin autour de lui~?} Le chapitre~\ref{chap:harnais}
-construit un harnais pièce par pièce, et dit lesquelles retirer. Le chapitre~\ref{chap:rag},
-seul chapitre sans mesure et annoncé comme tel, regarde plus loin~: aider l'agent à retrouver ce
-qu'il ignore dans un corpus.
+construit un \mot{harnais}{harnais} pièce par pièce, et dit lesquelles retirer. Un harnais retient, il n'enferme pas~:
+si le chien tire trop fort, la main lâche. L'étape suivante est donc l'enclos, un espace d'où l'agent ne
+peut pas sortir (\textsection\,\ref{sec:harnais-enclos}). Le chapitre~\ref{chap:rag}
+regarde plus loin~: aider l'agent à retrouver ce qu'il ignore dans un \mot{corpus}{corpus}.
 
 Le dernier temps ramène au premier. Un défaut trouvé en vérifiant devient une règle, un essai ou
 un outil, et le travail suivant part d'un terrain mieux préparé.

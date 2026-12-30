@@ -7,13 +7,13 @@
 
 Tous les projets prennent la même forme, celle de l'extrait~\ref{lst:arborescence-commune} par exemple.
 
-\begin{lstlisting}[style=sh, language={}, caption={Une arborescence commune, réduite à l'essentiel. À gauche, le nom, le même partout~; à droite, ce qu'on y trouve.}, label={lst:arborescence-commune}]
-mon-projet/
+\begin{lstlisting}[style=sh, language={}, caption={Une arborescence commune, réduite à l'essentiel. À gauche, le nom, le même partout~; à droite, ce que l'on y trouve.}, label={lst:arborescence-commune}]
+my-project/
     project.json     la fiche : nom, version, commande des essais, niveau
     AGENTS.md        les règles, un seul fichier pour tous les agents
     README.md        à quoi sert le projet, en un écran
-    src/             le code propre au projet
-    lib/             le code reçu d'un noyau commun, jamais modifié ici
+    src/             source : le code propre au projet
+    lib/             library : le code reçu d'un noyau commun, jamais modifié ici
     tools/           les outils du projet
     tests/           les essais, et une seule commande pour les lancer
     docs/            ce qu'une personne lit
@@ -21,6 +21,10 @@ mon-projet/
     private/         les données, que Git ne suit pas
     sandbox/         les scripts d'un jour, datés, et le journal
 \end{lstlisting}
+
+Deux noms sont des abréviations~: \texttt{src}, pour \emph{source}, le code tel qu'on l'écrit~; \texttt{lib}, pour
+\emph{library}, une bibliothèque de fonctions. Dans tout le livre, les noms des extraits de code sont en anglais, comme
+dans un projet que d'autres liront~; les commentaires sont en français.
 
 La liste exacte importe peu. Ce qui compte tient en trois propriétés~: un nom désigne la même
 chose partout, chaque fichier a une seule place possible, et un programme peut le vérifier.
@@ -40,9 +44,16 @@ chose partout, chaque fichier a une seule place possible, et un programme peut l
 \end{enumerate}
 \end{avertissement}
 
-La fiche porte aussi un \emph{niveau}, qui dit jusqu'où le projet suit le standard. Sans lui,
+La \mot{ficheprojet}{fiche} porte aussi un \emph{niveau}, qui dit jusqu'où le projet suit le standard. Sans lui,
 la règle « tous pareils » est fausse dès le premier jour~: les projets existants ne changent
-pas tous ensemble.
+pas tous ensemble. Quatre niveaux suffisent~:
+\begin{description}
+    \item[Niveau 0.] Le projet n'a pas bougé.
+    \item[Niveau 1.] La façade suit le standard~: fiche, règles, documentation, outils. Le code n'est pas touché.
+    \item[Niveau 2.] Le code et les données sont à leur place. Ce déplacement attend la version suivante de l'application.
+    \item[Niveau 3.] L'historique est rangé aussi~; ce niveau est facultatif.
+\end{description}
+Un code en service n'est donc jamais déplacé pour une simple question de rangement.
 
 \begin{methode}
 \methodetag{decoupage}{Amener des projets existants au standard}
@@ -51,23 +62,13 @@ pas tous ensemble.
     \item \textbf{Apprendre aux outils les deux formes}, l'ancienne et la nouvelle. Ils
     choisissent d'après le niveau inscrit dans la fiche.
     \item \textbf{Déplacer un projet à la fois}, en commençant par le moins utilisé. Le
-    déplacement et ses réparations tiennent dans un seul commit, qui s'annule d'un geste.
+    déplacement et ses réparations tiennent dans un seul \mot{commit}{commit}, qui s'annule d'un geste.
     \item \textbf{Prouver que rien n'a changé}~: mêmes essais, même programme construit, avant
     et après.
     \item \textbf{Retirer l'ancienne forme} des outils quand le dernier projet est passé.
 \end{enumerate}
 Un projet ne change jamais de forme en passant, au milieu d'un autre travail.
 \end{methode}
-
-\begin{exemple}
-\exempletag{identite}{Dix-sept projets, quatre niveaux}
-\label{box:6c93e1a7f08d}
-Un atelier de dix-sept projets a gelé son standard en 2026.12~: quarante-deux règles, chacune
-avec son contrôle. Le niveau~0 est celui d'un projet qui n'a pas bougé. Le niveau~1 règle la
-façade~: fiche, règles, documentation, outils. Le niveau~2 déplace le code et les données, et
-n'arrive qu'avec la version suivante de l'application. Le niveau~3, facultatif, range
-l'historique. Le code en service n'a donc pas été touché pour une question de rangement.
-\end{exemple}
 
 Déplacer un dossier casse tout ce qui citait son nom. L'inventaire à faire avant est décrit à
 la méthode~\ref{box:67fbdd4712cb}~; le choix des noms, à la même annexe.

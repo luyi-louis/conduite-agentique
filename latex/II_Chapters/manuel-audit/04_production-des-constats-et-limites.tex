@@ -1,11 +1,11 @@
-\section{Production des constats et limites}
+\section{Production des constats}
 
 \subsection{Étape 7 -- Produire les constats}
 
 \begin{methode}
 \methodetag{identite}{Trois niveaux de constat, pas une seule faille}
 \label{box:edf6b1ea55f7}
-Le rapport d'architecture doit séparer trois niveaux\index{niveaux de constat}, selon que le constat
+Le rapport d'architecture doit séparer trois niveaux\index{niveaux de constat}, selon que le \mot{constat}{constat}
 porte sur ce qui :
 
 \begin{itemize}
@@ -142,7 +142,7 @@ contenir au minimum :
     l'étape, avant de savoir comment le code sera écrit ;
     \item \textbf{Avocat du diable.}\index{avocat du diable} Trois manières plausibles dont la solution
     pourrait être fausse ;
-    \item \textbf{Preuves de falsification.} Tests, sondes ou lectures qui
+    \item \textbf{Preuves de falsification.} Tests, \mot{sonde}{sondes} ou lectures qui
     échouent si l'une de ces fausses solutions passe ;
     \item \textbf{Coût de complexité.} Champs, vocabulaires, états ou scripts
     ajoutés pour obtenir le gain ;
@@ -152,13 +152,12 @@ contenir au minimum :
 
 \paragraph{Application à la navette Codex--Claude Code.}
 
-Le cas d'étude de cette étape est la navette consignée dans
-\nolinkurl{records/book-sources/navette-codex-ClaudeCode.md}. Elle a produit plusieurs
+Le cas d'étude de cette étape est une navette entre Codex et Claude Code, conservée en entier. Elle a produit plusieurs
 garde-fous utiles :
 
 \begin{itemize}
     \item un désaccord lexical a été reformulé en défaut de contrat :
-    \emph{constat hors sujet mal typé pour un consommateur} ;
+    \emph{constat hors sujet mal typé pour le programme qui le lit} ;
     \item les réserves écrites dans \texttt{remediation} et \texttt{limitations}
     ont été jugées insuffisantes si \texttt{level} reste \texttt{warn} ;
     \item chaque nouveau vocabulaire a dû avoir une table publiée, une garde à
@@ -208,7 +207,7 @@ lève aucun \texttt{[BLOQUANT]} : il propose, et l'autre partie tranche.
 \begin{methode}
 \methodetag{verification}{Suivre une sonde par Git, ou l'assumer jetable}
 \label{box:ac592b5ef1e2}
-Une sonde de bac à sable (en anglais \emph{sandbox}, le mot
+Une sonde de \mot{bacasable}{bac à sable} (en anglais \emph{sandbox}, le mot
 courant)\index{sonde de bac à sable}\index{sandbox|see{bac à sable}} naît dans le bac à sable,
 \texttt{sandbox/}, que Git ignore dans un dépôt relié à un distant (\textsection\,\ref{sec:sandbox}).
 Elle mérite d'être suivie par Git dès qu'elle remplit l'une de
@@ -221,7 +220,7 @@ refermée. Elle est alors promue hors du bac à sable jetable --- en test de la
 suite, ou dans l'outillage durable d'une application,
 \texttt{sandbox-tooling/} ---, et l'original y reste, intact.
 
-Une sonde reste un artefact temporaire, à ne pas verser au dépôt, quand elle
+Une sonde reste un fichier temporaire, à ne pas verser au dépôt, quand elle
 répond à une question locale et non reproductible : un état de fichier qui ne
 se recrée pas facilement, une exploration ponctuelle avant de savoir où
 regarder, un essai jetable exécuté sur une copie avant d'appliquer une
@@ -257,22 +256,22 @@ l'action qu'elle conditionne, jamais la suivre.
 \regletag{perimetre}{Essai sur copie avant application}
 \label{box:20c5e92dbe57}
 Une correction dont l'effet n'est pas certain se teste d'abord sur une copie\index{essai sur copie} du
-fichier réel, jamais sur l'original directement. L'opérateur en a fait
-l'expérience directement dans ce cas d'étude : une sonde censée mesurer un
-comportement a été défaite par le fait que le fichier qu'elle observait était en
-cours d'édition au moment de la mesure -- elle mesurait une modification en
-vol, pas le comportement qu'elle croyait isoler.
-
-Encore faut-il que la copie isole\index{isolement d'une copie} : un outil qui
+fichier réel, jamais sur l'original directement. Encore faut-il que la copie isole\index{isolement d'une copie} : un outil qui
 cherche par son nom un dossier de traces ou de configuration, en remontant
-l'arborescence, écrit dans l'original depuis une copie rangée dessous --- dans
-un cas réel, plus de deux cents lignes de journal et une trentaine de
-fichiers. La copie se range donc hors
+l'arborescence, écrit dans l'original depuis une copie rangée dessous. La copie se range donc hors
 de tout dossier dont l'outil interprète le nom, l'essai porte un témoin
-« original inchangé » (empreintes avant et après), et un réglage propre à la
+« original inchangé » (\mot{empreinte}{empreintes} avant et après), et un réglage propre à la
 copie se déclare : il peut faire réussir l'essai là où l'original échouerait.
 
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{perimetre}{Deux essais qui n'étaient pas isolés}
+\label{box:a979cfd22d0c}
+Une sonde mesure le comportement d'un fichier que quelqu'un est en train de modifier~: elle mesure la retouche en
+cours, pas le comportement. Un autre essai tourne bien sur une copie, mais rangée sous l'original~; l'outil remonte
+les dossiers, trouve celui des traces, et y écrit plus de deux cents lignes et une trentaine de fichiers.
+\end{exemple}
 
 \begin{methode}
 \methodetag{perimetre}{Rejouer sans modifier~: l'arbre détaché}
@@ -280,22 +279,23 @@ copie se déclare : il peut faire réussir l'essai là où l'original échouerai
 La règle précédente vaut pour les \emph{corrections}. Son pendant manque pour
 les \emph{mesures} : que faire lorsque l'audit doit \textbf{exécuter} des
 scripts suivis par le gestionnaire de versions, que ces scripts écrivent leurs
-artefacts à côté de leur propre fichier, et que la cible ne doit pas bouger
+résultats à côté de leur propre fichier, et que la cible ne doit pas bouger
 d'un octet ?
 
 La réponse est mécanique : un \textbf{arbre de travail détaché}\index{arbre de travail détaché} sur la
 révision auditée (\texttt{git worktree -{}-detach <révision>}). Les scripts
 suivis y sont rejouables sans qu'une ligne de la cible change, et l'arbre
-fournit en prime la \emph{base} à laquelle comparer un comportement.
-Deux affirmations tenues pour non mesurables dans une campagne réelle le sont
-devenues par ce seul geste --- l'obstacle n'était pas dans le sujet, il était
-dans une prémisse tacite du plan.
-
-Son prix se déclare, comme celui de tout instrument : ici quelque
-1\,600 fichiers et 130~Mo par arbre, dont trois ont dû être supprimés en fin
-de campagne sur un disque qui n'avait plus qu'environ 1~\% d'espace libre. Un instrument qui consomme une ressource
+fournit en prime la \emph{base} à laquelle comparer un comportement. Son prix se déclare, comme celui de tout instrument. Un instrument qui consomme une ressource
 partagée entre au budget de la campagne, pas dans ses à-côtés.
 \end{methode}
+
+\begin{exemple}
+\exempletag{perimetre}{Ce que l'arbre rend possible, et ce qu'il coûte}
+\label{box:2205187a4ecc}
+Un plan d'audit tient deux affirmations pour impossibles à mesurer, parce que la cible ne doit pas changer. Un arbre
+détaché suffit à les mesurer~: l'obstacle était dans le plan, pas dans le sujet. Chaque arbre pèse plus de cent
+mégaoctets. En fin de campagne, il a fallu en supprimer trois, sur un disque presque plein.
+\end{exemple}
 
 \begin{exemple}
 \exempletag{verification}{Deux échecs bruyants, trois silencieux}
@@ -308,8 +308,7 @@ renvoient un résultat qui a l'air normal, à un rang inconnu, ou une valeur
 brute non traduite. Le sixième reste correct. Le classement compte plus que le
 total : les échecs bruyants se corrigent au premier essai, les échecs
 silencieux produisent un rapport faux qui a l'air valide. Le détail des six
-points figure dans \nolinkurl{records/book-sources/navette-codex-ClaudeCode.md}, autour de la
-ligne 795.
+points est dans la navette, qui n'est pas publiée.
 \end{exemple}
 
 
@@ -327,6 +326,6 @@ remettre à l'étape suivante. Avec deux témoins négatifs pris dans le même c
 pas après.
 \end{exemple}
 
-Le coût de complexité mesuré et le consommateur froid du rapport JSON, deux
+Le coût de complexité mesuré et le lecteur froid du rapport JSON, deux
 points laissés ouverts par le squelette de protocole ci-dessus, sont développés
 en annexe, \S\ref{sec:annexe-anti-consensus}.

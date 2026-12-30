@@ -64,7 +64,7 @@ Et un agent l'a très probablement déjà rencontré.
 
 Il a pourtant été écarté comme format principal, pour une raison qui tient en
 une phrase : \textbf{le périmètre n'y a pas de place}. Il finirait dans
-\nolinkurl{run.properties}, un sac que tout consommateur est en droit d'ignorer.
+\nolinkurl{run.properties}, un sac que tout lecteur est en droit d'ignorer.
 Importer notre rapport dans une interface de \emph{code scanning} afficherait
 « 6~alertes » sans la moindre trace du fait que $97{,}5$~\% du fichier n'a pas
 été lu ligne à ligne. Le format réintroduirait exactement la faille que toute
@@ -87,7 +87,7 @@ disait vrai et se lisait faux.
     être citée telle quelle. Le nom du champ rend l'omission visiblement fautive
     plutôt que simplement possible.
     \item \textbf{\texttt{rule} est l'identité} ; la phrase française devient de
-    la présentation. Un consommateur branche sur \nolinkurl{security.eval}, jamais
+    la présentation. Un programme se fonde sur \nolinkurl{security.eval}, jamais
     sur une traduction.
     \item \textbf{Les occurrences sont groupées} sous \texttt{sites}, avec un
     \texttt{count} qui reste exact même quand le budget d'affichage en masque.
@@ -117,9 +117,9 @@ L'extrait~\ref{lst:un-constat} montre un constat complet.
 {
   "rule": "security.escape-partial-in-attribute",
   "section": "security", "level": "warn", "count": 1,
-  "message": "Échappement partiel utilisé en contexte d'attribut.",
-  "remediation": "Un guillemet dans la valeur ferme l'attribut et ouvre
-                  l'injection. Corriger la fonction d'échappement, pas l'appel.",
+  "message": "Partial escaping used in an attribute.",
+  "remediation": "A quotation mark in the value closes the attribute and opens
+                  the way to injection. Correct the escaping function, not the call.",
   "sites": [ { "line": 1753, "evidence": "..." } ]
 }
 \end{lstlisting}
@@ -175,7 +175,7 @@ contre-intuitive : un bon marqueur écarté à tort ne fait que réduire un comp
 d'identifiants ; un marqueur banal retenu à tort déclare une famille applicable
 sur des fichiers qu'elle ne concerne pas, et ramène la dette hors sujet. La
 dérogation négative mérite plus de méfiance que la positive --- c'est celle
-qu'on oublie.
+que l'on oublie.
 \end{avertissement}
 
 \begin{avertissement}
@@ -250,7 +250,7 @@ nom qui dit \texttt{bytes} et un rendu qui imprime « o » : sur un fichier
 français, chaque accent valait un octet de moins qu'annoncé.
 
 Le défaut n'est pas que le nombre était faux. C'est que \textbf{le même nom
-portait une autre grandeur} : un consommateur qui comparait ces tailles à
+portait une autre grandeur} : un programme qui comparait ces tailles à
 \texttt{st\_size} obtenait un écart qu'aucune clé n'expliquait. Une seule
 fonction les produit désormais toutes, et un test exige que
 \nolinkurl{scope.bytes_total} et \nolinkurl{metrics.structure.bytes} coïncident.
@@ -333,7 +333,7 @@ aurait rendu \texttt{ok} sur la même absence de preuve.
 \regletag{verification}{Le troisième état d'une promesse : invérifiable}
 \label{box:65bb40b863ac}
 \texttt{error} sans preuve et \texttt{ok} sans preuve sont deux erreurs
-symétriques : une promesse qu'on ne peut ni confirmer ni contredire se déclare
+symétriques : une promesse que l'on ne peut ni confirmer ni contredire se déclare
 telle quelle. Une promesse a donc trois états, mesurés sur trois gabarits qui
 ne diffèrent que par ce qui porte l'URL distante : \emph{rompue} (un chargement
 distant est observé), \emph{invérifiable} (un littéral distant, ni confirmé ni
@@ -345,7 +345,7 @@ qui manque, quel que soit l'âge de la donnée.
 
 \subsection{Les vocabulaires publiés}
 
-Un consommateur froid ne doit rien deviner. Les tables par lesquelles le document
+Un lecteur froid ne doit rien deviner. Les tables par lesquelles le document
 se décrit voyagent donc dans le document lui-même, avec leur glose. Elles sont
 énumérées dans \lstinline|runner.VOCABULAIRES|, et un cas de test exige que ce
 tableau les nomme toutes : il en listait quatre quand le document en publiait
@@ -376,7 +376,7 @@ sans l'écrire en dur. \\
 \nolinkurl{limitation_kinds} &
 Les trois questions du tableau~\ref{tab:trois-aveux}. \\
 \nolinkurl{format_policy} &
-Ce qu'un lecteur doit faire d'un majeur qu'il ne connaît pas : refuser de
+Ce qu'un lecteur doit faire d'une version dont il ne connaît pas le numéro majeur : refuser de
 classer, plutôt qu'interpréter une valeur dont le sens a changé. \\
 \bottomrule
 \end{tabular}
@@ -384,25 +384,25 @@ classer, plutôt qu'interpréter une valeur dont le sens a changé. \\
 \label{tab:vocabulaires}
 \end{table}
 
-Le numéro de format suit une règle stricte : \textbf{le majeur change le sens de
-valeurs existantes}, il n'ajoute pas seulement des clés. Une clé qui s'ajoute est
-un mineur, même utile ; une clé dont la valeur change de grandeur ou d'étendue
-est un majeur, même si le nombre reste plausible. C'est ce qui a fait passer le
+Le numéro de format s'écrit en deux nombres, comme 8.1~: le \textbf{numéro majeur}, puis le \textbf{numéro
+mineur}. Une règle stricte dit lequel change. \textbf{Le numéro majeur change quand des valeurs existantes changent
+de sens.} Une clé qui s'ajoute ne change que le numéro mineur, même utile~; une clé dont la valeur change de
+grandeur ou d'étendue change le numéro majeur, même si le nombre reste plausible. C'est ce qui a fait passer le
 contrat en 7.0 (les tailles changent d'unité) puis en 8.0
 (\nolinkurl{promesse_offline} change de substrat \emph{et} de lexique).
 
 \begin{avertissement}
 \regletag{identite}{Les trois garde-fous du versionnement}
 \label{box:5737ddbe6091}
-La règle mineur/majeur ne se tient pas toute seule ; trois garde-fous
-l'accompagnent. \emph{L'asymétrie tranche les cas douteux} : le coût d'un
-majeur de trop est un lecteur strict qui s'arrête une fois ; celui d'un mineur
-de trop est un lecteur qui change ses chiffres sans le savoir. \emph{La règle
-s'applique contre soi} : une règle de version qu'on n'applique qu'à son propre
-avantage ne protège personne --- l'auteur du contrat s'était convaincu d'un
-mineur, avant de relire sa propre règle et de payer le majeur. \emph{Le numéro
+Cette règle ne se tient pas toute seule ; trois garde-fous
+l'accompagnent. \emph{L'asymétrie tranche les cas douteux} : un numéro majeur
+changé pour rien arrête une fois un lecteur strict ; un numéro mineur changé à sa place laisse un lecteur
+changer ses chiffres sans le savoir. \emph{La règle
+s'applique contre soi} : une règle de version que l'on n'applique qu'à son propre
+avantage ne protège personne --- l'auteur du contrat s'était convaincu que le numéro
+mineur suffisait, avant de relire sa propre règle. \emph{Le numéro
 n'annonce pas un contrat absent} : un numéro de version qui annonce un contrat
-absent est plus trompeur qu'un numéro qui n'a pas bougé --- le majeur attend
+absent est plus trompeur qu'un numéro qui n'a pas bougé --- le numéro majeur attend
 que la clé qu'il promet existe.
 \end{avertissement}
 
@@ -412,7 +412,7 @@ que la clé qu'il promet existe.
 Un vocabulaire déclaré doit être peuplé, et toute valeur citée
 doit exister dans sa table. Les deux sont vérifiés \textbf{à l'import}, et non
 dans un test : un contrat incohérent ne doit pas produire un rapport plausible en
-attendant qu'on pense à lancer la suite.
+attendant que l'on pense à lancer la suite.
 \end{avertissement}
 
 La garde à l'import est la conséquence d'une règle amont, que la navette a payée
@@ -450,11 +450,11 @@ les tables du module, pas sur l'entrée.
 \begin{avertissement}
 \regletag{identite}{Sévère sur son propre vocabulaire, tolérant sur le document reçu}
 \label{box:19badf9f2ea5}
-Les gardes à l'import ne valent que pour le vocabulaire qu'on possède. Un
+Les gardes à l'import ne valent que pour le vocabulaire que l'on possède. Un
 rapport venu d'un producteur plus récent doit rester lisible : un niveau
 inconnu s'y affiche tel quel plutôt que sous un libellé inventé. L'asymétrie
 n'est pas une incohérence, à condition d'être écrite --- refuser son propre
-vocabulaire incohérent, afficher sans l'interpréter celui qu'on ne connaît
+vocabulaire incohérent, afficher sans l'interpréter celui que l'on ne connaît
 pas.
 \end{avertissement}
 
@@ -522,7 +522,7 @@ Les six écritures \lstinline|innerHTML| « d'une valeur construite ailleurs »
 étaient six constats ; elles sont un défaut, présent à six endroits, avec une
 seule remédiation. C'est la même information, mais c'est une autre tâche.
 
-Le volume a plus que doublé depuis la v1, et il faut dire ce qu'on achète avec :
+Le volume a plus que doublé depuis la v1, et il faut dire ce que l'on achète avec :
 les réserves, les vocabulaires et les gloses. Un rapport qui pèse le double
 parce qu'il transporte de quoi être lu sans son auteur est un bon échange ; un
 rapport qui pèse le double parce qu'il répète ses phrases n'en est pas un. C'est
@@ -532,9 +532,7 @@ la raison pour laquelle \texttt{not\_proven} ne cite que des identifiants.
 \regletag{verification}{Sonder les chiffres cités en prose}
 \label{box:8de9b1a2291b}
 Un chiffre cité dans une prose ne se relit pas : il reste
-plausible longtemps après être devenu faux. Ceux de ce manuel sont confrontés au
-code par une sonde --- \nolinkurl{sandbox-disposable/2026-08-25_ce-que-le-manuel-affirme.py}
----, reprise par les cas \texttt{ChiffresCitesDansLaProse} de
+plausible longtemps après être devenu faux. Ceux de ce manuel sont confrontés au code par une sonde, reprise par les cas \texttt{ChiffresCitesDansLaProse} de
 \texttt{tests/test\_audit.py}, qui font échouer la suite dès qu'une
 affirmation ne tient plus. Cette annexe a
 annoncé « quatre décisions » au-dessus d'une liste qui en comptait huit, et

@@ -1,0 +1,68 @@
+\section{Quand le harnais ne suffit plus~: l'enclos}
+\label{sec:harnais-enclos}
+\index{enclos}
+\index{conteneur}
+\index{machine virtuelle}
+
+Un harnais retient, il n'enferme pas. Si le chien tire trop fort, la main lâche, et le harnais part avec lui. De même, un
+agent lancé « dans un dossier » n'y est pas enfermé~: rien ne l'empêche d'aller lire à côté. C'est souvent une bonne chose. Mais
+le même pas de côté mène aussi au dossier d'un client ou à un mot de passe enregistré.
+
+\begin{exemple}
+\exempletag{securite}{Le système de tickets du voisin}
+\label{box:6e1fb70a29d4}
+\textbf{Cas possible.} On demande à un agent~: « mets en place un système de tickets », sans rien de plus. Il parcourt les autres
+projets, en trouve un qui marche, et le reprend. Une personne ferait pareil. Dans un second projet, la même phrase le mène à un
+dossier de contrats, rangé à côté du code. Les deux fois, l'agent a fait son travail. Ce qui change, c'est ce que l'on avait laissé à
+sa portée.
+\end{exemple}
+
+L'étape suivante ne surveille donc plus les gestes de l'agent. Elle choisit l'endroit où ils ont lieu~: un enclos, hors duquel le
+reste de la machine n'existe pas pour lui. Le tableau~\ref{tab:enclos} en donne quatre, du plus ouvert au plus fermé.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.21\linewidth}@{}}
+\toprule
+\textbf{L'enclos} & \textbf{Ce qu'il enferme} & \textbf{Par où l'on sort} & \textbf{Suffit pour} \\
+\midrule
+1. Un dossier de travail & rien~: c'est une convention & par n'importe quelle commande & explorer, une personne à côté \\
+2. Le mode confiné de l'agent & les commandes qu'il lance~: elles n'écrivent que dans le dossier, et le réseau est filtré & la lecture du
+reste du disque, le plus souvent permise~; les outils qui ne passent pas par une commande & le travail courant, surveillé \\
+3. Un conteneur (Docker, par exemple) & le programme entier, ses fichiers, son réseau & un dossier partagé de trop~; une faille du
+système, commun avec la machine & une longue tâche, sans personne à côté \\
+4. Une machine virtuelle & un ordinateur entier, avec son propre système & ce que l'on a partagé avec elle & un contenu dont on se méfie, une
+donnée qui ne doit pas sortir \\
+\bottomrule
+\end{tabularx}
+\caption{Quatre enclos, du plus ouvert au plus fermé.}
+\label{tab:enclos}
+\end{table}
+
+La documentation de Claude Code va dans ce sens. Le mode confiné seul ne lui suffit pas pour laisser l'agent travailler sans
+surveillance~: elle demande que le programme entier soit enfermé, dans un \mot{conteneur}{conteneur} par exemple, et donne la \mot{machinevirtuelle}{machine virtuelle} pour la
+séparation la plus forte~\cite{claudecode2026sandbox}.
+
+Fermer ne veut pas dire aveugler. Ce qui est utile au-dehors s'apporte dans l'enclos.
+
+\begin{methode}
+\methodetag{securite}{Enfermer sans aveugler}
+\label{box:b83c05e6d1f7}
+\begin{enumerate}
+    \item \textbf{Le projet} y entre en lecture et en écriture~: une copie de travail, pas l'original.
+    \item \textbf{Les projets qui servent de modèle} y entrent en lecture seule. L'agent s'en inspire, sans pouvoir les modifier.
+    \item \textbf{Les données sensibles et les mots de passe} n'y entrent pas. Absents, plutôt qu'interdits.
+    \item \textbf{Le réseau} est fermé, puis ouvert adresse par adresse.
+    \item \textbf{Ce qui manque se demande.} L'agent s'arrête et le dit~; une personne ajoute le dossier, ou refuse.
+    \item \textbf{On essaie d'en sortir} soi-même avant la première vraie tâche (méthode~\ref{box:e8a2140b6fd3}).
+\end{enumerate}
+\end{methode}
+
+L'enclos a un prix~: il faut le préparer, y installer les outils, le tenir à jour. Il a aussi ses failles
+(attention~\ref{box:b2f6703ad8ce}). On le choisit d'après ce que coûterait une sortie, pas d'après la difficulté de la tâche.
+
+\emph{À l'essai.} Nos sessions travaillent encore dans un simple dossier, avec un harnais. Reste à refaire une même tâche dans un
+conteneur, et à compter le temps de préparation, les demandes d'accès et les tâches qui échouent faute d'un fichier.
+

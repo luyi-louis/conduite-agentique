@@ -1,10 +1,13 @@
-\section{Quand compacter le contexte~?}
+\section{Quand compacter le contexte~?\etoilemath}
 \label{sec:compact}
+
+\definition{compactage}
+
 
 La mesure réseau rend concrète une question jusque-là traitée par règle du
 pouce : faut-il compacter\index{compactage (du contexte)} tôt pour limiter le trafic, ou tard pour préserver le
 contexte de travail~? Soit $C_0$ le contexte juste après compactage, $g$ la
-croissance médiane par tour, $b$ le nombre d'octets émis par jeton d'entrée et
+croissance \mot{mediane}{médiane} par tour, $b$ le nombre d'octets émis par jeton d'entrée et
 $n$ le nombre de tours avant le compactage suivant. Le trafic moyen par tour
 est modélisé par
 
@@ -16,6 +19,15 @@ T(n) = b\left[
 n^\star = \sqrt{\frac{2 C_0}{g}}.
 \end{equation}
 
+\begin{anecdote}
+\anecdotetag{La même racine carrée, en 1974}
+Un long calcul s'enregistre de temps en temps, pour ne pas tout perdre à la prochaine panne. Trop souvent, il ne fait
+plus que s'enregistrer~; trop rarement, une panne lui coûte des heures. En 1974, John Young trouve le bon intervalle~:
+$\sqrt{2\,T_s T_p}$, où $T_s$ est la durée d'une sauvegarde et $T_p$ le temps moyen entre deux
+pannes~\cite{young1974}. C'est la racine carrée ci-dessus, et le même raisonnement~: répartir un coût fixe, sans
+laisser grossir ce qui s'accumule.
+\end{anecdote}
+
 Sur les mesures disponibles, \texttt{advise} observe une croissance médiane de
 $1\,257$ jetons par tour et $1{,}45$ octet par jeton. Le minimum mathématique
 tombe vers $39\,000$ jetons, soit un compactage tous les sept tours environ :
@@ -23,4 +35,18 @@ c'est une borne, pas une consigne, car le modèle ne compte pas le travail perdu
 après une perte de contexte. La conclusion utile est que le trafic est presque
 proportionnel au seuil ; le bon moment est une frontière de tâche, pas un nombre
 magique.
+
+Le modèle ignore surtout ce que le compactage efface, et les études du tableau~\ref{tab:jetons-etudes} montrent que c'est
+beaucoup.
+
+\begin{avertissement}
+\regletag{communication}{Compacter sans perdre les consignes}
+\label{box:90d3e6fa1c72}
+\begin{enumerate}
+    \item Une consigne durable s'écrit dans un fichier que l'agent relit, jamais seulement dans la conversation.
+    \item Alléger d'abord les anciennes sorties d'outils~; résumer ensuite, s'il le faut.
+    \item Avant de compacter, écrire l'objectif, l'état, les décisions, les interdits et la prochaine action.
+    \item Après, relire ce fichier avant tout geste qui ne se défait pas.
+\end{enumerate}
+\end{avertissement}
 

@@ -12,5 +12,5 @@
   \node[soi]    (d) at (9.9,0)  {\textbf{Un défaut vu}\\une règle à soi, aux endroits prévus};
   \node[mesure] (e) at (13.2,0) {\textbf{Le banc}\\sans le cadre, avec, avec ses règles};
   \draw[fleche] (a) -- (b); \draw[fleche] (b) -- (c); \draw[fleche] (c) -- (d); \draw[fleche] (d) -- (e);
-  \draw[fleche, dashed] (e.south) -- ++(0,-0.6) -| node[pos=0.25, below]{fonction suivante} (c.south);
+  \draw[fleche, dashed, coude] (e.south) -- ++(0,-0.6) -| node[pos=0.25, below]{fonction suivante} (c.south);
 \end{tikzpicture}

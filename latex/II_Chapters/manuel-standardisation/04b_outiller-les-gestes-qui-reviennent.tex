@@ -3,30 +3,31 @@
 \index{outil commun}
 \index{dette d'inférence}
 
-Un noyau commun rassemble du code. Les gestes de l'agent se rassemblent de même. Le bac à sable, où
+Un \mot{noyaucommun}{noyau commun} rassemble du code. Les gestes de l'agent se rassemblent de même. Le bac à sable, où
 chaque intervention laisse sa trace, garde aussi, sans le vouloir, la preuve d'un gaspillage.
 Chaque agent qui ouvre un projet repaie la même compréhension~: il redécouvre
 comment tenir le journal, comment sauvegarder un fichier avant de le toucher,
 comment lancer les essais, ce qui est interdit --- puis il l'écrit de nouveau,
-à sa façon, dans un script de plus. C'est la \emph{dette d'inférence}~: un
-geste refait par le raisonnement au lieu d'être appelé. Sur le poste de
-l'atelier, en 2026.11, 3~\% seulement des 473~scripts qui écrivaient un
-journal réutilisaient une aide commune~; le soir du 2026.11.06, six scripts de
-trace ont encore été écrits à la main en une heure. Chacun était juste, aucun
-n'était le même, et aucun n'avait été mis à l'épreuve.
+à sa façon, dans un script de plus.
+
+\definition{detteinference}
+
+Elle se mesure. Sur un poste de travail, 3~\% seulement des scripts qui écrivaient un journal réutilisaient une aide
+commune~; en une heure, six scripts de trace ont encore été écrits à la main. Chacun était juste, aucun n'était le même,
+et aucun n'avait été mis à l'épreuve.
 
 \begin{avertissement}
 \regletag{verification}{Ce qui revient monte d'un cran}
 \label{box:5d0a71c3e902}
 Un geste qui revient, qui a été vérifié et qui ne bouge plus quitte le
 raisonnement de l'agent et devient, selon le cas, une \textbf{procédure}
-écrite, un \textbf{test}, un \textbf{hook} (pour une règle obligatoire, que
+écrite, un \textbf{test}, un \textbf{crochet} (pour une règle obligatoire, que
 l'agent ne doit pas pouvoir oublier) ou un \textbf{outil} (pour un geste
 stable). Le jugement reste à l'agent, et seulement là où il est
 nécessaire~: le texte d'une entrée de journal est le sien~; son ajout, sa
 sauvegarde, ses empreintes et son commit ne le sont plus.
 \begin{itemize}
-    \item \textbf{Vérifié}~: le cas réel a été rejoué au vert.
+    \item \textbf{Vérifié}~: le geste a été rejoué sur un vrai travail, sans erreur.
     \item \textbf{Stable}~: les deux derniers usages réels se sont passés sans
           correction.
     \item Une correction vue deux fois s'examine pour une promotion~; elle ne
@@ -40,33 +41,27 @@ sauvegarde, ses empreintes et son commit ne le sont plus.
 \subsection{Le registre des procédures, source unique}
 \index{registre des procédures}
 
-Pour savoir quoi promouvoir, on lit les bacs à sable eux-mêmes. La
-\emph{distillation} de 2026.11 a parcouru les scripts de tous les projets
-du poste, les a regroupés par famille de gestes, puis en a tiré un registre de
-quatre-vingt-cinq fiches (procédures, règles candidates, anti-patrons), chacune
-avec son niveau visé, ses étapes, sa preuve, sa date, sa condition de retrait
-et le verdict de deux critiques successives. Sur les 483~étapes de procédure
-recensées, les trois quarts peuvent être tenues par un outil, un script ou un
-contrôle mécanique~; le dernier quart reste du jugement. Une feuille de route
-en neuf lots en découle, chacun clos par son journal et son commit~: les
-outils de journal et de trace d'abord, puis la mesure, les gardes, la charge du
-poste, la clôture, le détecteur de récurrence.
+Pour savoir quoi promouvoir, on relit les bacs à sable eux-mêmes.
+
+\definition{distillation}
+
+L'une d'elles a parcouru les scripts de tous les projets d'un poste, les a regroupés par famille de gestes, puis en a tiré
+un registre~: des procédures, des règles candidates, et des \mot{antipatron}{anti-patrons}\index{anti-patron}, ces façons de faire qui
+paraissent bonnes et se révèlent mauvaises. Chaque fiche porte son niveau visé, ses étapes, sa preuve, sa condition de
+retrait et le verdict de deux critiques successives. Sur quelques centaines d'étapes, les trois quarts peuvent être tenues
+par un outil, un script ou un contrôle mécanique~; le dernier quart reste du jugement. L'ordre des travaux en découle~: les
+outils de journal et de trace d'abord, puis la mesure, les gardes, la charge du poste et la clôture.
 
 \begin{methode}
 \methodetag{communication}{Un registre construit, des vues régénérées}
 \label{box:8c41e7a09b5d}
-Le registre est un fichier de données
-(\nolinkurl{agent_monitoring/plan/notes-manuel/distillation-2026-11-06/registre-procedures.json},
-sur le poste Windows),
-construit par un script à partir des résultats exacts des étapes et de leurs
-empreintes. Les documents que l'on lit --- procédures, règles candidates,
-anti-patrons et leurs détecteurs, contrats des outils, boucle et indicateurs ---
-en sont des \emph{vues}, régénérées par le même script~: on ne les édite jamais
-à la main, on corrige la donnée et on reconstruit. Les décisions de
-l'utilisateur y entrent aussi comme des données, copiées mot pour mot avec leur
-date~: un élément qu'une décision met hors périmètre en porte la marque dans le
-registre et dans chaque vue, pour qu'aucun lot ultérieur ne l'installe par
-mégarde.
+\begin{enumerate}
+    \item \textbf{Un seul fichier de données}, au format JSON par exemple, construit par un script~: c'est le registre.
+    \item \textbf{Des vues.} Les documents que l'on lit (procédures, règles candidates, anti-patrons, contrats des outils)
+          sont régénérés par le même script. On ne les modifie jamais à la main~: on corrige la donnée, et on reconstruit.
+    \item \textbf{Les décisions de l'utilisateur} entrent aussi comme des données, mot pour mot. Un élément qu'il a écarté
+          en porte la marque dans le registre et dans chaque vue, pour qu'aucun travail ultérieur ne l'installe par mégarde.
+\end{enumerate}
 \end{methode}
 
 Chaque passage d'un travail stratégique rend deux sorties~: le résultat demandé,
@@ -74,92 +69,85 @@ et ce qui doit changer pour la prochaine fois --- une règle, un outil, un test,
 ou rien, en le disant. Une revue courte, à la première session de la semaine,
 pose quatre questions~: qu'avons-nous redécouvert~? quelle correction s'est
 répétée~? qu'est-ce qui est assez stable pour être promu~? que faut-il
-supprimer~? Le détecteur de récurrence qui la prépare ne propose rien tant que
-sa règle de détection n'atteint pas 70~\% de précision.
+supprimer~?
 
-\subsection{Les outils communs du poste}
+Un programme peut préparer cette revue, en signalant les gestes qui se répètent. Il ne propose rien tant que trop de ses
+propositions sont fausses. Où placer la limite~? Là où ce que rapportent les bonnes propositions égale ce que coûtent les
+mauvaises. Si une bonne fait gagner un temps $G$ et une mauvaise en fait perdre un temps $C$, la part de bonnes doit
+dépasser $C/(C+G)$~: la moitié si les deux se valent, 67~\% si une fausse alerte coûte deux fois ce que rapporte une bonne.
+Le nôtre est réglé à 70~\%. C'est un choix de départ, pas une mesure~: 69 ou 72 feraient aussi bien.
 
-\emph{Les outils décrits ici vivent sur le poste Windows de l'atelier et ne sont pas tous installés
-ailleurs. Les règles, elles, valent partout.}
+\subsection{Les outils communs}
 
-Les outils communs vivent dans un seul dossier,
-\nolinkurl{agent_monitoring/tools/}, que les projets appellent depuis leur
-propre code~; ils ne se recopient pas d'un projet à l'autre. Le
-tableau~\ref{tab:outils-communs} les présente.
+Les outils communs vivent dans un seul dossier, que les projets appellent depuis leur propre code~; ils ne se recopient pas
+d'un projet à l'autre. Le tableau~\ref{tab:outils-communs} présente les cinq outils d'un atelier, désignés par leur rôle.
 
 \begin{table}[htbp]
 \centering
 \small
 \lignesalternees
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}X@{}}
 \toprule
-\textbf{Outil} & \textbf{Ce qu'il tient} \\
+\textbf{Outil} & \textbf{Ce qu'il fait} \\
 \midrule
-\nolinkurl{porte_charge_v1.py} & La porte de charge du poste~: une place pour
-une course lourde, deux pour les navigateurs d'essai, une pour la nuit~; refus
-« non fait~: poste occupé » (code~75) après une attente bornée
+La porte de charge & Elle donne une place à une course lourde, deux aux navigateurs d'essai, une à la nuit. Après une
+attente bornée, elle refuse~: « non fait~: poste occupé », avec le code de sortie~75$^{\,a}$
 (\textsection\,\ref{sec:charge-poste}). \\
-\nolinkurl{journal_trace_v1.py} & L'entrée datée du journal et les lignes
-d'index d'un bac à sable, en ajout seul~; la demande de l'utilisateur
-retrouvée dans ses propres messages~; le commit de ce seul texte en un geste. \\
-\nolinkurl{trace_fichiers_v1.py} & La retouche d'un fichier de
-l'utilisateur~: copie et empreinte avant, empreinte après, et ce qui a bougé
-ailleurs pendant l'étape. \\
-\nolinkurl{remplacer_exact_v1.py} & Le remplacement d'un texte connu dans un
-fichier de l'utilisateur~: occurrences comptées, fins de ligne et encodage
-gardés, contrôle inverse, sauvegarde par \nolinkurl{trace_fichiers_v1.py}~;
-jamais de \texttt{sed -i}. \\
-\nolinkurl{rapport_html_v1.py} & Le rapport long à l'utilisateur en page HTML,
-tirée d'une source Markdown, toujours la même pour la même source~; la
-vérification de toute page. \\
+Le journal & Il ajoute l'entrée datée et les lignes d'index, sans toucher au reste~; il retrouve la demande de
+l'utilisateur dans ses propres messages~; il enregistre ce seul texte dans un commit. \\
+La trace de fichiers & Pour chaque fichier de l'utilisateur à retoucher~: copie et empreinte avant, empreinte après, et ce
+qui a bougé ailleurs pendant l'étape. \\
+Le remplacement exact & Il remplace un texte connu dans un fichier de l'utilisateur~: occurrences comptées, fins de ligne et
+codage gardés, contrôle inverse, sauvegarde. Il évite la commande \texttt{sed -i}$^{\,b}$. \\
+Le rapport & Il fait une page HTML d'un rapport long, toujours la même pour la même source, et vérifie toute page. \\
 \bottomrule
 \end{tabularx}
-\caption{Les cinq outils communs du poste.}
+\par\vspace{4pt}
+\begin{minipage}{\textwidth}\footnotesize
+$^{a}$ Un programme qui se termine rend un nombre~: 0 si tout va bien. Par une vieille convention des systèmes Unix, 75 veut
+dire « échec passager, réessayer plus tard »~: l'agent sait qu'il doit attendre, et qu'il n'y a pas de panne à chercher.\\
+$^{b}$ Commande d'Unix qui remplace un texte directement dans un fichier, sans copie. Un motif mal écrit change trop de
+lignes, ou aucune, et rien ne le dit.
+\end{minipage}
+\caption{Les cinq outils communs d'un atelier.}
 \label{tab:outils-communs}
 \end{table}
 
 \begin{avertissement}
 \regletag{communication}{Un outil commun, une notice, une place}
 \label{box:e27b905fd418}
-Un outil commun est un module de la bibliothèque standard de Python, rangé dans
-\nolinkurl{agent_monitoring/tools/} sous un nom versionné (\texttt{\_v1},
-\texttt{\_v2}\ldots) et listé, avec la règle qu'il applique, dans le
-\nolinkurl{README.md} de ce dossier. Son aide (\texttt{-{}-help}) \emph{est} la
-procédure~: quand l'employer, les commandes exactes, ce qu'il refuse, ses codes
-de sortie~; un agent qui ne l'a jamais vu doit pouvoir la suivre sans lire le
-code. Il essaie à blanc par défaut et n'écrit qu'avec \texttt{-{}-apply}. Il ne
-se corrige en place qu'avant son premier livrable~; ensuite, une correction est
-un nouveau fichier, comme tout script du bac à sable. Quand un outil commun
-couvre un geste, l'agent l'appelle au lieu d'écrire son propre script~; un
-écart se justifie au journal.
+\begin{enumerate}
+    \item \textbf{Une place.} Un seul dossier, un nom versionné, une ligne dans la liste des outils avec la règle qu'il
+          applique.
+    \item \textbf{Rien à installer.} Il est écrit dans un langage déjà présent sur chaque poste, sans paquet à ajouter.
+    \item \textbf{Une notice.} Son aide (\texttt{-{}-help}) \emph{est} la procédure~: quand l'employer, les commandes
+          exactes, ce qu'il refuse, ses codes de sortie. Un agent qui ne l'a jamais vu la suit sans lire le code.
+    \item \textbf{Un essai à blanc} par défaut~; il n'écrit que si on le lui demande (\texttt{-{}-apply}).
+    \item \textbf{Une version par correction}, dès son premier livrable~: un nouveau fichier, comme tout script du bac à
+          sable.
+    \item \textbf{Un passage obligé.} Quand il couvre un geste, l'agent l'appelle au lieu d'écrire son propre script~; un
+          écart se justifie au journal.
+\end{enumerate}
 \end{avertissement}
+
+Le langage importe peu. Les nôtres sont en Python parce qu'il est déjà sur tous nos postes, et que la bibliothèque standard
+livrée avec lui suffit~: un outil copié sur un poste neuf y marche aussitôt. Un autre langage convient, à la même condition.
 
 \begin{methode}
 \methodetag{communication}{Tracer une retouche avec les outils communs}
 \label{box:3fa96c2d71b8}
 \begin{enumerate}
-    \item \textbf{Avant}~: déclarer les fichiers à toucher
-          (\nolinkurl{trace_fichiers_v1.py} \texttt{avant}, à blanc puis avec
-          \texttt{-{}-apply}). Chaque fichier est copié dans
-          \nolinkurl{backup/} sous un nom suffixé de l'étape, jamais écrasé,
-          et son empreinte entre au manifeste de l'étape.
-    \item \textbf{Modifier}~: un texte connu par
-          \nolinkurl{remplacer_exact_v1.py} (le nombre d'occurrences
-          attendu, le texte ancien et le nouveau dans deux fichiers), le
-          reste par un script du bac à sable ou à la main.
-    \item \textbf{Après}~: \nolinkurl{trace_fichiers_v1.py} \texttt{apres} relève
-          l'empreinte d'après et liste ce qui a bougé ailleurs dans l'arbre
-          pendant l'étape --- pour information, sans bloquer~: c'est souvent le
-          travail d'une autre session.
-    \item \textbf{Journal}~: l'entrée et la demande de l'utilisateur, chacune
-          dans un fichier~; \nolinkurl{journal_trace_v1.py} à blanc donne un
-          jeton, puis la même commande avec \texttt{-{}-apply -{}-jeton}. Les
-          empreintes du manifeste entrent dans l'entrée sans être recopiées à
-          la main. Dans un dépôt git, \texttt{-{}-commit} committe ce seul
-          texte et les fichiers nommés.
+    \item \textbf{Avant}~: déclarer les fichiers à toucher, à blanc puis pour de bon. La trace copie chaque fichier sous un
+          nom suffixé de l'étape, jamais écrasé, et note son empreinte.
+    \item \textbf{Modifier}~: un texte connu, par le remplacement exact, avec le nombre d'occurrences attendu~; le reste,
+          par un script du bac à sable ou à la main.
+    \item \textbf{Après}~: la trace relève la nouvelle empreinte et liste ce qui a bougé ailleurs pendant l'étape. C'est
+          souvent le travail d'une autre session~: elle informe, sans bloquer.
+    \item \textbf{Journal}~: l'essai à blanc donne un code~; la même commande, avec ce code, écrit l'entrée et la demande de
+          l'utilisateur. Les empreintes y entrent sans être recopiées à la main.
 \end{enumerate}
-Tout ce qui change entre l'essai à blanc et l'écriture (un fichier, la tête du
-dépôt, l'index) change le jeton~: l'écriture est refusée, et l'essai se refait.
+Tout ce qui change entre l'essai à blanc et l'écriture (un fichier, la tête du dépôt, l'index) change le code~: l'écriture
+est refusée, et l'essai se refait.
 \end{methode}
 
 \begin{exemple}
@@ -171,9 +159,8 @@ journal aurait committé le texte des autres sous le nom de la première~; un
 \texttt{git commit -a}, tout leur travail. L'outil de journal construit son
 commit dans un index privé, à partir de la version committée du fichier et de
 son seul ajout, puis ne met à jour, dans l'index partagé, que les chemins qu'il
-a committés. Le 2026.11.07, la clôture du premier lot d'outillage a été
-écrite et committée par l'outil lui-même~: le texte d'une autre session,
-présent dans le même journal, est resté sur le disque, hors du commit.
+a committés. À son premier usage, le texte d'une autre session, présent dans le même
+journal, est resté sur le disque, hors du commit.
 \end{exemple}
 
 \begin{methode}
@@ -188,16 +175,16 @@ entrée mal formée)~; un \textbf{correcteur} corrige chaque constat confirmé o
 le rejette par écrit, puis relance tous les essais jusqu'au vert. Aucun
 livrable n'est produit avant l'attaque. Les essais restent légers (quelques
 secondes, quelques dizaines de mégaoctets, sans navigateur), sur des copies
-jetables effacées au vert. Cas réel~: l'attaque des outils de journal et de
-trace a trouvé dix-neuf faiblesses, dont sept sérieuses~; toutes ont été
-corrigées avant le premier usage réel. Hors de cette classe de risque,
+jetables effacées au vert. Hors de cette classe de risque,
 l'attaque par un second agent est un contrôle lourd et suit la règle de
 proportion (\textsection\,\ref{sec:charge-poste}).
 \end{methode}
 
-Sur le poste Windows, le bac à sable de chaque projet s'appelle \nolinkurl{sandbox/} et
-se versionne avec le travail, sauf \nolinkurl{sandbox/backup/} (git garde déjà
-les versions précédentes) et \nolinkurl{sandbox/work/}~: c'est la règle
-« Traçabilité totale » de ses consignes, du 2026.09.30. Le poste Linux
-a pris le même nom le 2026.12.23.
+\begin{exemple}
+\exempletag{verification}{Justes aux essais, faibles à l'attaque}
+\label{box:f05a3d8c7e19}
+Deux outils tiennent le journal et la trace des fichiers. Leurs essais passent. Un second agent, chargé de les prendre en
+défaut, y trouve de nombreuses faiblesses, dont plus d'un tiers sérieuses. Toutes ont été corrigées avant le premier vrai
+usage~: les essais de celui qui construit ne cherchent que ce à quoi il a pensé.
+\end{exemple}
 

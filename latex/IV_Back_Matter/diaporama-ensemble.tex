@@ -45,7 +45,7 @@ Chapitre~\ref{chap:anonymisation}.}
 \end{itemize}
 Chapitre~\ref{chap:gestion-agentique}.}
 
-\diapofigure{Conduire~: un interdit se tient hors de portée}{fig:interdit}{\begin{itemize}
+\diapofigure{Conduire~: rendre impossible ce qui est interdit}{fig:interdit}{\begin{itemize}
 \item Une consigne s'oublie quand le contexte s'allonge.
 \item Un droit retiré ne s'oublie pas.
 \item Un garde-fou qui n'a jamais refusé n'est pas prouvé.
@@ -57,7 +57,7 @@ Partager les fichiers avant de communiquer. Un message informe, il n'autorise pa
 Chapitre~\ref{chap:sessions-couplees}.}
 
 \diapofigure{Vérifier~: l'audit}{fig:audit-phases}{Les hypothèses métier, les sorties et les frontières de confiance deviennent des
-contrôles qu'on peut rejouer. L'audit publie aussi ce qu'il n'a pas lu~: « non lu » n'est pas « conforme ».
+contrôles que l'on peut rejouer. L'audit publie aussi ce qu'il n'a pas lu~: « non lu » n'est pas « conforme ».
 Chapitre~\ref{chap:audit-code}.}
 
 \diapofigure{Vérifier~: la mesure}{fig:archi}{Jetons facturés et octets transmis, dans la même base, sans droits
@@ -80,15 +80,14 @@ Chapitre~\ref{chap:bancs}.}
 \end{itemize}
 Chapitre~\ref{chap:harnais}.}
 
-\diapofigure{Améliorer~: retrouver ce qu'on ignore}{fig:rag-pipeline}{Un corpus standardisé remplit déjà le contrat d'un RAG. C'est un programme~:
-rien n'est encore mesuré. Un passage retrouvé est une donnée, jamais une instruction. Chapitre~\ref{chap:rag}.}
+\diapofigure{Améliorer~: retrouver ce que l'on ignore}{fig:rag-pipeline}{Un corpus standardisé remplit déjà le contrat d'un RAG. Première mesure~: la langue de la question compte plus que la découpe. Un passage retrouvé est une donnée, jamais une instruction. Chapitre~\ref{chap:rag}.}
 
 \diapo{Dix règles à garder}{\begin{enumerate}
 \item Le programme passe avant l'agent (règle~\ref{box:38f1d8149d21}).
 \item Un ticket se ferme sur une preuve (règle~\ref{box:82e5a0d9c1f4}).
-\item Un interdit qui compte se tient hors de portée de l'agent (règle~\ref{box:9b47e2d0c6a1}).
+\item Ce que l'agent ne doit surtout pas faire, il ne doit pas pouvoir le faire (règle~\ref{box:9b47e2d0c6a1}).
 \item Chaque fichier n'a qu'un auteur à la fois (règle~\ref{box:0169d09e2911}).
-\item Une borne se prouve par ce qui refuse, pas par ce qu'on surveille (règle~\ref{box:6da819d328a4}).
+\item Une borne se prouve par ce qui refuse, pas par ce que l'on surveille (règle~\ref{box:6da819d328a4}).
 \item Trois relances sans progrès~: redécouper, pas insister (règle~\ref{box:7420a9b2a699}).
 \item Une garde de forme ne prouve pas l'effet (règle~\ref{box:441fd1c87661}).
 \item L'oracle s'écrit avant le premier essai (règle~\ref{box:6ab39d0ef172}).
@@ -101,6 +100,6 @@ rien n'est encore mesuré. Un passage retrouvé est une donnée, jamais une inst
 \item \textbf{Le modèle par rôle}~: son gain n'est pas encore chiffré.
 \item \textbf{Trois sessions couplées}~: la configuration n'a pas été observée.
 \item \textbf{Le petit modèle} n'a pas été essayé sur ce poste.
-\item \textbf{Le RAG} n'est ni construit ni mesuré.
+\item \textbf{Le RAG} n'est mesuré que sur un corpus, sans modèle de plongement.
 \end{itemize}
 Chaque chapitre se ferme sur ses limites.}

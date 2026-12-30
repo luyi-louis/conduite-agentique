@@ -29,12 +29,12 @@ brute.
 \subsection{Mesurer les octets sans privilèges}
 \label{sec:ss}
 
-L'approche habituelle pour attribuer du trafic à un processus consiste à
-employer \texttt{nethogs}, ou à instrumenter le noyau via eBPF. Les deux
-exigent les droits administrateur.
+L'approche habituelle pour attribuer du trafic à un \mot{processus}{processus} consiste à
+employer \texttt{nethogs}~\cite{nethogs2026}, ou à instrumenter le noyau via eBPF. Les deux
+exigent les droits administrateur, ou des permissions que seul l'administrateur accorde.
 
-Or le noyau Linux\index{noyau Linux} tient déjà, pour chaque connexion TCP\index{socket TCP}, un compteur cumulé
-d'octets émis et reçus, et l'utilitaire \texttt{ss}\index{ss (utilitaire)} le restitue à l'utilisateur
+Or le \mot{noyaulinux}{noyau Linux}\index{noyau Linux} tient déjà, pour chaque connexion \mot{tcp}{TCP}\index{socket TCP}, un compteur cumulé
+d'octets émis et reçus, et l'utilitaire \texttt{ss}\index{ss (utilitaire)}~\cite{ss2026} le restitue à l'utilisateur
 propriétaire du processus, sans privilège (extrait~\ref{lst:sortie-ss}) :
 
 \begin{lstlisting}[style=sh, label={lst:sortie-ss}, caption={Sortie de \texttt{ss -tinp}, extrait réel ; adresses, port et numéro de processus remplacés.}]
@@ -57,7 +57,7 @@ $T_e = 1$~s et formons la différence entre deux lectures successives :
 \end{equation}
 
 Trois limites suivent directement de cette méthode : une connexion ouverte et
-fermée entre deux sondages échappe à la mesure, la première observation d'une
-socket déjà active n'est pas comptée, et seuls les octets de charge utile TCP
+fermée entre deux \mot{sondage}{sondages} échappe à la mesure, la première observation d'une
+\mot{socket}{socket} déjà active n'est pas comptée, et seuls les octets de charge utile TCP
 sont visibles.
 

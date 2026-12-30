@@ -4,8 +4,8 @@
 Déléguer à des agents ne dispense pas de calibrer \emph{combien} déléguer,
 ni à quel prix pour la vigilance humaine. Un principe simple borne
 l'ensemble~: \textbf{le plafond de délégation\index{plafond de délégation} est le plafond de lecture}
---- on ne délègue pas au-delà de ce qu'on est réellement prêt à relire.
-Confier à un agent un domaine qu'on ne sait pas auditer soi-même n'est pas
+--- on ne délègue pas au-delà de ce que l'on est réellement prêt à relire.
+Confier à un agent un domaine que l'on ne sait pas auditer soi-même n'est pas
 un gain de temps, c'est un transfert de risque non mesuré.
 
 \begin{attention}
@@ -65,8 +65,8 @@ dort.
 Toute contrainte redonnée à un agent plus de deux fois doit cesser d'être
 répétée à l'oral, ou en cours de conversation, et devenir persistante~: un
 fichier d'instructions permanent (\texttt{CLAUDE.md} ou équivalent) qui
-l'exprime une fois pour toutes. Une contrainte qu'on répète est une
-contrainte qu'on a oublié d'écrire.
+l'exprime une fois pour toutes. Une contrainte que l'on répète est une
+contrainte que l'on a oublié d'écrire.
 
 Quand ce fichier résume une source plus longue, chaque point renvoie à
 l'encadré ou à la section d'où il vient, par son titre plutôt que par un
@@ -127,7 +127,7 @@ alors une lecture en silence~: il \textbf{propose des questions de
 cadrage}\index{questions de cadrage}. Il regarde d'abord, en lecture seule,
 ce qui existe, pour que ses questions soient précises~; il les numérote, les
 regroupe par thème et accompagne chacune d'une proposition par défaut, pour
-que «~ok~» soit une réponse. Il ne commence aucun travail qui dépend des
+que « ok » soit une réponse. Il ne commence aucun travail qui dépend des
 réponses. Ces questions portent sur le \emph{quoi}, le \emph{pour quoi} et
 le \emph{pour qui}~; le \emph{comment} reste à l'agent. Une consigne
 d'autonomie qui proscrit les questions vise les choix d'exécution~: elle ne
@@ -137,9 +137,9 @@ dispense pas du cadrage.
 \begin{exemple}
 \exempletag{prompts}{Une recommandation retournée faute de cadrage}
 \label{box:5a17df6bb460}
-À la question «~est-il envisageable de fusionner une
-application d'extraction d'images dans le dépôt d'outils bureautiques~?~»,
-l'agent a lu les deux dépôts et répondu «~faisable, mais déconseillé~». Il
+À la question « est-il envisageable de fusionner une
+application d'extraction d'images dans le dépôt d'outils bureautiques~? »,
+l'agent a lu les deux dépôts et répondu « faisable, mais déconseillé ». Il
 ignorait à quoi devait servir le dépôt. L'utilisateur l'a précisé~: une
 couche de traitement de base de Word et d'Excel, que d'autres applications
 appellent. La recommandation s'est inversée. La demande suivante était plus
@@ -195,14 +195,7 @@ rapporteur est partie prenante lui accorde une neutralité qu'il n'a pas.
 Ce qu'un agent a fait se juge sur l'\textbf{enregistrement de sa session}\index{enregistrement de session}
 --- chaque appel d'outil, avec ses arguments ---, pas sur une capture
 d'écran ni sur ce qu'il déclare de lui-même~: un panneau d'interface cache
-une partie des appels, et le bilan d'un agent dit ce qu'il croit avoir fait.
-Trois cas réels l'ont montré~: une capture d'écran a fait conclure qu'un
-agent n'avait pas cherché dans un dossier, alors que c'était sa deuxième
-action~; le bilan d'un autre disait « utile » quand l'enregistrement montrait
-dix fichiers ouverts avant leur note, contre la consigne reçue~; une navette
-affirmait qu'une sous-tâche avait tenté une commande réseau dont le flux
-enregistré ne portait aucune trace, écart vu seulement après la publication.
-D'où trois gestes. Quand le harnais enregistre les commandes, chaque statut
+une partie des appels, et le bilan d'un agent dit ce qu'il croit avoir fait. D'où trois gestes. Quand le harnais enregistre les commandes, chaque statut
 « vérifié par exécution » d'une navette (\textsection\,\ref{sec:navettes})
 se rapproche d'un événement de l'enregistrement \emph{avant} l'envoi~; sans
 événement correspondant, il retombe à « inféré » --- et ce rapprochement
@@ -215,4 +208,13 @@ est un plancher. Enfin, l'enregistrement s'efface au bout d'une durée que
 règle l'outil~: ce qui devra être prouvé plus tard s'en extrait dans un
 rapport de preuve conservé hors du bac à sable.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Trois jugements démentis par l'enregistrement}
+\label{box:2f2527be9184}
+Une capture d'écran fait conclure qu'un agent n'a pas cherché dans un dossier~: c'était sa deuxième action. Le bilan
+d'un autre dit la consigne « utile »~; l'enregistrement montre dix fichiers ouverts sans elle. Une navette affirme
+qu'une sous-tâche a tenté une commande réseau~; l'enregistrement n'en porte aucune trace, et on ne l'a vu qu'après la
+publication.
+\end{exemple}
 

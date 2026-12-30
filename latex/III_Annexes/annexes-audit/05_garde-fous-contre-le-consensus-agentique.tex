@@ -54,12 +54,12 @@ n'en a pas trouvé après avoir vérifié les invariants pertinents.
 
 \textbf{Règle C.} Une réserve globale ne neutralise pas un défaut local. Si une
 condition change la gravité d'un constat, elle doit apparaître dans le champ qui
-porte cette gravité, ou dans une clé stable que le consommateur lit avant de
+porte cette gravité, ou dans une clé stable que le programme lecteur consulte avant de
 classer.
 
 \textbf{Règle D.} Un vocabulaire ajouté doit être auto-déclaré. Toute valeur
 nouvelle visible dans un rapport doit avoir une table publiée, un test de
-couverture et un comportement défini pour le consommateur qui ne la connaît pas.
+couverture et un comportement défini pour le lecteur qui ne la connaît pas.
 
 \textbf{Règle E.} Une sonde qui imprime un résultat ne suffit pas. Elle doit
 échouer si la propriété annoncée n'est pas observée ; sinon elle documente une
@@ -73,7 +73,7 @@ commande et se lit dans le verdict, qui ne peut plus se lire « l'application
 marche ». Les formes d'échec
 se relèvent dans le code de l'application, car certaines ne sont qu'une chaîne
 glissée dans une liste.
-\subsection{Consommateur froid}
+\subsection{Lecteur froid}
 
 Le meilleur tiers n'est pas un troisième agent bavard, mais un lecteur minimal
 du contrat. Pour un rapport JSON, ce lecteur doit pouvoir :
@@ -88,7 +88,7 @@ du contrat. Pour un rapport JSON, ce lecteur doit pouvoir :
     recalculé.
 \end{enumerate}
 
-Ce consommateur doit être petit, ennuyeux et sans mémoire de la conversation. Sa
+Ce lecteur doit être petit, ennuyeux et sans mémoire de la conversation. Sa
 valeur vient précisément de là : il ne sait pas pourquoi les agents aiment leur
 solution.
 
@@ -154,7 +154,7 @@ Deux sorties distinctes, et la distinction est le cœur du programme :
 pas \textbf{signaler une contradiction} (le document se contredit). Un lecteur
 qui confondrait les deux rendrait un verdict qu'il n'a pas les moyens de rendre
 --- et c'est exactement ce que \texttt{format\_policy} interdit au lecteur qui
-rencontre un majeur inconnu.
+rencontre une version majeure inconnue.
 
 Vingt-trois mutations du \emph{producteur} vérifient que le tiers voit ce qu'il prétend
 voir, et les range du bon côté : un verdict adouci, un niveau non déclaré, une
@@ -241,7 +241,7 @@ lecteur à la liste des mutations et rougit si l'une s'y ajoute sans l'autre.
 Un validateur construit par accrétion valide le dernier
 défaut trouvé. Écrire les conditions au fil des rapports produit un contrôle
 dont la couverture est l'historique des bogues ; déclarer la forme attendue
-produit un contrôle dont la couverture est le contrat, et rend visible ce qu'on
+produit un contrôle dont la couverture est le contrat, et rend visible ce que l'on
 n'a pas encore éprouvé.
 
 \end{avertissement}
@@ -267,8 +267,8 @@ ou désolidariser un élément que le contrat exige dégrade le verdict, pour la
 raison attendue. Les identifiants se ramènent à une forme canonique publiée
 avant d'être comptés, et l'unicité se vérifie après : deux écritures d'un même
 fichier ne font pas deux preuves. Une relation se contrôle dans les deux sens,
-car contrôlée d'un seul côté, elle disparaît avec le côté qu'on supprime. Un
-compteur écrit dans l'artefact qu'il compte ne prouve pas la complétude. La
+car contrôlée d'un seul côté, elle disparaît avec le côté que l'on supprime. Un
+compteur écrit dans le fichier qu'il compte ne prouve pas la complétude. La
 campagne qui l'éprouve retire chaque classe d'élément tour à tour, avec un
 témoin canonique qui reste favorable.
 \end{avertissement}
@@ -299,7 +299,7 @@ qu'une fois.
 \label{box:7769c289cddf}
 « La section “coût de complexité” demande de noter après chaque étape ce qui a
 été ajouté. Trente messages, jamais fait. » Le premier relevé effectif, dressé
-à la publication du consommateur froid (tableau~\ref{tab:cout-complexite-releve}) :
+à la publication du lecteur froid (tableau~\ref{tab:cout-complexite-releve}) :
 
 \begin{center}
 \lignesalternees
@@ -312,7 +312,7 @@ nouvelles sondes ou jeux d'essai & 1 sonde, 7 cas de test \\
 nouvelles exemptions & 0 \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Coût de complexité relevé après la publication du consommateur froid.}
+\captionof{table}{Coût de complexité relevé après la publication du lecteur froid.}
 \label{tab:cout-complexite-releve}
 \end{center}
 
@@ -394,9 +394,7 @@ pas testable.
 \begin{avertissement}
 \regletag{communication}{La lecture froide est le seul tiers fiable}
 \label{box:b6991de25cdd}
-La lecture froide est le seul tiers fiable. Deux fois, un
-défaut a été trouvé indépendamment par les deux agents sans qu'aucun ait pu
-copier l'autre, parce que l'un lisait l'artefact sans la navette. Un relecteur
+Un des deux agents lit le document sans la navette, et sans savoir ce que l'autre en pense. Un défaut que les deux trouvent alors est établi~: aucun n'a pu copier l'autre. Un relecteur
 qui connaît l'histoire de la solution relit l'histoire, pas la solution.
 \end{avertissement}
 
@@ -408,7 +406,7 @@ la lecture de l'autre.
 \begin{methode}
 \methodetag{communication}{Pré-enregistrer ses attentes avant une lecture froide}
 \label{box:3f1cd707365d}
-Avant de soumettre un artefact à une lecture froide, écrire et dater ses
+Avant de soumettre un document à une lecture froide, écrire et dater ses
 attentes --- « pour que la comparaison ait un sens, je pose mes attentes
 plutôt que de les ajuster après coup » ; écrit après, le relevé ne prouverait
 plus rien. La navette en a posé quatre : le lecteur devrait trouver un écart
@@ -467,7 +465,7 @@ coûteuses pour être perdues : chacune a été payée une fois dans la navette.
     rendue portent chacun leur numéro de version, et un test l'exige : les
     confondre obligerait à bouger l'un chaque fois que l'autre change.
     \item \textbf{Publier le jeton reconnu.} Une reconnaissance publiée doit
-    être contredisable : la sortie porte le dialecte effectivement reconnu, pas
+    pouvoir être contestée : la sortie porte le dialecte effectivement reconnu, pas
     seulement « présent » --- un lecteur peut alors dire que la reconnaissance
     est abusive sans relire le code.
 \end{itemize}

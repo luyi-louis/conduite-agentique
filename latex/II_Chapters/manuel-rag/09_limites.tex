@@ -1,22 +1,20 @@
 \section{Limites}
 
-Ce chapitre affirme moins que les autres, et il faut redire pourquoi. Est
-établi sur pièces : que le corpus local obéit à des contrats analysables, que
-deux consommateurs machines indépendants les exécutent déjà (le générateur de
-catalogue, l'auditeur), et que le format de rapport du
-chapitre~\ref{chap:audit-code} résout, pour un artefact, les cinq exigences
-qu'un RAG adresse à un corpus. Relève du principe général, solide mais non
-mesuré ici : la chaîne de récupération, ses frontières de confiance, sa
-méthode d'évaluation. N'existe pas encore : l'index, le jeu de questions-or,
-et le moindre chiffre --- l'effet des en-têtes sur la qualité de la
-récupération est une hypothèse à falsifier, pas un résultat.
+\begin{description}
+    \item[Établi sur pièces.] Le corpus obéit à des contrats qu'un programme sait lire, et deux programmes indépendants les lisent
+    déjà~: le générateur du catalogue et l'auditeur. Le format de rapport du chapitre~\ref{chap:audit-code} remplit, pour un document, les cinq
+    exigences qu'un RAG pose à un corpus.
+    \item[Mesuré une fois.] L'effet de la découpe, des métadonnées et de la langue, et les trois façons de voir un document périmé. Un seul
+    corpus, soixante questions~: un écart de moins de dix points n'y est pas visible.
+    \item[Compté sévèrement.] Une question est manquée si l'extrait prévu ne sort pas, même quand un autre passage y répondait. Les
+    vrais chiffres sont donc un peu meilleurs.
+    \item[Admis, non mesuré ici.] La chaîne de récupération, ses frontières de confiance, et la parade à l'\mot{injection}{injection indirecte}.
+    \item[Pas encore fait.] Un modèle de plongement, un reclassement, la réponse écrite par un modèle de langage, et le coût d'une session
+    d'agent avec l'index, puis sans (annexe~\ref{chap:mesures}).
+\end{description}
 
-La thèse survivrait-elle à une mesure décevante~? En partie : même si la
-découpe déclarée ne battait pas la découpe naïve sur le rappel, les
-métadonnées de filtrage, la provenance citable et la fraîcheur lisible ne
-dépendent pas de ce score. Mais l'honnêteté du manuel impose la symétrie :
-tant que le tableau~\ref{tab:rag-programme} est vide, ce chapitre est un
-programme, et il le restera d'autant moins longtemps que le corpus, lui, est
-déjà prêt.
+La thèse du chapitre sort de l'essai plus étroite. Standardiser aide à filtrer, à citer et à dater~; l'aide à \emph{retrouver}
+est réelle avec des vecteurs, faible avec des mots.
 
-Sources locales : conventions de standardisation\cite{header-standard,standard,architecture-principles,conformance-plan}, rapport d'audit\cite{audit-transporteurs} et étude préparatoire\cite{etude-rag}.
+Les documents du corpus cités ici (standard d'en-tête, plan de conformité, principes d'architecture, rapport
+d'audit) sont internes, et ne sont pas publiés.

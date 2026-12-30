@@ -1,29 +1,51 @@
 \newcommand{\lignesalternees}{\rowcolors{2}{lignealt}{}}
+\newcommand{\fleche}{\tikz[baseline=-.6ex]\draw[encre, line width=1.1pt, -{Stealth[length=2mm, width=2mm]}] (0,0) -- (4.6mm,0);}
 \newcommand{\diviseur}[1]{\mbox{1:#1}}
 \newcommand{\appelnoteencadre}{\stepcounter{footnote}\textsuperscript{\thefootnote}}
-\newcommand{\serpentin}[1][encre]{\tikz{%
-  \draw[#1, sharp corners, decorate, decoration={snake, amplitude=1pt, segment length=7.5pt}]
-    (0pt,12pt) arc (90:420:12pt);
-  \fill[#1, rotate around={150:(6pt,10.39pt)}] (6pt,10.39pt) ellipse (4pt and 2pt);}}
-\newcommand{\citationchapitre}[3]{\csgdef{citation@texte@#1}{#2}\csgdef{citation@auteur@#1}{#3}}
+\newcommand{\sillon}[3]{\draw[encre!#1!white, line width=#2pt, line cap=round, line join=round, sharp corners] #3;}
+\newcommand{\corpsasticot}[5]{%
+  \begin{scope}[shift={#3}, rotate=#2, scale=#1]
+    \fill[#4] (4,0) ellipse (4 and 2);
+    \ifdim#1pt>2.4pt%
+      \begin{scope}
+        \clip (4,0) ellipse (4 and 2);
+        \foreach \x in {1.1,2.2,3.3,4.4,5.5}{\draw[#5, line width=0.13*#1 pt] (\x,-2.1) to[bend right=38] (\x,2.1);}
+      \end{scope}
+      \fill[#5] (6.75,.55) circle (.24);
+    \fi
+  \end{scope}}
+\NewDocumentCommand{\asticot}{O{encre} O{white} O{1}}{\begin{tikzpicture}[x=1pt, y=1pt, baseline=(current bounding box.center)]
+  \useasboundingbox (-15*#3,-15*#3) rectangle (15*#3,15*#3);
+  \foreach \pas in {1,...,140}{%
+    \pgfmathsetmacro{\pres}{min(1,.0625*(141-\pas))}\pgfmathsetmacro{\loin}{min(1,.0625*(140-\pas))}%
+    \pgfmathsetmacro{\debut}{#3*(12+\pres*\pres*(3-2*\pres)*sin(22.5*(\pas-1)))}%
+    \pgfmathsetmacro{\fin}{#3*(12+\loin*\loin*(3-2*\loin)*sin(22.5*\pas))}\pgfmathsetmacro{\teinte}{14+.6142857*\pas}%
+    \draw[#1!\teinte!#2, line width=.45*#3 pt, line cap=round, sharp corners]
+      (90+2.2142857*\pas-2.2142857:\debut) -- (90+2.2142857*\pas:\fin);}
+  \corpsasticot{#3}{130}{(40:12*#3)}{#1}{#2}
+\end{tikzpicture}}
+\DeclareRobustCommand{\etoiledessinee}{\enspace\raisebox{.25ex}{\scriptsize$\bigstar$}}
+\newcommand{\etoilemath}{\texorpdfstring{\etoiledessinee}{ *}}
+\newcommand{\vignette}[1]{\raisebox{\dimexpr1.7ex-\height\relax}{\input{#1}}}
+\newcommand{\citationchapitre}[4]{\csgdef{citation@texte@#1}{#2}\csgdef{citation@auteur@#1}{#3\\#4}}
 \newcommand{\citationduchapitre}[1]{%
   \ifcsvoid{citation@texte@#1}{}{%
-    \par\vspace{-1em}\noindent\hspace*{\fill}%
+    \par\vspace{-3mm}\noindent\hspace*{\fill}%
     \begin{minipage}{0.6\linewidth}\raggedleft\small
-      {\itshape «~\csuse{citation@texte@#1}~»\par}\vspace{0.35em}%
+      {\itshape « \csuse{citation@texte@#1} »\par}\vspace{0.35em}%
       {\footnotesize\color{encregris}\csuse{citation@auteur@#1}\par}%
-    \end{minipage}\par\vspace{1.6em}}}
+    \end{minipage}\par\vspace{7mm}}}
 \input{Settings/Citations.tex}
 \makeatletter
 \newcommand{\partie}[3]{%
-  \begingroup
-  \let\manuel@endpart\@endpart
-  \def\@endpart{\par\vspace{2.2em}%
-    {\centering\begin{minipage}{0.62\linewidth}\centering\normalfont\normalsize #3\end{minipage}\par}%
-    \manuel@endpart}%
-  \part{#1}\label{#2}%
-  \endgroup}
+  \cleardoublepage
+  \refstepcounter{part}\label{#2}\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+  \manuel@tete{Partie~\thepart}{#1}%
+  \citationduchapitre{#2}%
+  \begin{resumechapitre}#3\end{resumechapitre}%
+  \manuel@sommairepartie\clearpage}
 \makeatother
 \newcommand{\lasuite}[1]{\par\addvspace{1.8em}\needspace{5\baselineskip}%
   \noindent{\color{encregris}\rule{\linewidth}{0.4pt}}\par\nobreak\vspace{0.45em}%
   \noindent\textbf{La suite.}\enspace #1\par}
+\newcommand{\caseasticot}[1]{\node[inner sep=0] at #1 {\hyperlink{asticot-1}{\phantom{\rule{2.4cm}{2.4cm}}}};}

@@ -9,12 +9,12 @@
   \node[prog] (mesurer) at (5.75,0) {Mesurer\\\scriptsize qui reste isolé};
   \node[prog] (attaquer) at (9.8,0) {Attaquer\\\scriptsize ce que gagne le lecteur};
   \node[pers, draw=green!50!black, fill=green!8] (juger) at (13.9,0) {Juger, remettre\\\scriptsize une personne};
-  \node[pers, draw=orange!80!black, fill=orange!10, minimum width=4.4cm] (elargir) at (5.75,-2.1) {Élargir ou taire une colonne\\\scriptsize l'agent propose, une personne choisit};
+  \node[pers, draw=orange!80!black, fill=orange!10, minimum width=4.4cm] (elargir) at (6.45,-2.1) {Élargir ou taire une colonne\\\scriptsize l'agent propose, une personne choisit};
   \draw[fleche] (seuils) -- (copier);
   \draw[fleche] (copier) -- (mesurer);
   \draw[fleche] (mesurer) -- node[note, above] {seuil\\tenu} (attaquer);
   \draw[fleche] (attaquer) -- node[note, above] {seuil\\tenu} (juger);
-  \draw[fleche, red!60] (mesurer) -- node[note, right] {refus} (elargir);
-  \draw[fleche, red!60] (attaquer.south) |- node[note, pos=0.25, right] {refus} (elargir.east);
-  \draw[fleche] (elargir.west) -| (copier.south);
+  \draw[fleche, red!60] (mesurer.south) -- node[note, right] {refus} (mesurer.south |- elargir.north);
+  \draw[fleche, coude, red!60] (attaquer.south) |- node[note, pos=0.25, right] {refus} (elargir.east);
+  \draw[fleche, coude] (elargir.west) -| (copier.south);
 \end{tikzpicture}

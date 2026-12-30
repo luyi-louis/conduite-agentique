@@ -1,8 +1,14 @@
 \section{Attaquer sa propre copie}
 \label{sec:anon-attaquer}
 
-Une copie ne se juge pas aux masques qu'on y a posés, mais aux attaques qui y échouent. Celles du
-tableau~\ref{tab:anon-attaques} sont publiques, courtes, et se programment.
+\begin{avertissement}
+\regletag{verification}{Une copie se juge aux attaques qui y échouent}
+\label{box:ec88fcbc1245}
+Une copie ne se juge pas aux masques que l'on y a posés, mais aux attaques qui y échouent. On les joue donc soi-même
+contre elle, avant de la remettre.
+\end{avertissement}
+
+Les attaques du tableau~\ref{tab:anon-attaques} sont publiques, courtes, et se programment.
 
 \begin{table}[htbp]
 \centering
@@ -30,7 +36,9 @@ l'article qui la décrit.}
 
 La dernière vise les PDF bien caviardés, ceux où le texte est réellement retiré. Un PDF place chaque lettre à une
 position précise~; les lettres voisines disent donc la largeur du nom absent. Que vaut ce renseignement~? On le compte en
-bits\index{bit d'information}~: un bit est ce qui divise par deux le nombre de candidats. Les auteurs partent d'une liste de
+\mot{bit}{bits}\index{bit d'information}~: un bit est ce qui divise par deux le nombre de candidats\footnote{Un bit est la réponse à une question par oui ou par non.
+Une bonne question range la moitié des candidats d'un côté, l'autre moitié de l'autre~: sa réponse en élimine donc la moitié. De huit noms, il en reste quatre, puis deux, puis
+un~: trois questions, donc trois bits, et $2^{3} = 8$. Dans l'autre sens, $b$~bits départagent $2^{b}$~candidats.}. Les auteurs partent d'une liste de
 151\,671~noms de famille américains. Pour en désigner un seul, il faut 17,2~bits, puisque
 $2^{17,2} \approx 151\,000$~\cite[p.~48]{bland2023}. Dans un document produit par Word, la largeur du trou et la place des lettres voisines en
 apportent environ~13~\cite[p.~43]{bland2023}. Il en manque donc quatre~: de 151\,671~noms, il en reste une vingtaine. Un
@@ -48,14 +56,15 @@ condition~; un rectangle, jamais (figure~\ref{fig:largeur-du-blanc}).
 \label{fig:largeur-du-blanc}
 \end{figure}
 
-\subsection{Compter ce que la copie donne en plus}
+\subsection{Compter ce que la copie donne en plus\etoilemath}
 
 Un lecteur sans copie devine déjà quelque chose. Le succès d'une attaque se compare donc à ce qu'il aurait trouvé seul.
 Soit $s_0$ la part des valeurs qu'il devine sans la copie, et $s_a$ sa part avec l'attaque~$a$. Ce que la copie livre est
 le meilleur gain,
-\[
+\begin{equation}
   g = \max_a \, (s_a - s_0).
-\]
+  \label{eq:gain}
+\end{equation}
 Sur le barème de la figure~\ref{fig:attaque-valeurs-connues}, $g$ vaut 96~points pour un facteur secret, et zéro pour un
 tirage indépendant. Ce dernier laisse pourtant retrouver 4 à 6~\% des prix~: ceux-là se devinent aussi bien sans la copie.
 
@@ -108,7 +117,7 @@ discipline. Les appareils ont été remplacés par d'autres, plus courants et de
 les termes propres au domaine ont été retirés. Une recherche par mots, dans le livre et dans ses sources, ne trouvait
 plus rien.
 
-\textbf{Ce qui s'est passé.} Deux agents neufs ont lu chacun une moitié du livre. Tous deux ont nommé la bonne discipline, l'un avec
+\textbf{Ce qu'il s'est passé.} Deux agents neufs ont lu chacun une moitié du livre. Tous deux ont nommé la bonne discipline, l'un avec
 une probabilité de 88~\%, l'autre de 50~\%, selon leur propre estimation. Le premier devait presque tout à un seul mot, dans une phrase
 sans importance~: le métier de l'auteur. On avait cherché le nom de la discipline, pas celui de la personne qui
 l'exerce. Le mot remplacé, et quelques autres avec lui, deux nouveaux agents ont repris l'attaque. L'un n'a plus nommé la

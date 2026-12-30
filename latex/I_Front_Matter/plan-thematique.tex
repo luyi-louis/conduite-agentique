@@ -1,55 +1,20 @@
-\chapter*{Plan des méthodes, règles, attentions et exemples}
-\addcontentsline{toc}{chapter}{Plan des méthodes, règles, attentions et exemples}
+\chapter*{Plan des méthodes, règles~et~attentions}
+\addcontentsline{toc}{chapter}{Plan des méthodes, règles et attentions}
 \adjustmtc
-\noindent\small
-Toutes les méthodes, règles, attentions et exemples numérotés du livre, classés
-par \textbf{thème} plutôt que dans l'ordre où ils apparaissent~: la question
-« comment vérifier une affirmation~? » ne devrait pas obliger à savoir dans
-quel chapitre la réponse se trouve. Un numéro se lit \emph{chapitre.rang} --- la règle~4.2 est la deuxième
-règle du chapitre~4 --- et suffit à le retrouver sans relire le chapitre
-entier ; il n'est pas nécessaire de lire le chapitre pour se servir de l'énoncé.
-Pour les échanges entre versions, utiliser le titre et l'étiquette stable
-(\emph{label}) de l'encadré : l'insertion d'une règle peut changer son numéro imprimé. Le plan
-ci-dessous est reconstruit par la compilation depuis les encadrés du livre.
-\normalsize
-
-\begingroup\sffamily\small
-
-\subsection*{Périmètre, applicabilité et réserves}
-\small\textit{Ce qu'un contrôle couvre, ce qu'il ne couvre pas, et comment le dire.}
-\listeboxetheme{perimetre}
-
-\subsection*{Vérification et preuve}
-\small\textit{Ne pas croire un résultat avant de l'avoir exécuté, recoupé ou confronté.}
-\listeboxetheme{verification}
-
-\subsection*{Statut, vocabulaire et identité des constats}
-\small\textit{Comment un constat se nomme, se classe et garde une identité stable.}
-\listeboxetheme{identite}
-
-\subsection*{Sécurité et permissions}
-\small\textit{Frontières de confiance, garanties structurelles, incidents réels.}
-\listeboxetheme{securite}
-
-\subsection*{Découpage des tâches et orchestration}
-\small\textit{Répartir le travail entre agents sans qu'ils se marchent dessus.}
-\listeboxetheme{decoupage}
-
-\subsection*{Consignes et délégation}
-\small\textit{Écrire un ordre de mission qu'un agent peut exécuter seul.}
-\listeboxetheme{prompts}
-
-\subsection*{Communication et documentation inter-agents}
-\small\textit{Ce qui doit être écrit pour qu'un autre agent (ou soi-même,
-plus tard) puisse s'y fier.}
-\listeboxetheme{communication}
-
-\subsection*{Mesure, coûts et biais}
-\small\textit{Compter juste, et savoir ce qu'un chiffre ne dit pas.}
-\listeboxetheme{mesure}
-
-\subsection*{Détection de motifs dans le code}
-\small\textit{Chercher un motif au bon endroit, sans confondre code et prose.}
-\listeboxetheme{detection}
-
-\endgroup
+\begin{resumechapitre}
+Les méthodes, les règles et les attentions du livre, classées par \textbf{thème} plutôt que dans l'ordre où elles
+paraissent~: on y vient avec une question, sans savoir quel chapitre y répond. Un numéro se lit
+\emph{chapitre.rang}~: la règle~4.2 est la deuxième règle du chapitre~4. Il peut changer d'une version à l'autre~; le
+titre, lui, reste. Les exemples n'y sont pas~: chacun suit, dans le texte, ce qu'il illustre.
+\end{resumechapitre}
+\themesduplan{%
+\themeplan{perimetre}{Périmètre, applicabilité et réserves}{Ce qu'un contrôle couvre, ce qu'il ne couvre pas, et comment le dire.}%
+\themeplan{verification}{Vérification et preuve}{Ne pas croire un résultat avant de l'avoir exécuté, recoupé ou confronté.}%
+\themeplan{identite}{Statut, vocabulaire et identité des constats}{Comment un constat se nomme, se classe et garde une identité stable.}%
+\themeplan{securite}{Sécurité et permissions}{Frontières de confiance, garanties structurelles, incidents réels.}%
+\themeplan{decoupage}{Découpage des tâches et orchestration}{Répartir le travail entre agents sans qu'ils se marchent dessus.}%
+\themeplan{prompts}{Consignes et délégation}{Écrire un ordre de mission qu'un agent peut exécuter seul.}%
+\themeplan{communication}{Communication et documentation inter-agents}{Ce qui doit être écrit pour qu'un autre agent (ou soi-même, plus tard) puisse s'y fier.}%
+\themeplan{mesure}{Mesure, coûts et biais}{Compter juste, et savoir ce qu'un chiffre ne dit pas.}%
+\themeplan{detection}{Détection de motifs dans le code}{Chercher un motif au bon endroit, sans confondre code et prose.}%
+}

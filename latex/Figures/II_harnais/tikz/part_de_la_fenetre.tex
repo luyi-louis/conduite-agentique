@@ -1,9 +1,9 @@
 \begin{tikzpicture}
   \begin{axis}[graphetechnique, xmode=log, log ticks with fixed point,
       width=13.5cm, height=8.2cm,
-      xmin=4, xmax=1000, ymin=0, ymax=150,
+      xmin=4, xmax=1000, ymin=0, ymax=100,
       xtick={4,8,16,32,64,128,200,500,1000}, minor xtick={5,6,7,10,12,14,20,24,28,40,48,56,80,96,112,150,175,300,400,600,700,800,900},
-      ytick={0,20,40,60,80,100,120,140}, minor y tick num=3,
+      ytick={0,20,40,60,80,100}, minor y tick num=3,
       x tick label style={/pgf/number format/1000 sep={\,}},
       xlabel={Taille de la fenêtre de contexte [milliers de jetons]}, ylabel={Part occupée par le harnais [\%]},
       legend pos=north east, legend columns=1, samples=120]
@@ -11,8 +11,7 @@
     \addplot[courbe2, dash pattern=on 7pt off 4pt, domain=11:1000] {100*11/x};
     \addplot[courbe3, dash pattern=on 2pt off 3pt, domain=32:1000] {100*32/x};
     \addplot[courbe4, dash pattern=on 9pt off 3pt on 2pt off 3pt, domain=52.8:1000] {100*52.8/x};
-    \addplot[black!70, line width=0.6pt, dash pattern=on 4pt off 2pt, forget plot, domain=4:1000, samples=2] {100};
-    \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1.5pt] at (axis cs:4.3,102) {fenêtre pleine~: 100~\%};
-    \legend{{harnais minimal, 4 outils~: 2\,500 jetons}, 28 schémas d'outils~: 11\,000 jetons, harnais complet~: 32\,000 jetons, harnais de ce poste~: 52\,800 jetons}
+    
+    \legend{{minimal, 4 outils~: 2\,500}, 28 schémas d'outils~: 11\,000, complet~: 32\,000, {complet, relevé ici~: 52\,800}}
   \end{axis}
 \end{tikzpicture}

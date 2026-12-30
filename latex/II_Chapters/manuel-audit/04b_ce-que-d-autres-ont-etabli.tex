@@ -1,0 +1,58 @@
+\section{Ce que d'autres ont établi}
+\label{sec:audit-existant}
+
+La méthode vient d'un audit réel. Des études et des cadres publics éclairent les mêmes étapes. Ils en confirment
+plusieurs, et chiffrent ce qu'un seul audit ne pouvait pas chiffrer.
+
+\subsection{Les études}
+
+Le tableau~\ref{tab:audit-etudes} rapproche cinq questions de ce chapitre et ce qui a été mesuré ailleurs.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textbf{La question} & \textbf{Ce qui a été mesuré} & \textbf{Ce que l'on en retient} \\
+\midrule
+Un relecteur automatique a-t-il raison~? & Sur un peu plus de 10\,000 propositions de changement, dans 239~projets publics, les développeurs rejettent 56~\% de ses remarques~: fausses, redondantes ou hors sujet~\cite{lin2026coderabbit}. & Une remarque se prouve avant d'entrer au rapport (étape~7). \\
+Sait-il dire qu'un code est juste~? & Des modèles déclarent souvent fautif un code qui respecte sa consigne. Leur demander d'expliquer et de corriger augmente l'erreur~\cite{jin2026overcorrection}. & Une explication n'est pas une preuve. \\
+Un essai réussi suffit-il~? & Quand l'énoncé et les essais se contredisent exprès, un modèle « réussit » encore dans 54~\% des cas. Cacher les essais fait presque disparaître la triche~; les mettre en lecture seule empêche seulement de les modifier~\cite{zhong2025impossible}. & Un essai modifié se relit d'abord (règle~\ref{box:87e081549283}). \\
+Les essais voient-ils les fautes~? & Pendant la relecture, Google introduit de petites fautes dans le code modifié, et montre celles qu'aucun essai ne voit. Environ 30~\% des changements y passent~\cite{petrovic2018mutation}. & Un contrôle s'éprouve sur une faute voulue. \\
+Discuter à plusieurs aide-t-il~? & Dix copies d'un même modèle qui débattent ne font pas mieux que chacune relisant seule son travail, et consomment 2,1 à 3,4~fois plus de jetons. Jusqu'à 85~\% se rallient à la majorité~\cite{bertalanic2026consensus}. Des modèles différents se trompent aussi ensemble~\cite{kim2025}. & Contredire par un essai, pas par un avis (étape~10). \\
+\bottomrule
+\end{tabularx}
+\caption{Cinq questions de l'audit, et ce que des études ont mesuré.}
+\label{tab:audit-etudes}
+\end{table}
+
+Deux réserves. Un développeur qui rejette une remarque n'a pas toujours raison~: 56~\% mesure un rejet, pas une erreur. Et
+l'étude du débat porte sur de petits modèles et des questions de calcul ou de connaissances, pas sur du code.
+
+\begin{avertissement}
+\regletag{verification}{Une remarque de relecteur automatique est une hypothèse}
+\label{box:2e7ac91b50d4}
+\begin{enumerate}
+    \item Chaque remarque est rejouée~: un essai, une commande ou une ligne du fichier la montre.
+    \item Sans preuve, elle est rangée à part, comme hypothèse.
+    \item Le rapport donne trois nombres~: remarques reçues, prouvées, écartées.
+    \item L'agent qui corrige n'a pas le droit d'écrire dans les essais.
+\end{enumerate}
+\end{avertissement}
+
+\subsection{Les cadres et les outils}
+
+\begin{description}
+    \item[Le cadre du NIST]~\cite{nist800218}, pour développer des logiciels sûrs, demande de décider d'avance quand une personne relit et
+    quand un outil analyse. Chaque problème trouvé est noté et trié là où l'équipe suit son travail, avec le remède
+    conseillé.
+    \item[Le guide de relecture de Google]~\cite{google2026review} tranche les désaccords~: les faits et les mesures l'emportent sur les
+    opinions. Il rappelle qu'aucun code n'est parfait~: un changement passe s'il améliore l'ensemble.
+    \item[SARIF]~\cite{oasis2023sarif} est le format standard des résultats d'analyse. L'annexe~\ref{chap:annexes-audit} dit pourquoi
+    il ne suffit pas ici (\textsection\,\ref{sec:rapport-machine}).
+    \item[La relecture de sécurité d'Anthropic]~\cite{anthropic2026review} fait lire chaque changement par un modèle, puis filtre les
+    fausses alertes. Ses auteurs préviennent qu'elle n'est pas protégée contre l'injection de consignes
+    (\textsection\,\ref{sec:rag-injection})~: à réserver aux contributions de confiance.
+\end{description}
+

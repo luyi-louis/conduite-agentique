@@ -3,7 +3,7 @@
 
 Un rapport qui ne vit que dans un terminal ne se relit pas, ne se joint pas à
 une revue et ne se compare pas à celui du mois précédent. L'étape suivante est
-donc de produire un artefact : une page HTML autonome, et un serveur local qui
+donc de produire un fichier : une page HTML autonome, et un serveur local qui
 la rend en boucle courte.
 
 Cette étape a une conséquence que l'on n'attend pas : l'outil d'audit devient
@@ -101,7 +101,7 @@ invisible}. Trois mesures, une seule famille :
     retours chariot --- et empreintes identiques après normalisation. Un
     contrôle d'intégrité passe par la commande qui normalise, jamais par un
     hachage brut ;
-    \item l'état du dépôt ne voit pas les artefacts \emph{ignorés} :
+    \item l'état du dépôt ne voit pas les fichiers \emph{ignorés} :
     « l'arbre n'a pas bougé » exige une vérification du système de fichiers,
     pas une vérification du gestionnaire de versions.
 \end{itemize}
@@ -143,10 +143,16 @@ peut diverger de lui-même, et celui-ci divergeait déjà le jour où sa règle 
 Une affirmation universelle --- « aucun », « jamais », « tous », « pas de
 règle » --- est la plus exposée : elle porte aussi sur ce qui n'a pas été lu.
 Son contre-exemple se cherche d'abord, et elle nomme ce qu'elle a couvert
-(consommateurs, filtres, ancrages) ou se borne : « aucun parmi \dots{} »,
-« aucune règle dominante, sauf \dots{} ». Dans un cas réel, « jamais relevé »
-désignait un dossier lu, que seul le filtre par défaut masquait.
+(lecteurs, filtres, ancrages) ou se borne : « aucun parmi \dots{} »,
+« aucune règle dominante, sauf \dots{} ».
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{identite}{« Jamais relevé »}
+\label{box:53b5586c7ff6}
+Un rapport dit d'un dossier qu'il n'a « jamais été relevé ». Le dossier avait été lu~: seul le filtre par défaut de
+l'affichage le masquait.
+\end{exemple}
 
 \subsection{Le contrat de l'interface : aucun JavaScript}
 
@@ -230,7 +236,7 @@ visible dans l'URL --- rien n'est caché dans un état de session.
 \subsection{La recette : l'outil s'audite lui-même}
 
 La règle~\ref{regle:tester-detection} demandait un cas de test positif pour chaque règle de détection. Les
-artefacts de l'interface en fournissent un jeu gratuit et permanent : la page de
+pages de l'interface en fournissent un jeu gratuit et permanent : la page de
 dépôt et un rapport rendu sont repassés à l'auditeur par la suite de tests (extrait~\ref{lst:auto-audit}).
 
 \begin{lstlisting}[style=sh, label={lst:auto-audit}, caption={La suite de tests repasse les pages de l'outil à l'auditeur.}]

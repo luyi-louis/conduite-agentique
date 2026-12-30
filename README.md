@@ -2,15 +2,18 @@
 
 **Travailler avec des agents de code : ce qu'on leur confie, ce qu'ils coûtent, et comment vérifier ce qu'ils rendent.**
 
-Un livre gratuit, en français, et son édition courte, faite pour être lue par les agents eux-mêmes.
+Un livre gratuit, en français, avec son édition courte pour les agents, sa version web, une page d'exercices et un programme pour anonymiser un tableau.
 
-*In English: a free book, in French, on working with AI coding agents (preparing, delegating, checking, measuring), a 16-page rulebook written for the agents themselves, and a page of self-marked exercises. Apache 2.0.*
+*In English: a free book, in French, on working with AI coding agents (preparing, delegating, checking, measuring), a 16-page rulebook written for the agents themselves, a web edition, a page of self-marked exercises, and a small Python program that anonymises a table and attacks its own copy. Apache 2.0.*
 
 | | Pour qui | |
 |---|---|---|
 | **Le livre** | une personne | [Conduite-agentique.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf) |
+| **La version web** | la même chose, dans un navigateur, avec une recherche | [Conduite-agentique.html](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.html), à télécharger puis à ouvrir ; aucune connexion ensuite |
 | **L'édition courte** | un agent, ou quelqu'un de pressé | [Conduite-agentique-courte.pdf](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-courte.pdf), ou [`manuel-light.txt`](manuel-light.txt) |
 | **Les exercices** | qui veut s'entraîner à l'anonymisation | [exercices/](exercices/README.md) |
+| **Le programme d'anonymisation** | qui doit transmettre un tableau sans tout dire | [outils/](outils/README.md) |
+| **Les diaporamas** | qui veut présenter le livre, en entier ou par chapitre | [Conduite-agentique-diaporamas.zip](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-diaporamas.zip), en PDF |
 
 ## Ce qu'il y a dedans
 
@@ -25,7 +28,11 @@ Il s'adresse à qui programme un peu, pour ses calculs par exemple. Les mots tec
 
 ## S'exercer
 
-Retirer d'un document ce qu'il ne doit pas dire s'apprend en le faisant. La page [`exercices/anonymisation.html`](exercices/anonymisation.html) suit le chapitre 3 : dix exemples commentés, 82 exercices corrigés, une évaluation notée. Elle s'ouvre dans un navigateur, sans rien installer, et n'envoie rien. [Comment les exercices sont faits, comment ils sont corrigés, comment en ajouter](exercices/README.md).
+Retirer d'un document ce qu'il ne doit pas dire s'apprend en le faisant. La page [`exercices/anonymisation.html`](exercices/anonymisation.html) suit le chapitre 3 : dix exemples commentés, 83 exercices corrigés, une évaluation notée. Elle s'ouvre dans un navigateur, sans rien installer, et n'envoie rien. [Comment les exercices sont faits, comment ils sont corrigés, comment en ajouter](exercices/README.md).
+
+## Anonymiser un tableau
+
+[`outils/anonymity.py`](outils/anonymity.py) copie un tableau CSV sans ses valeurs à taire, mesure ce qui y reste reconnaissable, puis attaque sa propre copie. Un seul fichier Python, rien à installer, aucune connexion. Pour le voir à l'œuvre sur des prix inventés : `python3 anonymity.py selftest`. [Comment s'en servir, et ce qu'il ne fait pas](outils/README.md).
 
 ## Ce qu'il a servi à faire
 
@@ -51,7 +58,7 @@ Chaque règle a un identifiant qui ne change pas d'une version à l'autre (`CTR-
 
 ## Avertissement
 
-Ce sont des notes de travail, pas une norme. Le livre a été écrit avec l'aide d'intelligences artificielles (Claude, d'Anthropic, et Codex, d'OpenAI). Les mesures datent de 2026 ; les outils changent vite. Certains exemples sont inventés, et le disent. Les documents cités sous `records/` ne sont pas publiés.
+Ce sont des notes de travail, pas une norme, et le livre est en cours d'écriture. Il est écrit par des intelligences artificielles (Claude, d'Anthropic, relu par Codex, d'OpenAI), sous la direction de son auteur, qui oriente, relit, tranche, et en répond. Il vient d'une trentaine de projets, personnels et surtout industriels, menés depuis juillet 2026 ; aucun essai avec témoin ne compare encore ces façons de travailler. Les outils changent vite. Certains exemples sont inventés, et le disent. Les documents cités sous `records/` ne sont pas publiés.
 
 ## Une erreur, une remarque
 

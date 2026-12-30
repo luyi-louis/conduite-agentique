@@ -3,13 +3,13 @@
 
 \subsection{Un poids payé à chaque appel}
 
-Le modèle n'a pas de mémoire entre deux appels. Consignes, règles et schémas d'outils
+Le modèle n'a pas de mémoire entre deux appels. Consignes, règles et \mot{schemaoutil}{schémas d'outils}
 repartent donc à chaque fois, avec tout l'historique. Dit en chiffres~: un harnais de
-32\,000~jetons, dans une tâche de 40~appels, fait relire 1,28~million de jetons avant
-même de compter le travail. Le cache en réduit le prix
+32\,000~\mot{jeton}{jetons}, dans une tâche de 40~appels, fait relire 1,28~million de jetons avant
+même de compter le travail. Le \mot{cache}{cache} en réduit le prix
 (chapitre~\ref{chap:agent-monitoring}), pas la place occupée.
 
-Une étude a comparé trois harnais du commerce, à modèle égal, sur quatre bancs publics.
+Une étude a comparé trois harnais du commerce, à modèle égal, sur quatre \mot{banc}{bancs} publics.
 Le taux de réussite change peu d'un harnais à l'autre. Le coût, beaucoup~: sur l'un des
 bancs, le harnais le plus fourni coûte 2,1~fois plus que le plus sobre, sans écart de
 réussite visible~\cite{pan2026harnesstax}. Sur le premier appel, la tâche elle-même
@@ -19,11 +19,11 @@ appel et jamais utilisés~: dans un des cas étudiés, 18~sur~23.
 \begin{exemple}
 \exempletag{mesure}{Le poids du harnais de ce poste}
 \label{box:5be82f06c7d1}
-Trente-deux sessions de 2026.12, un même poste, plusieurs projets. Le premier appel
+Une trentaine de sessions, un même poste, plusieurs projets. Le premier appel
 pèse entre 43\,000 et 113\,000~jetons, 52\,800 en médiane, demande comprise. Dans une
-fenêtre d'un million, c'est 5~\%. Dans une fenêtre de 64\,000, ce serait plus de 80~\%.
+\mot{fenetre}{fenêtre} d'un million, c'est 5~\%. Dans une fenêtre de 64\,000, ce serait plus de 80~\%.
 Les fichiers de règles écrits par l'utilisateur n'en sont qu'une petite part~: 30~Ko de
-texte. Le reste vient des consignes du logiciel, des outils, des compétences et des
+texte. Le reste vient des consignes du logiciel, des outils, des \mot{competence}{compétences} et des
 connecteurs~; la part de chacun, et ce qui en sert vraiment, n'ont pas été comptés.
 \end{exemple}
 
@@ -34,7 +34,7 @@ pour quatre harnais.
 \centering
 \input{Figures/II_harnais/tikz/part_de_la_fenetre.tex}
 \caption{Part de la fenêtre occupée avant la première tâche en fonction de la taille de la
-fenêtre, pour quatre poids de harnais. Calcul~: poids divisé par taille~; à 100~\%, il ne
+fenêtre, pour quatre harnais, dont le poids est donné en jetons. Calcul~: poids divisé par taille~; à 100~\%, il ne
 reste rien pour la tâche. Poids relevés dans
 \cite{pan2026harnesstax} (2\,500 et 32\,000), \cite{sakizli2026tscg} (11\,000) et sur ce
 poste (52\,800).}

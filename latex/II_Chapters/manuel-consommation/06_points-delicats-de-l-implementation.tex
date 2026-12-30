@@ -24,18 +24,21 @@ mémorisées séparément, car elles n'apparaissent qu'en tête de fichier.
 \label{sec:tarif}
 
 Le coût\index{coût} d'un tour n'est pas une simple somme pondérée par deux tarifs. Le cache
-introduit trois régimes : lecture à $0{,}10\times$, écriture cinq minutes à
-$1{,}25\times$, écriture une heure à $2{,}00\times$.
+introduit trois régimes~\cite{anthropic2026caching} : lecture à $\rho\times$, écriture cinq minutes à
+$1{,}25\times$, écriture une heure à $2{,}00\times$. Le facteur de lecture $\rho$ vaut $0{,}10$ pour la plupart
+des modèles, et $0{,}05$ ou $0{,}025$ pour plusieurs modèles récents. Il se lit donc dans la grille de chaque modèle~: une
+constante unique compterait la relecture deux à quatre fois trop cher.
 
 \begin{equation}
 c = \frac{p_{\text{in}}}{10^6}
     \Big( n_{\text{in}}
-        + 0{,}10\, n_{\text{cache lu}}
+        + \rho\, n_{\text{cache lu}}
         + 1{,}25\, n_{\text{écrit }5\text{min}}
         + 2{,}00\, n_{\text{écrit }1\text{h}} \Big)
   + \frac{p_{\text{out}}}{10^6}\, n_{\text{out}}.
 \end{equation}
 
-Un modèle dont le tarif est inconnu affiche un coût nul plutôt qu'une
-estimation inventée.
+Un modèle dont le tarif est inconnu garde un coût vide dans la base, jamais une estimation inventée. Un total qui
+contient de tels tours est donc un minimum. L'outil mesuré ici ne le signale pas encore~: il affiche zéro pour un agent
+dont aucun modèle n'a de tarif connu.
 

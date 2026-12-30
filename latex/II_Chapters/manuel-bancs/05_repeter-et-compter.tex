@@ -1,4 +1,4 @@
-\section{Répéter et compter}
+\section{Répéter et compter\etoilemath}
 \label{sec:bancs-compter}
 
 \subsection{Réussir une fois, réussir toujours}
@@ -10,7 +10,7 @@ deux choses différentes~:
 \begin{itemize}
     \item \textbf{au moins une réussite}~: ce que l'agent \emph{sait} faire, si une
     personne trie ses réponses~;
-    \item \textbf{toutes réussies}~: ce qu'on peut lui \emph{confier} sans regarder.
+    \item \textbf{toutes réussies}~: ce que l'on peut lui \emph{confier} sans regarder.
 \end{itemize}
 
 L'écart entre les deux est grand. Avec une probabilité $p$ de réussir un essai, et des
@@ -50,17 +50,17 @@ veut dire « entre la moitié et presque tous ».
 \label{tab:wilson}
 \end{table}
 
-L'intervalle de Wilson est celui qu'il faut prendre pour un taux~: il reste juste avec
+L'\mot{intervalle}{intervalle} de Wilson est celui qu'il faut prendre pour un taux~: il reste juste avec
 peu de cas, et près de 0 ou de 100~\%. Quelques lignes suffisent (extrait~\ref{lst:wilson})~:
 
 \begin{lstlisting}[style=py, label={lst:wilson}, caption={L'intervalle de Wilson à 95~\%, pour un nombre de réussites et un nombre de cas.}]
 from math import sqrt
 
-def wilson(reussites, cas, z=1.96):
-    taux = reussites / cas
-    centre = (taux + z**2 / (2 * cas)) / (1 + z**2 / cas)
-    demi = z * sqrt(taux * (1 - taux) / cas + z**2 / (4 * cas**2)) / (1 + z**2 / cas)
-    return centre - demi, centre + demi
+def wilson(successes, cases, z=1.96):
+    rate = successes / cases
+    centre = (rate + z**2 / (2 * cases)) / (1 + z**2 / cases)
+    half = z * sqrt(rate * (1 - rate) / cases + z**2 / (4 * cases**2)) / (1 + z**2 / cases)
+    return centre - half, centre + half
 
 wilson(8, 10)      # (0.49, 0.94)
 \end{lstlisting}
@@ -70,7 +70,7 @@ wilson(8, 10)      # (0.49, 0.94)
 \label{box:7e01b9d5c3fa}
 Rejouer dix fois les mêmes vingt cas donne deux cents essais, pas deux cents cas. Les
 essais d'un même cas se ressemblent, comme se ressemblent plusieurs cas tirés du même
-projet. Compter deux cents ferait croire à une précision qu'on n'a pas~: sur des bancs
+projet. Compter deux cents ferait croire à une précision que l'on n'a pas~: sur des bancs
 réels, l'incertitude calculée ainsi est jusqu'à trois fois trop
 petite~\cite{miller2024errorbars}. On calcule d'abord un résultat par cas, puis
 l'intervalle sur les cas.
@@ -96,13 +96,16 @@ gagné dix et B un, le hasard n'y arriverait qu'une fois sur cent~: là, il y au
 \begin{avertissement}
 \regletag{mesure}{Rejouer le même agent avant d'en comparer deux}
 \label{box:2ed94b76f0a8}
-Avant de comparer A et B, faire passer A deux fois, sans rien changer. L'écart entre A et
-lui-même est le bruit de l'instrument. Un écart entre A et B qui ne le dépasse pas n'est
-pas un résultat, et s'écrit « pas de différence vue », avec la plus petite différence que
-le banc aurait pu voir.
+\begin{enumerate}
+    \item Avant de comparer A et B, faire passer A au moins deux fois, sans rien changer.
+    \item Un écart entre A et lui-même montre qu'il y a du bruit. Il ne le mesure pas.
+    \item Décider sur les cas où A et B diffèrent, et sur l'intervalle de cette différence.
+    \item Si le hasard suffit à expliquer l'écart, écrire « pas de différence vue », avec la plus petite différence que le banc
+    aurait pu voir.
+\end{enumerate}
 \end{avertissement}
 
-Ce témoin change des conclusions. Dix exécutions du même agent, sans aucune modification,
+Ce \mot{temoin}{témoin} change des conclusions. Dix exécutions du même agent, sans aucune modification,
 s'étalent déjà sur six points d'un banc connu. Et quand on change de harnais, à peu près
 autant de cas basculent que si l'on avait seulement relancé le
 même~\cite{liu2026harnessbuy}.

@@ -14,9 +14,7 @@ Lancé sur le poste de développement, un essai de portabilité\index{portabilit
 peut lui emprunter ce que la cible n'aura pas. Un essai qui qualifie un
 livrable publie l'origine de chaque ressource chargée (interpréteur,
 bibliothèques, chemins de recherche, bibliothèques natives) et échoue si l'une
-vient du poste ; relancé avec l'environnement du poste, il doit échouer : c'est
-son témoin. Dans un cas réel, ce témoin a nommé treize ressources venues du
-poste, quand la première version du contrôle n'en voyait que six.
+vient du poste ; relancé avec l'environnement du poste, il doit échouer : c'est son \mot{temoin}{témoin}.
 La méthode recommandée est :
 
 \begin{enumerate}
@@ -28,6 +26,14 @@ La méthode recommandée est :
 \end{enumerate}
 \end{methode}
 
+\begin{exemple}
+\exempletag{verification}{Treize ressources empruntées}
+\label{box:f1be9deaa8e2}
+Un livrable doit marcher sur un poste nu, et son essai réussit sur le poste de développement. Un contrôle qui nomme
+l'origine de chaque ressource en trouve treize venues du poste. Sa première version n'en voyait que six~: c'est le
+témoin, relancé exprès avec l'environnement du poste, qui a montré les autres.
+\end{exemple}
+
 \paragraph{Application au cas d'étude.}
 
 Les commandes de l'extrait~\ref{lst:etat-reel}, lancées depuis le dossier de l'application, ont servi
@@ -36,17 +42,17 @@ Les commandes de l'extrait~\ref{lst:etat-reel}, lancées depuis le dossier de l'
 \begin{lstlisting}[language=bash, label={lst:etat-reel}, caption={Lire l'état réel du projet.}]
 rg --files ..
 ls -la
-sed -n '1,220p' transporteurs.html
-sed -n '521,980p' transporteurs.html
-rg -n "<script|function |innerHTML|fetch|eval|localStorage" transporteurs.html
+sed -n '1,220p' application.html
+sed -n '521,980p' application.html
+rg -n "<script|function |innerHTML|fetch|eval|localStorage" application.html
 \end{lstlisting}
 
 Les scripts de validation ont ensuite été exécutés (extrait~\ref{lst:trois-controles}) :
 
 \begin{lstlisting}[language=bash, label={lst:trois-controles}, caption={Les trois contrôles de validation.}]
-.venv/bin/python scripts/verifier_csv.py
-.venv/bin/python scripts/verifier_comparaison.py
-.venv/bin/python sandbox/tester_page.py
+.venv/bin/python scripts/check_csv.py
+.venv/bin/python scripts/check_comparison.py
+.venv/bin/python sandbox/test_page.py
 \end{lstlisting}
 
 Les dépendances nécessaires aux contrôles complets ont été installées dans un
@@ -59,17 +65,17 @@ La chaîne de traitement complète a aussi été rejouée après correction (ext
 
 \begin{lstlisting}[language=bash, label={lst:chaine-complete}, caption={La chaîne de traitement complète.}]
 .venv/bin/python scripts/extract_a.py
-.venv/bin/python scripts/build_carte_data.py
-.venv/bin/python scripts/build_tarifs_data.py
+.venv/bin/python scripts/build_map_data.py
+.venv/bin/python scripts/build_rates_data.py
 .venv/bin/python scripts/build_html_zones.py
 \end{lstlisting}
 
 La passe suivante a ajouté des contrôles de cohérence plus proches du métier (extrait~\ref{lst:coherence-metier}) :
 
 \begin{lstlisting}[language=bash, label={lst:coherence-metier}, caption={Les contrôles de cohérence métier.}]
-.venv/bin/python scripts/build_correspondance.py
+.venv/bin/python scripts/build_mapping.py
 .venv/bin/python sandbox/inspect_zones.py
-.venv/bin/python sandbox/inspect_comparaison.py
+.venv/bin/python sandbox/inspect_comparison.py
 \end{lstlisting}
 
 Ces contrôles ont confirmé la reconstruction des \texttt{30} correspondances
@@ -83,29 +89,30 @@ non appliqué et délais non comparés.
 \begin{avertissement}
 \regletag{verification}{Une garde de forme ne prouve pas l'effet}
 \label{box:441fd1c87661}
-Une garde qui contrôle la forme d'un livrable\index{garde de forme} --- ses
+Une \mot{garde}{garde} qui contrôle la forme d'un livrable\index{garde de forme} --- ses
 noms, sa disposition, son inventaire, le code de retour de l'outil qui l'a
 produit --- ne prouve pas ce que le livrable fait : un contenu complet et bien
 rangé peut encore ne pas marcher. La preuve d'un effet se prend en exécutant
-l'artefact livré, chez son consommateur réel : le paquet publié s'importe dans
+le fichier livré, là où il sert vraiment : le paquet publié s'importe dans
 un processus neuf où il est seul sur le chemin d'import ; le document modifié
 s'ouvre dans l'application qui le met en page ; la sortie d'un programme
 externe se compare à celle d'une référence passée par le même programme, et non
 à son code de sortie. Quand un faux succès\index{faux succès} est établi,
 l'audit dit quelle porte en aval l'attrape, ou qu'aucune ne le fait, et il
-nomme à part les chemins chargés à la demande, que les contrôles de
-construction sautent.
-
-Deux cas réels. Un empaqueteur a accepté un paquet réduit à des modules de
-réexportation : tous les noms attendus étaient là, la construction a annoncé
-un succès, et le premier import a échoué sur la dépendance que le paquet ne
-livrait plus. Une porte de conformité validait une navette sur son titre et
-quelques sous-chaînes d'en-tête : une réponse vide de toutes les obligations du
-protocole passait. Pour un texte, l'effet attendu est son contrat : il se
-déclare, et un consommateur froid le relit (annexe,
+nomme à part les chemins chargés à la demande, que les contrôles de construction sautent. Pour un texte, l'effet attendu est son contrat : il se
+déclare, et un lecteur froid le relit (annexe,
 \S\ref{sec:annexe-anti-consensus}, règle « Valider le contrat, pas l'historique
 des bogues »).
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Deux succès annoncés, deux échecs}
+\label{box:549403b4203a}
+Un programme d'empaquetage accepte un paquet réduit à des modules qui ne font que renvoyer à d'autres. Tous les noms
+attendus sont là, la construction annonce un succès~; le premier usage échoue, faute de la dépendance que le paquet ne
+livre plus. Ailleurs, un contrôle valide une \mot{navette}{navette} sur son titre et quelques mots d'en-tête~: une réponse vide de
+tout contenu passe. Les deux contrôles regardaient la forme.
+\end{exemple}
 
 \begin{avertissement}
 \regletag{verification}{Un test modifié avec le code qu'il garde change le contrat}
@@ -116,12 +123,16 @@ de rejouer la suite : il ne retouche pas des détails, il modifie le contrat que
 gardent. Chaque cas retiré ou remplacé est nommé, justifié par écrit, et
 remplacé par un cas au moins aussi strict --- sinon la suite passe parce
 qu'elle ne vérifie plus ce qu'elle promettait. Corriger un test faux reste
-légitime : la correction se déclare alors comme un changement de contrat, pas
-comme un détail du correctif. Dans un cas réel, un test dont le nom promettait
-des codes de sortie inchangés a été édité par le changement même qu'il
-surveillait ; son seul cas d'option invalide a été remplacé, et les autres
-valeurs de l'option ont cessé d'être refusées sans que rien ne rougisse.
+légitime : la correction se déclare alors comme un changement de contrat, pas comme un détail du correctif.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Le test retouché avec son code}
+\label{box:1237bc672ad4}
+Le nom d'un test promet des codes de sortie inchangés. Le changement qu'il surveille le retouche au passage~: son seul
+cas d'option invalide est remplacé par un autre. Les valeurs fausses cessent d'être refusées, et aucun essai ne le
+dit.
+\end{exemple}
 
 \subsection{Étape 6 -- Évaluer avec des critères stables}
 
@@ -144,13 +155,16 @@ toute la référence porte ; une coupure naturelle, comme le plus grand écart
 entre deux fréquences successives, évite un seuil choisi à la main. Le reste
 est rapporté, pas exigé, et la coupure se relit : dans une référence à deux
 générations, elle doit séparer le noyau des options, pas une génération de
-l'autre. Un texte qui décrit la norme sans l'avoir fixée sert à nommer les
-éléments, pas à les choisir. Dans un audit d'en-têtes, treize éléments portés
-par 86 à 97\% des 116~fichiers de référence formaient le noyau, et le suivant
-tombait à 48\% ; le gabarit écrit par un autre projet exigeait quatre
-sections que moins de la moitié de la référence portait, dont deux ne
-figuraient que dans trois fichiers pour l'une, dans un seul pour l'autre.
+l'autre. Un texte qui décrit la norme sans l'avoir fixée sert à nommer les éléments, pas à les choisir.
 \end{methode}
+
+\begin{exemple}
+\exempletag{identite}{Où couper}
+\label{box:661a837171f1}
+La référence d'un audit d'en-têtes compte une centaine de fichiers. Treize éléments y figurent presque partout, dans
+plus de 85~\% des fichiers~; le suivant, dans moins de la moitié. La coupure est là, sans seuil choisi à la main. Le
+gabarit écrit par un autre projet exigeait, lui, quatre sections que moins de la moitié de la référence portait.
+\end{exemple}
 
 \subsubsection{Cohérence du flux de données}
 
@@ -162,10 +176,10 @@ fichiers JavaScript, et la page ne relit pas directement les PDF ou XLSX.
 \subsubsection{Centralisation des règles métier}
 
 Une attention particulière a été portée à la duplication des règles tarifaires\index{centralisation des règles métier}.
-Le point favorable est que le générateur de tarifs importe \texttt{comparer.py}.
+Le point favorable est que le générateur de tarifs importe \texttt{compare.py}.
 La page miroirise toutefois une partie de la logique
 (\texttt{palierSuperieur}, \texttt{prixFinal}), ce qui impose une validation
-croisée\index{recoupement}. Cette validation existe dans \texttt{verifier\_comparaison.py}.
+croisée\index{recoupement}. Cette validation existe dans \texttt{check\_comparison.py}.
 
 \subsubsection{Traçabilité des choix manuels}
 
@@ -176,7 +190,7 @@ pour l'audit détaillé.
 
 \subsubsection{Dégradation contrôlée}
 
-La page doit rester exploitable si \texttt{tarifs.js} est absent. Ce comportement\index{dégradation contrôlée}
+La page doit rester exploitable si \texttt{rates.js} est absent. Ce comportement\index{dégradation contrôlée}
 est prévu : le mode Tarifs est masqué, tandis que le mode Zones demeure
 disponible.
 
@@ -196,7 +210,7 @@ confidentielle, pas même celles qu'un contrôle refuse. Il en publie la forme
 masquée\index{forme masquée} --- chaque chiffre devient \texttt{9}, chaque
 lettre \texttt{A} --- et le compte. La forme suffit souvent à trancher entre
 valeur absente, valeur de remplacement et variante de format, donc entre
-corriger la donnée et élargir le code : dans un cas réel, vingt et un libellés
+corriger la donnée et élargir le code. Dans l'application auditée, vingt et un libellés
 sans référence reconnue se sont révélés quinze vides et six commençant par
 « \# » suivi de lettres --- un défaut de la donnée, pas de l'expression
 régulière. Longueur et ponctuation restent des indices : une forme qui
@@ -204,10 +218,10 @@ suffirait à désigner une valeur se tronque, ou seul son compte se publie.
 \subsubsection{Testabilité}
 
 La présence de contrôles dédiés\index{testabilité} est un point fort. Les tests couvrent les CSV,
-les calculs de comparaison et la cohérence entre classeur et \texttt{tarifs.js}.
+les calculs de comparaison et la cohérence entre classeur et \texttt{rates.js}.
 Le test de page a été rejoué avec \texttt{dukpy} : initialisation, mode Zones,
 recherche, bascule Tarifs, devis de référence, paliers, bornes, filtre
-\textit{moins cher}, dégradation sans \texttt{tarifs.js} et recherche hostile
+\textit{moins cher}, dégradation sans \texttt{rates.js} et recherche hostile
 échappée passent. Une relecture croisée a ensuite ajouté un cas plus fin :
 l'aller-retour de l'attribut \texttt{data-pays} pour un libellé contenant une
 apostrophe.
@@ -227,12 +241,12 @@ La correction appliquée suit trois principes réutilisables :
     réel : HTML, attribut ou JavaScript généré ;
     \item éviter de construire des sélecteurs ou requêtes à partir de données
     métier lorsque la comparaison directe d'attributs suffit ;
-    \item corriger le générateur, pas seulement l'artefact généré, afin que la
+    \item corriger le générateur, pas seulement le fichier généré, afin que la
     prochaine génération ne réintroduise pas la faille.
 \end{itemize}
 
 Dans l'exemple, cela s'est traduit par une fonction utilitaire (\emph{helper})
-d'échappement HTML côté page,
+d'\mot{echappement}{échappement} HTML côté page,
 la suppression du sélecteur CSS dynamique fondé sur \texttt{data-pays}, et une
 fonction commune de sérialisation, \path{scripts/js_out.py}, côté générateurs.
 Un test \texttt{dukpy} injecte désormais une recherche de type
@@ -279,7 +293,7 @@ La revue ligne par ligne des extracteurs (en anglais \emph{parsers})\index{revue
 doit chercher une classe de défauts
 différente de la revue DOM : ici, le risque principal est une donnée générée
 plausible mais fausse. Un extracteur de document commercial ne doit donc pas
-seulement produire un fichier ; il doit aussi rendre explicites les invariants
+seulement produire un fichier ; il doit aussi rendre explicites les \mot{invariant}{invariants}
 qui prouvent que la source a encore la forme attendue.
 
 La méthode appliquée est réutilisable :
@@ -309,7 +323,7 @@ montants étaient associés à des phrases descriptives au lieu du nom du
 supplément. L'extracteur utilise maintenant un découpage local autour du mécanisme
 et du montant, complété par des corrections explicites lorsque le PDF mélange
 nom et description sur une même ligne. Un contrôle dans
-\texttt{verifier\_csv.py} rejette désormais les libellés manifestement
+\texttt{check\_csv.py} rejette désormais les libellés manifestement
 descriptifs ou non extraits.
 
 La relecture croisée a ensuite mis en évidence un autre type de défaut : les
@@ -379,7 +393,7 @@ mais elle serait fausse pour une demande visant explicitement Ceuta, Melilla,
 les Açores, Madère ou l'Irlande du Nord.
 
 La conclusion méthodologique est simple : dès qu'un outil devient opérationnel,
-un unique champ pays ne suffit plus. Il faut alors représenter l'arbitrage dans
+un unique \mot{champ}{champ} pays ne suffit plus. Il faut alors représenter l'arbitrage dans
 l'interface par une sélection de territoire ou de code postal, plutôt que cacher
 ce choix dans le générateur.
 
@@ -618,7 +632,7 @@ treize franchissent alors une borne, et le score tombe de 12/13 à 9/13. Le
 chiffre brut est donc conservé du côté routier, et le code dit pourquoi ---
 sans quoi un relecteur « corrigera » l'oubli.
 
-\subsubsection{Le contrôle, et les écarts qu'on ne lisse pas}
+\subsubsection{Le contrôle, et les écarts que l'on ne lisse pas}
 
 Un modèle qui reconstitue un chiffre contractuel doit prouver qu'il le
 reconstitue. Les treize semaines d'historique publiées par le transporteur sont
@@ -662,7 +676,7 @@ gras, sont expliqués dans le texte.}
 Les deux écarts \emph{ne sont pas absorbés par une tolérance numérique}. Une
 règle du type « à une marche près » serait commode et fausse : elle laisserait
 passer un barème décalé d'une marche partout, c'est-à-dire exactement l'erreur
-qu'on cherche à détecter. Ils sont donc nommés un par un, avec leur cause, et
+que l'on cherche à détecter. Ils sont donc nommés un par un, avec leur cause, et
 le contrôle exige que ce soient exactement ceux-là : même semaine, même barème,
 même valeur calculée et même valeur publiée.
 
@@ -725,7 +739,7 @@ automatisé déplace l'horloge du poste de trois semaines et exige que le même
 fichier, inchangé, se déclare alors périmé. C'est le seul moyen d'éprouver une
 règle de péremption sans attendre.
 
-\subsubsection{Ce qu'on retient, hors du cas d'étude}
+\subsubsection{Ce que l'on retient, hors du cas d'étude}
 
 \begin{itemize}
   \item Avant de récupérer une donnée révisée périodiquement, chercher si son

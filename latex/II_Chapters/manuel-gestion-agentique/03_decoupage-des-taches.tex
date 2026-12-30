@@ -37,7 +37,7 @@ nomme, et l'autre n'écrit qu'après ce commit, sur un arbre propre. Elle se
 prouve aussi~: entre deux commits de tour, le texte d'avant d'un fichier qui
 ne reçoit que des ajouts doit être un préfixe exact du texte d'après --- un
 compte des lignes retirées laisserait passer un ajout au milieu ---, et un
-ajout ne s'écrit que si le fichier porte encore l'empreinte relevée en début
+ajout ne s'écrit que si le fichier porte encore l'\mot{empreinte}{empreinte} relevée en début
 de tour.
 \subsection{Le découpage en phases}
 
@@ -135,7 +135,7 @@ La matrice a des \emph{fichiers} en lignes, et c'est ce qui la rend
 insuffisante dès que les agents \textbf{exécutent} quelque chose. Le
 \textsection\,\ref{sec:architecture} pose que le système de fichiers est
 l'unique support partagé~: la phrase tient pour une flotte purement
-scripturale, et elle tombe pour une flotte qui lance des serveurs, des
+scripturale, et elle tombe pour une flotte qui lance des \mot{serveur}{serveurs}, des
 navigateurs ou des scripts.
 
 \begin{exemple}
@@ -143,7 +143,7 @@ navigateurs ou des scripts.
 \label{box:cd2abeae90e7}
 Un script de vérification portait une adresse \texttt{127.0.0.1:8000} en
 dur, héritée d'une campagne précédente. Pendant une campagne à quatre agents
-parallèles, l'un d'eux servait justement ce port~: les \emph{deux autres} ont
+parallèles, l'un d'eux servait justement ce \mot{port}{port}~: les \emph{deux autres} ont
 lancé ce script et obtenu \textbf{67~contrôles verts sur 67 --- en mesurant
 l'arbre d'un tiers}. Ce n'est pas un faux rouge, qui se remarque~; c'est un
 \textbf{faux vert}. Et aucun fichier n'était partagé~: ce qui l'était, c'était
@@ -178,7 +178,7 @@ que le \textsection\,\ref{sec:guichet} lui demande de poser.
 \begin{exemple}
 \exempletag{decoupage}{Le contrôle négatif planté chez un agent}
 \label{box:f8bd0fa2cbeb}
-Campagne de six agents en lots disjoints --- disjonction vérifiée avant le
+Campagne de six agents en \mot{lot}{lots disjoints} --- disjonction vérifiée avant le
 lancement, aucun fichier cité deux fois. L'orchestrateur avait bâti une
 attestation centrale~: retirer l'en-tête des deux versions d'un fichier et
 exiger que le \emph{reste} soit identique à l'octet près, ce qui prouve
@@ -188,7 +188,7 @@ donc planté une règle CSS en fin de fichier, dans une feuille de style
 \textbf{appartenant au lot d'un agent encore en cours}.
 
 Le contrôle a mordu --- et l'agent a vu la règle apparaître sous lui. Il
-l'a attribuée à un crochet (en anglais \emph{hook}) du harnais, l'a retirée, et a restauré la
+l'a attribuée à un \mot{crochet}{crochet} (en anglais \emph{hook}) du harnais, l'a retirée, et a restauré la
 fin du fichier à l'octet près. Le résultat final était sain~: corps CSS
 d'une centaine de kilo-octets, identique des deux côtés. Mais son rapport contient une
 phrase qui impute l'écriture à une cause qui n'existe pas, et le seul
@@ -226,7 +226,7 @@ serveur --- fichier qu'il n'a pas le droit de toucher. La solution est une
 \label{box:a9ee9b01e83e}
 Tout besoin de câblage hors périmètre s'écrit dans
 \texttt{integration-notes/<tâche>.md}\index{note d'intégration}~: ligne de registre proposée, crochet à
-poser, entrée du journal des modifications (\emph{changelog}), section de documentation. Le consommateur (un
+poser, entrée du journal des modifications (\emph{changelog}), section de documentation. Le destinataire (un
 agent de la phase suivante, ou l'intégrateur) la lit, la \textbf{vérifie
 contre le code réel}, puis l'applique --- ou la refuse en le disant.
 \end{avertissement}
@@ -239,7 +239,7 @@ La figure~\ref{fig:notes} suit trois de ces notes, de l'agent qui les écrit à 
 \caption{Le flux des notes d'intégration~: les producteurs de la phase~1
 proposent, le propriétaire de la phase~2 dispose. Dans la campagne, les
 numéros de lignes de la note du journal étaient périmés de $\sim$600 lignes
---- le consommateur les a re-vérifiés avant d'appliquer, comme sa consigne
+--- le destinataire les a re-vérifiés avant d'appliquer, comme sa consigne
 l'exigeait.}
 \label{fig:notes}
 \end{figure}
@@ -249,7 +249,7 @@ l'exigeait.}
 \label{box:090ba5637263}
 La note est écrite par un agent qui ne voit qu'une partie du système, et
 elle vieillit dès qu'un autre agent modifie le fichier cible. Le
-consommateur applique la règle du banc de test~: « un commentaire n'est
+destinataire applique la règle du banc de test~: « un commentaire n'est
 pas une mesure » --- tout numéro de ligne, tout nom de fonction cité se
 revérifie contre le code au moment de l'application.
 \end{attention}
@@ -295,14 +295,14 @@ route. L'intégration recâble ensuite \texttt{serve.py} en routeur pur, à
 partir des notes d'intégration où chaque extracteur a listé les symboles
 qu'il expose. La vérification tient en cinq étapes~: compilation propre du
 paquet~; un serveur simulé qui répond à chaque famille de routes~; un
-balayage complet de bout en bout~; la suite de régression du navigateur~; et
+balayage complet de bout en bout~; la suite de \mot{regression}{régression} du navigateur~; et
 le test « je casse un module »~: une erreur de syntaxe dans un seul module
 est nommée précisément pendant que tous les autres compilent encore.
 Résultat~: un routeur d'environ 1\,200~lignes, aucun changement de comportement.
 \end{exemple}
 
 Ce que le cas illustre dépasse le chiffre. Une extraction verbatim est une
-tâche idempotente, donc parallélisable et relançable sans risque. Le contrat
+tâche idempotente, donc parallélisable et relançable sans risque. Le \mot{contrat}{contrat}
 gelé remplace la coordination~: douze agents avancent ensemble parce que
 leurs interfaces sont décidées avant, pas pendant. La note d'intégration est
 le seul canal entre un extracteur et celui qui recâble --- du disque, pas un

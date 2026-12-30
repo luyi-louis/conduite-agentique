@@ -1,0 +1,11 @@
+\begin{tikzpicture}[font=\scriptsize]
+  \useasboundingbox (-.32,-.16) rectangle (2.62,.95);
+  \foreach \x in {0,1.55}{\draw[black!70, line width=.5pt, ->] (\x,0) -- +(.95,0); \draw[black!70, line width=.5pt, ->] (\x,0) -- +(0,.9);}
+  \draw[courbe1, line width=.5pt] (.3,.1) -- (.82,.2) -- (.7,.5) -- cycle;
+  \foreach \p in {(.3,.1),(.82,.2),(.7,.5)}{\fill[courbe1] \p circle (1.6pt);}
+  \begin{scope}[shift={(1.55,0)}, rotate=28]
+    \draw[courbe2, line width=.5pt] (.3,.1) -- (.82,.2) -- (.7,.5) -- cycle;
+    \foreach \p in {(.3,.1),(.82,.2),(.7,.5)}{\fill[courbe2] \p ++(-.05,-.05) rectangle +(.1,.1);}
+  \end{scope}
+  \node[left, inner sep=2pt] at (0,.62) {$X$}; \node[left, inner sep=2pt] at (1.55,.62) {$Y$};
+\end{tikzpicture}

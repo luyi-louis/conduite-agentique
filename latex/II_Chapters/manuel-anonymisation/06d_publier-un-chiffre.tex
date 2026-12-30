@@ -23,13 +23,18 @@ ont ce vélo, livre tout. Chacune connaît le sien, et trouve celui de l'autre p
 protège, c'est le nombre de lignes derrière elle.
 \end{exemple}
 
-Un chiffre agrégé se donne donc avec son effectif et sa dispersion. La moyenne seule protège les lignes, mais elle cache
+\begin{attention}
+\attentiontag{mesure}{Une moyenne seule protège, et cache}
+\label{box:57bda3a400bd}
+Un chiffre agrégé se donne avec son effectif et sa dispersion. La moyenne seule protège les lignes, mais elle cache
 aussi l'étalement. Protéger une donnée et taire un défaut sont deux choses différentes~: la première est l'objet de ce
 chapitre, la seconde n'en relève pas.
+\end{attention}
 
 \subsection{Trois façons de remonter aux lignes}
 
-Un total, une moyenne, un graphique ne montrent aucune ligne~: ils passent pour sûrs. Trois attaques disent le contraire.
+\textit{« Un total, une moyenne, un graphique ne montrent aucune ligne~: ils ne trahissent personne. »} Le raisonnement paraît sûr. Trois
+attaques disent le contraire.
 
 \begin{itemize}
     \item \textbf{Le petit groupe.} La moyenne d'un groupe d'une personne est la valeur de cette
@@ -50,41 +55,57 @@ Un total, une moyenne, un graphique ne montrent aucune ligne~: ils passent pour 
           population~\cite[p.~3]{kamath2020deux}.
 \end{itemize}
 
-La figure~\ref{fig:difference-et-laplace} montre la deuxième attaque, et la parade que la suite de cette section explique~: ajouter un peu de hasard à la
-réponse.
+La figure~\ref{fig:difference-et-laplace} montre la deuxième attaque, à gauche, et la parade que la suite de cette
+section explique, à droite~: ajouter un peu de hasard à la réponse. On tire un nombre au hasard, on l'ajoute au vrai
+total~$T$, et l'on publie la somme. Le tirage suit la loi de Laplace\index{loi de Laplace}~: la réponse publiée~$y$ a
+pour densité de probabilité
+\begin{equation}
+  f(y) \;=\; \frac{1}{2\,b}\; e^{-|y - T|/b} ,
+  \label{eq:laplace}
+\end{equation}
+où $b$ est l'\emph{échelle} du bruit~: plus elle est grande, plus la réponse s'écarte du vrai total. La figure prend
+$b = 10$~personnes.
+
+\textbf{Comment lire la partie droite.} En abscisse, le nombre publié~; en ordonnée, la chance qu'il sorte. La courbe
+pleine suppose que le vrai total est 417, la courbe tiretée qu'il est 418. Le lecteur, lui, ne reçoit qu'un nombre,
+425 par exemple. Il monte à la verticale de 425 et rencontre les deux courbes presque à la même hauteur~: 0,022 et
+0,025. Ce nombre avait donc à peu près autant de chances de sortir dans les deux cas, à 10~\% près. Il ne dit pas si
+la personne est dans le total.
 
 \begin{figure}[htbp]
 \centering
 \input{Figures/II_anonymisation/tikz/difference_et_laplace.tex}
-\caption{La même question, posée la veille et le lendemain. À gauche, l'écart des totaux désigne une personne. À droite, on a
-ajouté un bruit avant de répondre~: chaque courbe donne les réponses possibles. Elles se confondent presque, et une réponse lue
-sur l'axe ne dit pas de laquelle elle vient.}
+\caption{La même question, posée la veille et le lendemain. À gauche, sans bruit, l'écart des totaux désigne une
+personne. À droite, les réponses possibles après ajout d'un bruit de Laplace d'échelle $b = 10$
+(équation~\ref{eq:laplace}), selon que la personne est comptée ou non.}
 \label{fig:difference-et-laplace}
 \end{figure}
 
-\subsection{Répondre à peu près ne suffit pas}
+\subsection{Répondre à peu près ne suffit pas\etoilemath}
 
 Une idée vient aussitôt~: donner des chiffres un peu faux. Si chaque réponse se trompe de quelques personnes, les équations ne tombent
-plus juste. Combien faut-il se tromper~?
+plus juste. De combien faut-il se tromper~?
 
 Prenons une base de mille personnes, avec un secret par personne~: a-t-elle telle maladie, oui ou non. On accepte des questions de
 comptage~: « combien de malades parmi les personnes de tel groupe~? », pour n'importe quel groupe. Chaque réponse est fausse, d'au plus dix
 personnes. Un théorème dit ce qu'il advient si l'on répond à toutes ces questions~: le lecteur retrouve le secret de toutes les
 personnes, sauf au plus quarante~\cite[th.~3.5]{ullmansmith2021}. Plus généralement, une erreur d'au plus $E$~personnes par réponse n'en
-protège pas plus de~$4E$, quel que soit le procédé qui a brouillé les réponses. L'exemple~\ref{box:2f9c61e7ab05} dit pourquoi.
+protège pas plus de~$4E$, quel que soit le procédé qui a brouillé les réponses. L'exemple~\ref{box:2f9c61e7ab05} dit pourquoi, sans calcul.
 
 \begin{exemple}
 \exempletag{verification}{Pourquoi quarante erreurs au plus}
 \label{box:2f9c61e7ab05}
-\textbf{Ce que fait le lecteur.} Il cherche une liste de mille oui ou non qui s'accorde avec tout ce qu'on lui a dit, à dix personnes
-près. Il en existe au moins une, la vraie. S'il en trouve une autre, il la garde~: il ne sait pas les distinguer.
+\textbf{Ce que fait le lecteur.} Il écrit une liste au hasard~: mille personnes, malade ou non. Puis il la confronte
+aux réponses publiées. Si elle s'écarte de l'une d'elles de plus de dix, elle est impossible~: il la jette, et en
+essaie une autre. Il garde la première qui s'accorde avec toutes. Ce serait long, mais rien ne l'en empêche.
 
-\textbf{Supposons qu'elle soit fausse pour 41~personnes.} Parmi ces 41~erreurs, au moins 21 vont dans le même sens. Disons que 21~personnes sont
-malades dans sa liste, et ne le sont pas en vérité. L'une des questions portait sur ce groupe précis de 21~personnes~: « combien de malades~? »
+\textbf{Peut-il garder une liste très fausse~?} Imaginons une liste qui déclare malades 21~personnes bien portantes.
+On a répondu à toutes les questions, donc aussi à celle-ci~: « combien de malades parmi ces 21~personnes~? » Le vrai
+nombre est~0~; on a donc publié 10 au plus. Sa liste, elle, dit~21. L'écart dépasse dix~: la liste est jetée.
 
-\textbf{La réponse publiée est impossible.} La vérité est~0, et la réponse s'en écarte d'au plus dix~: la réponse vaut donc 10 ou moins. La liste
-du lecteur donne~21, et s'en écarte aussi d'au plus dix~: la réponse vaut donc 11 ou plus. Aucun nombre n'est les deux à la fois. La
-liste a donc au plus 40~erreurs, sur mille personnes~: 96~\% des secrets sont tombés.
+\textbf{Le compte.} La liste gardée contient donc au plus 20~faux malades. Le même raisonnement, dans l'autre sens,
+dit qu'elle oublie au plus 20~vrais malades. En tout, 40~erreurs au plus sur mille personnes~: 96~\% des secrets sont
+tombés, alors que toutes les réponses étaient fausses.
 \end{exemple}
 
 Personne ne répond à toutes les questions possibles, mais il n'en faut pas tant. La figure~\ref{fig:reconstruction} simule un lecteur
@@ -116,7 +137,7 @@ Trop de réponses trop justes livrent donc la base. La protection est une ressou
 \end{enumerate}
 \end{avertissement}
 
-\subsection{La confidentialité différentielle, pas à pas}
+\subsection{La confidentialité différentielle, pas à pas\etoilemath}
 
 \paragraph{Un sondage où personne ne s'expose.} On veut savoir quelle part d'un lycée a déjà triché à un examen. Personne ne le dira. On
 demande alors à chacun de lancer une pièce, sans la montrer. Pile~: il répond la vérité. Face~: il relance la pièce, et répond « oui » sur
@@ -127,9 +148,10 @@ personne~: c'était peut-être la pièce. L'ensemble, lui, parle encore. Sur mil
 $200 \times \frac{3}{4} + 800 \times \frac{1}{4} = 350$~« oui ». Celui qui lit 35~\% de « oui » retire les 25~\% dus aux pièces, double le
 reste, et trouve~20~\%, à 2,7~points près (un écart-type).
 
-Chaque élève est protégé, et le lycée est connu. C'est toute l'idée de la confidentialité
-différentielle\index{confidentialité différentielle}~: \emph{la réponse publiée serait presque aussi probable si une personne, n'importe laquelle, avait un
-autre secret, ou n'était pas dans la base}.
+Chaque élève est protégé, et le lycée est connu. C'est toute l'idée de la \mot{confdiff}{confidentialité différentielle}.
+
+\definition{confdiff}
+\index{confidentialité différentielle}
 
 \paragraph{Le nombre $\varepsilon$.} Il chiffre ce « presque ». Dans le sondage, un « oui » est trois fois plus probable d'un tricheur que d'un
 honnête, puisque $\frac{3}{4} = 3 \times \frac{1}{4}$. Ce rapport se note $e^{\varepsilon}$~: ici $e^{\varepsilon} = 3$, donc
@@ -138,16 +160,18 @@ deux réponses se suivent, les rapports se multiplient, et les~$\varepsilon$ s'a
 
 Le cas général s'écrit de même. On prend deux bases $X$ et $X'$ qui ne diffèrent que d'une personne, et un procédé $M$ qui répond avec une part de
 hasard. Il est $\varepsilon$-confidentiel si, pour tout ensemble de réponses~$T$~\cite[p.~3]{kamath2020trois},
-\[
+\begin{equation}
   \mathbb{P}[M(X) \in T] \;\le\; e^{\varepsilon}\, \mathbb{P}[M(X') \in T].
-\]
+  \label{eq:confdiff}
+\end{equation}
 À gauche, la probabilité d'une réponse avec la personne~; à droite, sans elle. Aucune réponse ne doit être plus de $e^{\varepsilon}$~fois
 plus probable d'un côté que de l'autre. Les deux bases jouent le même rôle, et la garantie ne suppose rien de ce que le lecteur sait déjà.
 
-\paragraph{Comment on l'obtient.} Pour un comptage, on n'a pas besoin de pièces~: on ajoute au total un nombre tiré au hasard, selon la loi de
-Laplace\index{loi de Laplace}. L'\emph{échelle} de cette loi dit de combien on se trompe d'ordinaire~: elle vaut $1/\varepsilon$. Pour un autre calcul, elle vaut
+\paragraph{Comment on l'obtient.} Pour un comptage, on n'a pas besoin de pièces~: on ajoute au total un nombre tiré selon la loi de Laplace
+(équation~\ref{eq:laplace}), d'échelle $b = 1/\varepsilon$. Pour un autre calcul, l'échelle vaut
 $\Delta/\varepsilon$, où $\Delta$ est le plus grand effet qu'une seule personne puisse avoir sur le
-résultat~\cite[p.~32]{dworkroth2014}. La figure~\ref{fig:difference-et-laplace} montrait une échelle de~10, donc $\varepsilon = 0{,}1$. Le
+résultat~\cite[p.~32]{dworkroth2014}. La figure~\ref{fig:difference-et-laplace} montrait une échelle de~10, donc $\varepsilon = 0{,}1$~: les deux courbes n'y diffèrent jamais de plus d'un
+facteur $e^{0{,}1} \approx 1{,}1$, les 10~\% lus plus haut. Le
 tableau~\ref{tab:anon-epsilon} donne d'autres valeurs.
 
 \begin{table}[htbp]
@@ -173,7 +197,7 @@ tous les jours~:
 \begin{itemize}
     \item les $\varepsilon$ \textbf{s'additionnent}~: deux réponses coûtent
           $\varepsilon_1 + \varepsilon_2$~\cite[p.~26]{nearabuah2026}. D'où un budget, et un registre~;
-    \item ce qu'on calcule \textbf{ensuite} à partir d'une réponse protégée ne coûte rien de plus~\cite[p.~19]{dworkroth2014}.
+    \item ce que l'on calcule \textbf{ensuite} à partir d'une réponse protégée ne coûte rien de plus~\cite[p.~19]{dworkroth2014}.
 \end{itemize}
 
 À l'échelle d'un poste, elle sert rarement telle quelle~: sur trente lignes, un bruit d'échelle~10 noie le résultat. Elle sert de
@@ -186,10 +210,10 @@ impossible dès que la réponse dit quelque chose des données~\cite[p.~4]{kamat
 règle~\ref{box:144a39c6abee} veut le contraire~: mêmes entrées, mêmes octets, sans quoi personne ne peut vérifier la copie.
 
 Le hasard d'un ordinateur les réconcilie. Un programme qui « tire au hasard » déroule en fait une longue suite de nombres, calculée à partir d'un nombre de
-départ, la \emph{graine}\index{graine (tirage)}. Même graine, même suite. Pour qui ignore la graine, la suite a toutes les apparences du
+départ, la \emph{graine}\index{graine (tirage)}. Même \mot{graine}{graine}, même suite. Pour qui ignore la graine, la suite a toutes les apparences du
 hasard~; pour qui la connaît, elle se rejoue. Il suffit donc de garder la graine secrète, et de la calculer à partir de la clé.
 
-Reste à choisir ce qu'on y met d'autre, et c'est là qu'on se trompe. Reprenons les deux totaux de la
+Reste à choisir ce que l'on y met d'autre, et c'est là que l'on se trompe. Reprenons les deux totaux de la
 figure~\ref{fig:difference-et-laplace}, 417 puis~418 le lendemain, avec un bruit d'échelle~10. Le tableau~\ref{tab:anon-bruit}
 compare trois choix.
 

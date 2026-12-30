@@ -1,7 +1,7 @@
 \begin{tikzpicture}
   \begin{axis}[graphetechnique, scale only axis, width=11.3cm, height=6.98cm, clip=false, ymode=log,
-      xmin=2, xmax=10, ymin=1e-4, ymax=1e12, xtick={2,...,10}, ytick={1e-4,1e-2,1,1e2,1e4,1e6,1e8,1e10,1e12},
-      minor ytick={1e-3,1e-1,1e1,1e3,1e5,1e7,1e9,1e11},
+      xmin=2, xmax=10, ymin=1e-4, ymax=1e10, xtick={2,...,10}, ytick={1e-4,1e-2,1,1e2,1e4,1e6,1e8,1e10},
+      minor ytick={1e-3,1e-1,1e1,1e3,1e5,1e7,1e9}, legend pos=north west, legend style={fill opacity=1},
       xlabel={Longueur [caractères]}, ylabel={Temps pour tout essayer [s]}]
     \addplot[courbe1, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_chiffres_calcul.dat};
     \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=none, forget plot] table[x=longueur, y=secondes, restrict y to domain=-9.3:28] {Figures/II_anonymisation/data/essais_lettres_calcul.dat};

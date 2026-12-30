@@ -2,16 +2,15 @@
 \label{chap:audit-code}
 \citationduchapitre{chap:audit-code}
 
-\begin{quote}\small
+\begin{resumechapitre}
 Le compte rendu d'un agent n'est pas une preuve, même quand il est exact. Ce chapitre donne une méthode
-d'audit réutilisable~: définir le périmètre, cartographier les composants, identifier les règles
-centrales, repérer les frontières de confiance et convertir les constats humains
-en contrôles rejouables. Le cas \texttt{transporteurs.html} sert d'exemple
-concret, avec chaîne de traitement des données (en anglais \emph{pipeline}),
-règles tarifaires, fichiers générés et
-paramètres périssables. Les transporteurs y sont nommés A et B, et tous les chiffres
-de ce cas sont inventés.
-\end{quote}
+d'audit en dix étapes~: définir le périmètre, cartographier les composants, trouver les règles centrales et les
+frontières de confiance, rejouer les contrôles, juger sur des critères stables, écrire les constats et leurs
+limites. La dernière étape organise le désaccord entre les agents qui se relisent. Des études et des cadres
+publics sont ensuite mis en regard de la méthode. L'audit réel d'une application
+qui compare deux transporteurs sert d'exemple~; ils sont nommés A et B, et tous les chiffres de ce cas sont
+inventés.
+\end{resumechapitre}
 
 \minitoc
 \clearpage
@@ -20,4 +19,7 @@ de ce cas sont inventés.
 \input{II_Chapters/manuel-audit/02_identification-des-regles-et-frontieres.tex}
 \input{II_Chapters/manuel-audit/03_verification-et-evaluation.tex}
 \input{II_Chapters/manuel-audit/04_production-des-constats-et-limites.tex}
+\input{II_Chapters/manuel-audit/04b_ce-que-d-autres-ont-etabli.tex}
+\input{II_Chapters/manuel-audit/05_limites.tex}
 \lasuite{L'audit dit si le travail est juste. Il ne dit pas ce qu'il a coûté, ni si le même résultat était possible à moindre prix. Le chapitre~\ref{chap:agent-monitoring} compte.}
+\input{IV_Back_Matter/references-chapitre.tex}

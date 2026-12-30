@@ -44,23 +44,25 @@ qu'il écrit. Un contexte \textbf{injecté}\index{contexte injecté} --- extrait
 démarrage, consigne mise en forme par un script --- n'est relu par
 personne~: il se teste dans la forme où l'agent le reçoit, contre la consigne
 qu'il doit porter, et pas seulement par le verdict du script qui le produit.
-Une simplification de rendu peut inverser une consigne. Cas réel~: un index
-disait de lire le README, puis la note qui décrit le serveur~; l'extrait
-transmis au démarrage réduisait chaque lien à son libellé, et l'agent a
-ouvert le code du serveur au lieu de sa note. Les tests vérifiaient les
-verdicts, et même l'absence de crochets de lien, pas le sens. Le test utile
+Une simplification de rendu peut inverser une consigne. Le test utile
 vérifie que chaque renvoi du texte transmis désigne bien l'objet visé. Un
 chemin écrit dans une consigne suit la même loi~: pour un humain, c'est une
 affirmation sur le dépôt (tableau~\ref{tab:classes-de-chemins})~; pour un
 agent, c'est un \textbf{ordre de lecture}. Un chemin absent ou périmé
-l'envoie chercher ailleurs, et le symptôme ne nomme pas la cause~: un
-relecteur, dont les règles exigeaient un manuel que sa consigne ne situait
-pas, l'a cherché dans le seul dossier que sa consigne déclarait lisible~; le
-chemin n'existait pas, et le contrôle de périmètre a arrêté la boucle sur une
-fausse alerte. Une fois le chemin écrit dans la consigne, le relecteur a ouvert
-le manuel par ce chemin. Les noms se cherchent donc partout où un agent lit,
+l'envoie chercher ailleurs, et le symptôme ne nomme pas la cause. Les noms se cherchent donc partout où un agent lit,
 y compris dans les textes que des scripts fabriquent pour lui.
 \end{attention}
+
+\begin{exemple}
+\exempletag{prompts}{Deux consignes déformées en route}
+\label{box:b315035a85a5}
+Un index dit de lire le \texttt{README}, puis la note qui décrit le serveur. L'extrait transmis au démarrage réduit
+chaque lien à son libellé~; l'agent ouvre alors le code du serveur, et non sa note. Les essais vérifiaient la forme de
+l'extrait, pas son sens.
+Ailleurs, un relecteur doit suivre un manuel que sa consigne ne situe pas. Il le cherche dans le seul dossier qu'on
+lui déclare lisible, ne trouve rien, et le contrôle de périmètre arrête la boucle sur une fausse alerte. Un chemin
+écrit dans la consigne a suffi.
+\end{exemple}
 
 \subsection{Le préambule commun}
 
@@ -99,7 +101,7 @@ vérification en liste de travail~: au premier accès au matériel,
 Les quatre manuels lus pendant la campagne ont chacun contredit une
 hypothèse de départ~: l'oscilloscope se commande par le réseau, et non par
 le câble prévu~; le multimètre attend un réglage auquel personne n'avait
-pensé~; le manuel de la balance ne documente
+pensé~; le manuel de l'alimentation de laboratoire ne documente
 \emph{aucun} protocole texte~; le PDF de l'analyseur couvre un autre modèle que
 celui du banc, dans un autre dialecte. Sans agents dédiés lisant vraiment
 chaque manuel --- et sans obligation de marquer ce qui reste supposé ---
@@ -145,7 +147,7 @@ Quand la brique doit un jour entrer dans une plateforme, la demande le dit~:
 plateforme », avec sa structure cible (logique métier, modèles, interface,
 tests, documentation), même s'il tourne seul au début. La reformulation ne
 coûte rien et décide de l'architecture~: un agent ne prépare pas les
-raccords d'une intégration qu'on ne lui a pas annoncée.
+raccords d'une intégration que l'on ne lui a pas annoncée.
 
 \subsubsection{Agents de standardisation}
 

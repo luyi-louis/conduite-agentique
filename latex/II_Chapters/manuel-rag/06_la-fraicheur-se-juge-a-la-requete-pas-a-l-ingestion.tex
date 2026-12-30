@@ -1,52 +1,79 @@
 \section{La fraîcheur se juge à la requête, pas à l'ingestion}
 \label{sec:rag-fraicheur}
 
-Le chapitre~\ref{chap:audit-code} (\S\ref{sec:perissable}) a établi qu'un
-paramètre périssable se recalcule au moment du contrôle plutôt qu'il ne se
-relève au moment de l'écriture, et que « périmé n'est pas absent ». Un index
-est, par construction, un relevé : chaque fragment est la photographie d'un
-artefact à l'instant de l'ingestion. La péremption n'est donc pas un risque du
-RAG, c'est son régime permanent.
+Un index est une photographie~: chaque fragment montre son document au jour où on l'a rangé. Le document, lui, continue de
+changer. La péremption n'est donc pas un accident du RAG, c'est son régime normal. Le chapitre~\ref{chap:audit-code}
+(\S\ref{sec:perissable}) l'a déjà dit d'un paramètre~: il se recalcule au moment du contrôle.
 
-Le corpus standardisé\index{corpus standardisé} fournit l'antidote : la version et la date sont des
-champs déclarés de l'en-tête, le journal des modifications est daté ligne à ligne, et
-la consigne de traçabilité du dépôt impose d'incrémenter la version et le
-journal à chaque modification de code. La fraîcheur\index{fraîcheur (du corpus)} d'un fragment n'a donc pas à être devinée :
-elle se lit.
+\subsection{La date déclarée ne suffit pas}
+
+Le corpus standardisé\index{corpus standardisé} semble donner la réponse~: chaque en-tête déclare une version et une date, il
+suffirait de les comparer. Nous l'avons essayé, sur chaque document du corpus et sur cinq cas (tableau~\ref{tab:rag-peremption}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+\textbf{Ce qui arrive au document} & \textbf{Version et date} & \textbf{Heure du fichier} & \textbf{Empreinte} \\
+\midrule
+Modifié, version relevée & vu & vu & vu \\
+Modifié, version oubliée & \textbf{manqué} & vu & vu \\
+Recopié, sans changement & rien à signaler & \textbf{fausse alerte} & rien à signaler \\
+Supprimé & vu & vu & vu \\
+Modifié, sans date déclarée & \textbf{ne sait pas} & vu & vu \\
+\bottomrule
+\end{tabularx}
+\caption{Trois façons de savoir qu'un fragment est périmé. Chaque cas est rejoué sur tous les documents du corpus, avec le même
+résultat pour tous. L'empreinte est celle du contenu.}
+\label{tab:rag-peremption}
+\end{table}
+
+L'oubli de la version n'est pas un cas d'école. Dans l'historique du même dépôt, 13~\% des modifications de programmes n'ont changé
+ni la version ni la date, sur un peu plus de deux cents. Une fois sur huit, l'en-tête disait donc « rien de neuf » d'un
+fichier qui venait de changer.
 
 \begin{avertissement}
-\regletag{verification}{La fraîcheur d'un fragment se vérifie à la requête, pas à l'ajout dans l'index}
+\regletag{verification}{La fraîcheur d'un fragment se vérifie à la requête, par l'empreinte}
 \label{box:8bb383fac942}
-Chaque fragment porte la version et la date de l'artefact dont il provient ;
-à la requête, la récupération confronte ces champs au dernier état connu du
-corpus. Un fragment issu d'une version dépassée n'est pas servi comme du
-courant : il est écarté, ou servi avec son statut de périmé --- car périmé
-n'est pas absent, et la bonne réponse est parfois précisément l'historique.
-Juger la fraîcheur à l'ingestion, c'est figer un relevé ; la juger à la
-requête, c'est recalculer.
+\begin{enumerate}
+    \item Chaque fragment porte l'\mot{empreinte}{empreinte} de son document, avec sa version et sa date.
+    \item À la requête, l'empreinte du document est recalculée. Si elle diffère, ou si le document a disparu, le
+    fragment est périmé\index{fraîcheur (du corpus)}.
+    \item Un fragment périmé est écarté, ou servi avec la mention « périmé ».
+    \item La version et la date disent l'âge au lecteur. Elles ne prouvent pas la fraîcheur.
+\end{enumerate}
 \end{avertissement}
 
-\textbf{[À MESURER : le scénario de péremption --- modifier une mini-application,
-incrémenter la version et le journal des modifications, réinterroger l'index sans le reconstruire, et
-vérifier que le fragment périmé est écarté ou étiqueté. Ce rejeu n'a pas
-encore été exécuté.]}
+Périmé n'est pas absent~: la bonne réponse est parfois l'historique lui-même.
 
+\subsection{Contrôler les dates elles-mêmes}
 
 \begin{attention}
 \attentiontag{verification}{Une date déclarée n'est pas une fraîcheur prouvée}
 \label{box:a17a70111b2a}
-La fraîcheur ne se lit dans l'en-tête que si la date déclarée suit le
-contenu\index{date déclarée}. Un audit d'en-têtes a trouvé trois fichiers d'un
-outil qui déclaraient la date de la veille, alors que le commit du jour les
-avait modifiés, en-tête compris : un paragraphe y avait été ajouté, la date
-non. Lu seul, chaque en-tête paraissait à jour ; dans le même dépôt,
-55~fichiers ne déclaraient aucune date. La date déclarée se confronte donc à
-une grandeur calculée ailleurs, la date du dernier commit qui a modifié le
-contenu, et un fichier sans date se compte à part, en fraîcheur illisible,
-jamais comme à jour. L'heure d'un fichier ne prouve pas davantage : une copie
-avait rendu toutes les sources d'un document compilé plus récentes que lui ;
-la recherche de leurs 310~titres dans son texte en a trouvé 306, et les quatre
-absents formaient exactement la section ajoutée depuis. Un artefact dérivé
---- index ou document compilé --- se compare à ses sources par le contenu.
+Une date écrite dans un en-tête dit quand quelqu'un a pensé à la changer, pas quand le texte a changé\index{date
+déclarée}. L'heure du fichier trompe aussi~: une simple copie la remet à neuf.
 \end{attention}
+
+\begin{exemple}
+\exempletag{verification}{Des en-têtes à la date de la veille}
+\label{box:d3e4c2f5889f}
+Un audit d'en-têtes trouve des fichiers modifiés le jour même, qui déclarent encore la date de la veille~: un
+paragraphe a été ajouté, la date n'a pas suivi. Lu seul, chaque en-tête paraît à jour. Ailleurs, une copie a rendu
+toutes les sources d'un document plus récentes que lui~: à en croire l'heure, il serait périmé. On cherche donc leurs
+titres dans son texte. Presque tous y sont~; les absents forment exactement la section ajoutée depuis.
+\end{exemple}
+
+\begin{methode}
+\methodetag{verification}{Contrôler les dates déclarées d'un corpus}
+\label{box:d1907be45c3a}
+\begin{enumerate}
+    \item Pour chaque document, lire la date déclarée, et la date du dernier commit qui a changé son contenu.
+    \item Déclarée plus ancienne que le commit~: l'en-tête est en retard. Le signaler.
+    \item Sans date déclarée~: compter le document à part, « fraîcheur illisible », jamais « à jour ».
+    \item Un fichier dérivé (index, document compilé) se compare à ses sources par le contenu, jamais par l'heure.
+\end{enumerate}
+\end{methode}
 

@@ -12,7 +12,7 @@ trois limites~:
 
 \begin{itemize}
     \item \textbf{saturation}\index{saturation}~: les trois manuels ne tiennent pas ensemble
-          dans le contexte, et chaque lecture pousse dehors ce qui précède~;
+          dans le \mot{contexte}{contexte}, et chaque lecture pousse dehors ce qui précède~;
     \item \textbf{sérialisation}\index{sérialisation}~: les tâches indépendantes s'exécutent
           l'une après l'autre alors que rien ne les ordonne~;
     \item \textbf{contamination}\index{contamination}~: une hypothèse fausse prise au début
@@ -36,7 +36,7 @@ contaminer.}
 
 \subsubsection{Parallélisme réel}
 
-Les tâches indépendantes s'exécutent en même temps. Dans la campagne
+Les tâches indépendantes s'exécutent en même temps. Dans la \mot{campagne}{campagne}
 illustrée, les huit agents de la phase~1 ont tourné simultanément~; le plus
 long (lecture du manuel d'un multimètre, plus de cent pages) a duré près de neuf minutes --- c'est aussi,
 à peu près, la durée totale de la phase. En séquentiel, la somme aurait
@@ -45,23 +45,23 @@ humaine.
 
 \subsubsection{Économie et hygiène de contexte}
 
-L'orchestrateur ne voit \textbf{jamais} le détail du travail des agents~:
+L'\mot{orchestrateur}{orchestrateur} ne voit \textbf{jamais} le détail du travail des agents~:
 il ne reçoit que leur rapport final\index{rapport final} (quelques kilo-octets), les livrables
 étant écrits sur disque. Son contexte reste disponible pour ce qui est
 réellement son travail~: décider, recoudre, vérifier. Corollaire important
 pour l'audit~: ce que l'orchestrateur sait du travail d'un agent est
 exactement ce que le rapport et les fichiers disent --- ni plus, ni moins.
 
-Un diagnostic réel de consommation, mené sur une session ayant cumulé
-près de 1\,400~tours pour 350~\$ sans jamais déléguer à un sous-agent
+Un diagnostic réel de consommation, mené sur plusieurs \mot{session}{sessions}, près de
+1\,400~tours en tout, pour 350~\$ sans jamais déléguer à un sous-agent
 (aucun appel à l'outil \texttt{Agent} sur près de 4\,900~messages), donne la mesure de ce que coûte
-de s'en passer~: contexte par tour de médiane 286~k, p90 572~k, jusqu'à
-926~k jetons sur la session la plus longue --- et, dans cette même
+de s'en passer. À chaque tour, l'agent relit tout son contexte~: plus de 286\,000~jetons une fois sur deux, plus de
+572\,000 une fois sur dix, et jusqu'à 926\,000 dans la session la plus longue. Dans cette
 session de près de 500~tours, les derniers tours coûtaient environ \textbf{6 fois}
 les premiers pour un travail identique. Un geste isolé le rend palpable~:
-un \texttt{grep} sur trente fichiers coûtant 0,14~\$ de relecture et 40~k
+un \texttt{grep} sur trente fichiers coûtant 0,14~\$ de relecture et 40\,000
 jetons de contexte permanent tombe à 0,01~\$ et 500~jetons dès qu'il est
-confié à un sous-agent, dont seule la synthèse remonte.
+confié à un \mot{sousagent}{sous-agent}, dont seule la synthèse remonte.
 
 \begin{attention}
 \attentiontag{mesure}{L'ordre des leviers de coût compte autant que leur choix}
@@ -75,7 +75,7 @@ correct~: une heure de mise en place) vient ensuite --- c'est elle qui rend
 le découpage indolore. Le routage vers un modèle moins cher ne devient
 rentable qu'\emph{après}~: confier à un modèle bon marché un contexte resté
 massif ne fait que payer moins cher une relecture toujours obèse --- les
-deux leviers se multiplient, ils ne se substituent pas. Seul le compactage
+deux leviers se multiplient, ils ne se substituent pas. Seul le \mot{compactage}{compactage}
 sort de cet ordre~: c'est un arbitrage contre le travail refait, pas une
 optimisation.
 \end{attention}
@@ -101,7 +101,7 @@ surprise est restée locale à son agent, documentée dans sa note.
 
 \subsubsection{Vérifiabilité}
 
-Chaque agent laisse une trace auditable\index{vérifiabilité}~: ses livrables fichiers, sa note
+Chaque agent laisse une \mot{trace}{trace} auditable\index{vérifiabilité}~: ses livrables fichiers, sa note
 d'intégration, son rapport. La campagne entière se relit après coup ---
 c'est ce qui permet au présent document d'exister, et c'est ce qui permet
 à un relecteur de contester\index{contestation} un choix précis sans tout refaire.
@@ -111,7 +111,7 @@ c'est ce qui permet au présent document d'exister, et c'est ce qui permet
 \begin{attention}
 \attentiontag{decoupage}{L'orchestration a un coût fixe}
 \label{box:6a92e8fe9e18}
-Découper, rédiger les consignes, lire les rapports, recoudre~: sur une tâche
+Découper, rédiger les \mot{consigne}{consignes}, lire les rapports, recoudre~: sur une tâche
 unique et courte, ce coût dépasse le gain. Une correction de bogue localisée,
 une question, une modification d'un seul fichier se traitent en direct,
 sans agent.
@@ -127,7 +127,7 @@ Trois contre-indications franches~:
           convergent sur le même fichier central, la disjonction
           (\textsection\,\ref{sec:decoupage}) est impossible --- il faut d'abord
           restructurer, ou accepter le travail en direct~;
-    \item \textbf{exploration ouverte}~: tant qu'on ne sait pas ce qu'on
+    \item \textbf{exploration ouverte}~: tant que l'on ne sait pas ce que l'on
           cherche, on ne peut pas écrire d'ordre de mission autosuffisant.
           L'exploration se fait d'abord (éventuellement avec UN agent de
           recherche), l'orchestration ensuite.
@@ -169,7 +169,7 @@ Un objectif qui n'a pas été énoncé n'est pas un objectif que l'agent peut
 servir. La symétrie avec l'audit est exacte~: un audit ne confond jamais
 « non lu » et « conforme »~; un opérateur ne compte jamais sur ce qu'il n'a
 pas dit. L'intention non énoncée ne produit pas un travail neutre~: elle
-produit un travail orienté, par défaut, vers le cas particulier qu'on a sous
+produit un travail orienté, par défaut, vers le cas particulier que l'on a sous
 les yeux.
 \end{avertissement}
 
@@ -198,23 +198,26 @@ effet de bord, un moteur qui ne sait rien de ses clients. Sans elle, les
 mêmes occurrences seraient autant de branches conditionnelles, et la
 part de mécanisme passerait de 1,7~\% à près de 100~\%. Le coût d'une
 intention tardive n'est pas fixé par la taille du changement, mais par les
-disciplines qu'on avait déjà~; celles qui rendent un code vérifiable sont
+disciplines que l'on avait déjà~; celles qui rendent un code vérifiable sont
 les mêmes qui le rendent réutilisable.
 \end{exemple}
 
 \begin{attention}
 \attentiontag{mesure}{Le compte grossier au bon endroit}
 \label{box:3dd0bc73040c}
-Même cas. Un premier classement --- « la ligne commence-t-elle par \texttt{\#}~? » ---
-rend 51~occurrences sur 60 hors commentaire, soit 85~\%. Le chiffre est
-exact~: le comptage jeton par jeton retrouve les mêmes neuf commentaires.
-C'est sa lecture qui est fausse~: « hors commentaire » lu comme « du code,
-donc cher », alors que 50 de ces 51 occurrences sont des chaînes, que le
-test ne distingue pas. Produit par un script, exprimé en pourcentage,
-cohérent avec l'intuition, il a toutes les apparences d'une mesure, et
-mène à la conclusion inverse de la bonne. Un compte grossier placé au bon
-endroit ment mieux qu'une absence de compte.
+Un compte grossier placé au bon endroit ment mieux qu'une absence de compte. Produit par un script, exprimé en
+pourcentage, conforme à l'intuition, il a toutes les apparences d'une mesure. Avant de s'en servir, on ouvre quelques
+éléments de chaque catégorie, pour voir ce qu'elle contient vraiment.
 \end{attention}
+
+\begin{exemple}
+\exempletag{mesure}{Un pourcentage exact, une lecture fausse}
+\label{box:9a0baf919e95}
+Même cas. Un premier classement demande seulement si la ligne commence par \texttt{\#}, le signe d'un commentaire. Il
+trouve 85~\% des occurrences hors commentaire, et le chiffre est exact. On le lit « du code, donc cher à changer ». Or
+presque toutes ces occurrences sont des chaînes de caractères, que le test ne distingue pas, et qui se déplacent sans
+peine. La conclusion était l'inverse de la bonne.
+\end{exemple}
 
 \begin{methode}
 \methodetag{mesure}{Figer la mesure, publier sa frontière et sa portée}
@@ -228,7 +231,7 @@ Trois gestes rendent un tel chiffre utilisable~:
           le nom d'un transporteur comme moteur et un numéro de compte comme profil est un
           choix, lié au produit actuel, qui décide du résultat~; le
           périmètre se publie avec ses exclusions (HTML généré, données JSON,
-          sources privées, journaux et navettes, fichiers non suivis), faute
+          sources privées, journaux et \mot{navette}{navettes}, fichiers non suivis), faute
           de quoi « 60 occurrences » se relira comme un nombre absolu~;
     \item \textbf{dire ce que la mesure ne dit pas}~: elle établit que la
           dette de mélange client/moteur, dans le code déjà écrit, est faible

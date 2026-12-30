@@ -1,0 +1,18 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    malade/.style={rectangle, sharp corners, draw=black!50, fill=orange!35, minimum width=1.15cm, minimum height=.5cm, inner sep=1pt},
+    sain/.style={rectangle, sharp corners, draw=black!50, fill=white, minimum width=1.15cm, minimum height=.5cm, inner sep=1pt},
+    classe/.style={draw=blue!60, thick, rounded corners=2pt},
+    titre/.style={font=\small\bfseries}, note/.style={font=\scriptsize, align=center}]
+  \newcommand{\colonne}[5]{%
+    \foreach \i in {1,...,4}{\ifnum\i>#3 \node[sain] at (#1,-.5*\i) {rien};\else \node[malade] at (#1,-.5*\i) {grippe};\fi}
+    \draw[classe] (#1-.66,-.2) rectangle (#1+.66,-2.3);
+    \node[note] at (#1,.08) {#2}; \node[note] at (#1,-2.75) {soupçon~:\\\textbf{#4}};#5}
+  \foreach \i in {1,...,4}{\node[malade] at (0,-.5*\i) {grippe}; \node[sain] at (1.15,-.5*\i) {rien};}
+  \draw[classe, black!55] (-.66,-.2) rectangle (1.81,-2.3);
+  \node[titre] at (.57,.85) {Le tableau entier}; \node[note] at (.57,-2.75) {soupçon~:\\\textbf{50~\%}};
+  \colonne{4.6}{30--39 ans}{3}{75~\%}{} \colonne{6.2}{40--49 ans}{1}{25~\%}{}
+  \node[titre] at (5.4,.85) {Rangés par âge}; \node[note] at (5.4,-3.5) {$k=4$\quad$\ell=2$\quad$t=0{,}25$};
+  \colonne{9.7}{Paris}{2}{50~\%}{} \colonne{11.3}{Lyon}{2}{50~\%}{}
+  \node[titre] at (10.5,.85) {Rangés par ville}; \node[note] at (10.5,-3.5) {$k=4$\quad$\ell=2$\quad$t=0$};
+\end{tikzpicture}

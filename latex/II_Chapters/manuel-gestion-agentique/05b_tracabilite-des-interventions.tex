@@ -34,10 +34,7 @@ remplace ou supprime un fichier de l'utilisateur est notée au journal.
 
 Le bac à sable et ses scripts bougent parfois~; la règle les suit. Le déplacement,
 le renommage ou la fusion d'un bac à sable s'inscrit au journal d'arrivée et à
-celui de tout bac à sable qui en reçoit une part. Dans un cas réel, le journal et
-l'index d'un bac à sable sont partis d'un côté, ses six cent soixante-dix autres
-fichiers de l'autre, mêlés à ceux d'un autre bac à sable, sans une entrée nulle
-part~: l'auteur du déplacement n'a pas été identifié. À l'audit, un journal
+celui de tout bac à sable qui en reçoit une part. Sans cela, le journal et l'index peuvent partir d'un côté, des centaines de scripts de l'autre, sans que personne sache qui les a déplacés~: c'est arrivé. À l'audit, un journal
 qui cite des fichiers absents, ou des fichiers qu'aucun journal ne cite,
 trahissent un tel déplacement.
 
@@ -56,13 +53,9 @@ journal nomme son commit, avec l'empreinte des fichiers qui ont tourné.
 Le \texttt{sandbox/} à la racine du projet contient le code
 ponctuel, jamais une copie des données. Ses fichiers portent une date et un
 sujet (\texttt{AAAA-MM-JJ\_sujet.py}, le sujet en anglais, en minuscules, mots
-séparés par des tirets~: \texttt{2026-10-07\_count-sessions.py}), ainsi qu'un
+séparés par des tirets~: \texttt{\ldots\_count-sessions.py}), ainsi qu'un
 en-tête d'une ou deux lignes qui dit ce que le script cherche à établir et la
-discussion d'origine. Le nom \texttt{sandbox/} est commun aux deux postes
-depuis le 2026.12.23~; \texttt{sandbox-tooling/} désigne l'outillage
-durable d'une application, \texttt{sandbox-engine/} l'arbre de travail d'un
-moteur d'orchestration, et \texttt{sandbox-disposable/} l'ancien nom, gardé par
-un projet jusqu'à son alignement.
+discussion d'origine. Le nom \texttt{sandbox/} est le même dans tous les projets et sur tous les postes. Un autre usage prend un autre nom~: \texttt{sandbox-tooling/} pour l'outillage durable d'une application, \texttt{sandbox-engine/} pour l'arbre de travail d'un moteur d'orchestration.
 Dans des emplacements de preuve distincts, le projet conserve~:
 \begin{itemize}
     \item \texttt{JOURNAL.md}~: une entrée datée par demande, avec la demande

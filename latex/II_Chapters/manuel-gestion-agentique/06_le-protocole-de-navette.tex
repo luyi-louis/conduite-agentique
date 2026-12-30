@@ -6,8 +6,11 @@ qu'aucune des deux ne voit entièrement --- deux machines, deux dépôts, un
 banc et un poste de développement --- le disque partagé du
 \textsection\,\ref{sec:architecture} ne suffit plus~: il faut un canal
 explicite entre deux acteurs qui ne partagent \emph{aucun} contexte commun.
-Ce canal est la \textbf{navette}\index{navette}~: un compte-rendu structuré, remis en fin
-de tâche ou de tour, que l'autre partie lit avant d'agir.
+Ce canal est la navette.
+
+\definition{navette}
+\index{navette}
+Elle est remise en fin de tâche ou de tour, et l'autre partie la lit avant d'agir.
 
 Dans le cas le plus simple, la navette relie deux acteurs. Dans une révision
 multi-agents, elle devient un registre partagé~: chaque message doit pouvoir
@@ -26,21 +29,25 @@ un verdict global) --- vérifié par exécution, vérifié par lecture de
 (\texttt{sha256} du paquet livré, versions citées) qui rend un écart entre
 deux copies \emph{constatable} au lieu d'être supposé~; une réponse
 \textbf{point par point} à la navette précédente, pour que rien ne se
-perde~; et une rubrique explicite \textbf{« ce que je ne peux pas vérifier
-d'ici »} --- ce n'est pas une politesse~: dans le cas réel qui a fondé
-cette règle, c'est elle qui a porté la réserve ayant permis à l'autre
-session de tester une prémisse plutôt que d'appliquer un correctif qui
-aurait été du code mort. Gabarit réutilisable en
+perde~; et une rubrique explicite \textbf{« ce que je ne peux pas vérifier d'ici »}. Gabarit réutilisable en
 annexe~\ref{chap:annexepatrons}.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{communication}{La réserve qui a évité un correctif inutile}
+\label{box:ddc564861b73}
+Une session demande à une autre de corriger un défaut. Sous « ce que je ne peux pas vérifier d'ici », elle écrit~: «
+ta copie peut avoir divergé de la mienne ». L'autre vérifie donc ce point avant de corriger. La copie avait bien
+divergé, et le défaut n'y était pas~: le correctif n'aurait servi à rien.
+\end{exemple}
 
 \begin{methode}
 \methodetag{identite}{Estampiller la provenance}
 \label{box:32f611483d56}
 Deux copies qui ne divergent pas peuvent quand même s'accuser de diverger,
 faute de preuve~: la question « avons-nous travaillé sur le même état~? »
-doit avoir une réponse mécanique, pas une réponse qu'on s'écrit. Chaque
-artefact livré porte donc les versions lues dans ses en-têtes et une
+doit avoir une réponse mécanique, pas une réponse que l'on s'écrit. Chaque
+paquet livré porte donc les versions lues dans ses en-têtes et une
 empreinte \texttt{sha256} de l'arbre empaqueté (\texttt{VERSION.txt}). Un
 écart devient alors observable au lieu d'être débattu.
 \end{methode}
@@ -62,7 +69,7 @@ jamais tranché unilatéralement par un agent.
 Quand un changement est à cheval sur deux propriétaires --- ici, le chemin
 où une application écrit ses données et le garde-fou de sauvegarde de son
 installeur --- les désynchroniser dans le mauvais sens peut
-\textbf{détruire} ce qu'on cherchait à protéger. La parade~: un ordre
+\textbf{détruire} ce que l'on cherchait à protéger. La parade~: un ordre
 d'exécution explicite (« je confirme mon côté avant que tu bouges le
 tien ») et un choix délibéré du sens de l'erreur --- se tromper du côté qui
 coûte une sauvegarde ratée, jamais du côté qui détruit.
@@ -87,21 +94,23 @@ Dès la première navette, l'en-tête porte, après le périmètre du gabarit
 vérifier. Le \textbf{mandat}\index{mandat (d'une navette)}~: les mots de
 l'utilisateur, cités tels quels, avec leur date et la ligne du journal qui
 les consigne~; un résumé se marque comme tel, et un point acquis sur un
-résumé hérite de l'écart entre le résumé et la demande. Dans un cas réel, le
-premier point d'une navette, dont tout le reste dépendait, était acquis sur
-un mandat résumé~; cité au tour suivant, le texte exact a confirmé
-l'opération, mais il a fait entrer dans le périmètre une application que la
-navette proposait d'écarter. Le \textbf{terme}\index{terme (d'une navette)}~:
+résumé hérite de l'écart entre le résumé et la demande. Le \textbf{terme}\index{terme (d'une navette)}~:
 le nombre maximal de tours, les seuls événements qui en ajoutent un --- un
 faux succès reproduit, une perte de données, une erreur introduite dans un
 livrable, qui se corrigent sur-le-champ ---, et la liste « après clôture » où
 va le reste. Un tour au-delà du plafond cite son motif~; le dernier tour
 contre-vérifie les corrections du précédent, et ce qui reste se publie
-\texttt{[ASSUMÉ]} ou \texttt{[À SURVEILLER]}, jamais sous silence. Sans terme
-écrit, une revue adverse trouve toujours quelque chose, et la navette
-s'arrête quand l'humain s'impatiente~: dans un cas réel, il a demandé combien
-d'allers-retours restaient, et aucune règle ne permettait de répondre.
+\texttt{[ASSUMÉ]} ou \texttt{[À SURVEILLER]}, jamais sous silence. Sans terme écrit, une revue adverse trouve toujours quelque chose.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{communication}{Un mandat résumé, une application oubliée}
+\label{box:f96eda6787e8}
+Le premier point d'une navette, dont tout le reste dépend, s'appuie sur un résumé de la demande. Au tour suivant, le
+texte exact est cité~: il confirme l'opération, mais il y fait entrer une application que la navette proposait
+d'écarter. Plus tard, l'utilisateur demande combien d'allers-retours il reste. Rien, dans la navette, ne permettait de
+répondre.
+\end{exemple}
 
 \subsection{Une instruction rapportée n'est pas un fait}
 \label{sec:instruction-rapportee}
@@ -110,7 +119,7 @@ Un agent seul confond déjà, parfois, les niveaux d'instruction~: système,
 développeur, utilisateur, contenu cité dans un fichier~; une demande actuelle
 et une demande ancienne résumée dans le contexte~; une instruction et un
 exemple. Le dialogue direct avec l'opérateur en garde pourtant, le plus
-souvent, la provenance visible. Dès qu'une navette circule, une
+souvent, la \mot{provenance}{provenance} visible. Dès qu'une navette circule, une
 \textbf{troisième source}\index{troisième source} apparaît~: ce qu'un autre
 agent rapporte de l'opérateur. Elle peut porter l'autorité d'une instruction
 sans en porter la preuve.

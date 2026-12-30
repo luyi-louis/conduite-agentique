@@ -1,39 +1,31 @@
 \section{Évaluer la récupération}
 \label{sec:rag-evaluation}
 
-Cette section est un squelette : elle fixe la méthode d'évaluation avant
-l'outil, comme le chapitre~\ref{chap:audit-code} a écrit ses contrôles avant
-de corriger, mais aucune des mesures qu'elle appelle n'existe encore.
+Le principe ne dépend d'aucun moteur. On constitue un \textbf{jeu de questions de référence}\index{questions de référence}~:
+des questions dont on connaît d'avance le passage qui porte la réponse (en anglais \emph{golden questions}). On mesure alors
+deux choses~: le bon fragment est-il parmi les $k$ premiers (le \mot{rappel}{rappel}\index{rappel} à $k$ fragments), et à quel rang.
 
-Le principe est indépendant de tout moteur. On constitue à la main un
-\textbf{jeu de questions-or}\index{jeu de questions-or} : des questions dont on sait, pour les avoir
-localisées soi-même, quel fragment du corpus porte la réponse. On mesure alors
-deux choses : la récupération ramène-t-elle le bon fragment parmi les $k$
-premiers (rappel\index{rappel} à $k$ fragments), et à quel rang. Le jeu s'écrit \emph{avant}
-de construire l'index, par la même discipline que le jeu de questions du
-manuel d'audit : un jeu écrit après coup épouse les forces de l'outil qu'il
-prétend juger.
+Le jeu s'écrit \emph{avant} l'index, comme les contrôles du chapitre~\ref{chap:audit-code} avant les corrections. Écrit après, il
+épouserait les forces de l'outil qu'il prétend juger.
 
-L'évaluation doit aussi séparer deux échecs que le score agrège : la question
-dont la réponse est dans le corpus mais que l'index n'a pas ramenée, et la
-question dont la réponse n'est pas dans le corpus. C'est la distinction du
-catalogue publiable de l'audit --- « rien trouvé » n'est pas « pas
-cherché » --- transposée à la récupération.
+\begin{methode}
+\methodetag{mesure}{Écrire un jeu de questions de référence}
+\label{box:3fe8c02b76d5}
+\begin{enumerate}
+    \item Tirer des passages au hasard dans le corpus, sans regarder les sections.
+    \item Faire écrire une question par passage, par quelqu'un qui ignore la découpe et le moteur, avec l'extrait exact qui y répond.
+    \item Ajouter des questions auxquelles le corpus ne répond pas, une sur six environ.
+    \item Écrire les seuils de décision avant la première mesure.
+    \item Poser les questions dans la langue de ceux qui les poseront vraiment.
+\end{enumerate}
+\end{methode}
 
 \begin{attention}
 \attentiontag{perimetre}{Un silence de l'index n'est pas une absence du corpus}
 \label{box:fb562387189b}
-Quand la récupération ne ramène rien d'utile\index{silence de l'index}, deux états sont possibles : le
-corpus ne contient pas la réponse, ou il la contient et l'index l'a manquée.
-Un système qui ne distingue pas les deux transforme chaque défaut d'indexation
-en fausse certitude d'absence --- la faille~1 de l'audit, conclure sur ce
-qu'on n'a pas lu, sous sa forme la plus industrielle. L'évaluation doit
-compter ces deux échecs séparément, et le système en production doit publier
-son périmètre d'ingestion pour que le premier état soit vérifiable.
+Quand la récupération ne ramène rien d'utile\index{silence de l'index}, deux états sont possibles~: le corpus ne contient pas la
+réponse, ou il la contient et l'index l'a manquée. Qui ne les distingue pas prend chaque défaut de l'index pour une
+certitude d'absence. L'évaluation en tient donc deux comptes distincts. En service, le système publie la liste de ce
+qu'il a indexé~: c'est le seul moyen de vérifier le premier état.
 \end{attention}
-
-\textbf{[À MESURER : rappel à $k$ fragments et rang moyen de la bonne source
-sur le jeu de questions-or, dans les quatre configurations du
-tableau~\ref{tab:rag-programme} --- corpus standardisé ou non, découpe
-déclarée ou naïve. Aucun chiffre n'existe à ce jour.]}
 

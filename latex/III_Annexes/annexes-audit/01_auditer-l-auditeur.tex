@@ -19,7 +19,7 @@ l'application, mais l'angle mort de l'outil. Les sept failles ci-dessous sont
 consignées parce qu'aucune n'est propre à ce code : ce sont des pièges de la
 démarche, reproductibles dans n'importe quel auditeur statique.
 
-\subsection{Faille 1 --- Conclure sur du code qu'on n'a pas lu}
+\subsection{Faille 1 --- Conclure sur du code que l'on n'a pas lu}
 
 Pour éviter le bruit des bibliothèques minifiées, l'outil écartait toute ligne
 de plus de 1000 caractères. Sur une application HTML autonome, cette règle
@@ -101,7 +101,7 @@ qui simule une couverture.
 
 La navette qui a corrigé cet outil a ensuite généralisé la règle : le défaut ne
 concerne pas que les règles de détection. Une garde à l'import, une sonde, un
-consommateur de rapport sont exposés au même silence --- \emph{une garde jamais
+lecteur de rapport sont exposés au même silence --- \emph{une garde jamais
 vue refuser est indiscernable d'une garde absente}. La sonde qui devait établir
 l'existence des gardes de vocabulaire a été refaite pour réparer les tables une
 à une, dans l'ordre du graphe d'import, jusqu'à voir chaque garde refuser
@@ -110,7 +110,7 @@ l'existence des gardes de vocabulaire a été refaite pour réparer les tables u
 \begin{avertissement}
 \regletag{verification}{Voir chaque garde refuser pour son propre compte}
 \label{box:b6c3977045b8}
-Gardes, sondes et consommateurs relèvent de la même exigence que les règles de
+Gardes, sondes et lecteurs de rapport relèvent de la même exigence que les règles de
 détection, et trois dispositifs de la navette la rendent tenable :
 \begin{itemize}
     \item \textbf{le témoin.} Parmi dix cas testant la déclaration
@@ -118,7 +118,7 @@ détection, et trois dispositifs de la navette la rendent tenable :
     reste en \texttt{review}. Sans lui, les neuf autres passeraient aussi avec
     un correctif qui neutraliserait la famille en toutes circonstances ;
     \item \textbf{le cas jumeau.} Toute vérification est doublée d'un jumeau
-    qui prouve qu'elle peut échouer : le consommateur qui recalcule le verdict
+    qui prouve qu'elle peut échouer : le lecteur qui recalcule le verdict
     est doublé d'un cas qui injecte une contradiction et vérifie qu'elle serait
     vue ; un motif de dérogation « mesuré par corpus » est doublé d'un cas qui
     montre la mesure en échec ;
@@ -126,7 +126,7 @@ détection, et trois dispositifs de la navette la rendent tenable :
     change le résultat d'aucune cible réelle, le dire : sa valeur est ce
     qu'elle attrapera, pas ce qu'elle vient d'attraper. La frontière se mesure
     alors sur des gabarits jumeaux qui ne diffèrent \emph{que} par la propriété
-    testée --- car un gabarit d'attente ne vérifie que les cas qu'on a pensé à
+    testée --- car un gabarit d'attente ne vérifie que les cas que l'on a pensé à
     écrire, et le jumeau vaut plus que le cas : sans lui, une règle qui ne se
     déclenche jamais passerait pour une règle bien bornée.
 \end{itemize}
@@ -139,10 +139,7 @@ Le pendant des deux règles précédentes. Une règle silencieuse simule une
 couverture ; une \emph{métrique} dont on découvre qu'elle mesure autre chose
 que ce qu'elle annonce fait pire, car elle rend du vert. Elle se
 \textbf{retire}, elle ne se rustine pas --- et l'affirmation qu'elle portait
-se confie à un contrôle indiscutable, ou reste non établie. Cas réel : une
-mesure de largeur d'un élément d'interface était contaminée par l'encre d'une
-étiquette pivotée ; elle a été supprimée, et la propriété confiée à un
-comptage de nœuds. Une métrique fragile qui passe au vert est pire que pas de
+se confie à un contrôle indiscutable, ou reste non établie. Une métrique fragile qui passe au vert est pire que pas de
 métrique : elle occupe la place de celle qui aurait mordu.
 
 Le piège de mesure qui l'accompagne mérite d'être connu, car il est
@@ -153,6 +150,13 @@ case « caractère absent » et une lettre ordinaire avancent tous de la
 comparaison de l'encre tranche (292 contre 421). Une assertion de largeur n'y
 voit rien, et passe.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{verification}{Une largeur faussée par une étiquette}
+\label{box:e1840b5c2f43}
+Un essai mesure la largeur d'un élément d'interface. L'encre d'une étiquette pivotée, à côté, fausse la mesure sans
+que rien le dise. La mesure est supprimée, et un comptage d'éléments, indiscutable, la remplace.
+\end{exemple}
 
 
 \subsection{Ce que le témoin et le jumeau ne garantissent pas}
@@ -176,7 +180,7 @@ son détecteur ne connaissait que la forme préfixée, et l'application rangeait
 forme brute. L'autre comptait zéro titre numéroté dans des documents dont le
 sommaire affichait « 3.1 » : la numérotation passait par un style lié, et le cas
 positif du détecteur, comme son jumeau, n'exerçait que la forme directe ---
-tous deux étaient verts. Un cas positif n'éprouve que la forme qu'on a pensé à
+tous deux étaient verts. Un cas positif n'éprouve que la forme que l'on a pensé à
 écrire.
 
 \begin{avertissement}
@@ -200,7 +204,7 @@ mutations d'un contrôleur de manifeste touchaient toutes le manifeste, jamais
 les sources. Ils prouvaient qu'un comparateur distingue deux nombres, pas que la
 chaîne entière --- producteur, fichier écrit, relecture, comparaison --- voit une
 dérive du producteur. Aucun défaut réel n'est passé par ce trou ; c'est un
-manque de preuve, et le consommateur froid de cette annexe montre la pratique
+manque de preuve, et le lecteur froid de cette annexe montre la pratique
 qui le comble : ses mutations portent sur le producteur.
 
 \paragraph{L'historique comme jumeau.} Un outil qui garde ses anciennes
@@ -225,7 +229,7 @@ anciennes existent, la suite actuelle se rejoue contre elles, et chaque échec
 se vérifie pour sa raison. Un contrôle bloquant tient, sur les exécutions
 réelles, le compte daté de ses refus à raison, de ses refus à tort et des
 défauts passés sans refus --- ces derniers ne sont connus que par un autre
-chemin, et leur compte est un plancher. Un contrôle qu'on n'a vu refuser qu'à
+chemin, et leur compte est un plancher. Un contrôle que l'on n'a vu refuser qu'à
 tort n'a pas encore prouvé sa valeur, et cela se dit ; quand un refus est
 requalifié en faux positif, la phrase qui le présentait comme un succès se
 corrige avec lui.
@@ -414,9 +418,9 @@ fragile à la première refonte du code (\emph{refactoring}).
 \end{enumerate}
 
 Une septième s'ajoute à la section suivante, une fois l'outil appliqué à ses
-propres artefacts : \emph{un motif de code se cherche dans du code}
+propres fichiers : \emph{un motif de code se cherche dans du code}
 (§\ref{sec:interface-audit}). Les quatre dernières viennent de deux lecteurs
-qu'on oublie --- la machine qui lit le rapport, et l'humain qui ouvre le dossier
+que l'on oublie --- la machine qui lit le rapport, et l'humain qui ouvre le dossier
 sans savoir programmer (§\ref{sec:nommer}).
 
 \begin{avertissement}

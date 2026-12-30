@@ -4,9 +4,12 @@ Un agent de code est un programme qui dialogue avec un modèle de langage
 distant pour modifier des fichiers sur la machine de l'utilisateur. Chaque tour
 de dialogue a deux coûts, de natures différentes.
 
-Le premier est le \textbf{jeton}\index{jeton} (\emph{token}) : l'unité de découpage du texte
-facturée par le fournisseur du modèle. Un tour consomme des jetons d'entrée (le
-contexte envoyé) et des jetons de sortie (la réponse produite). C'est la
+Le premier se compte en \mot{jeton}{jetons} (en anglais, \emph{token}).
+
+\definition{jeton}
+\index{jeton}
+Un tour consomme des jetons d'entrée (le
+\mot{contexte}{contexte} envoyé) et des jetons de sortie (la réponse produite). C'est la
 grandeur que tout le monde mesure, parce qu'elle apparaît sur la facture.
 
 Le second est l'\textbf{octet transmis}\index{octet transmis}. Il n'apparaît sur aucune facture, mais
@@ -16,7 +19,7 @@ simplement soucieux de comprendre le comportement de son outil, c'est une
 grandeur de premier ordre.
 
 L'intuition suggère que les deux sont proportionnels. Ils ne le sont pas :
-un jeton relu depuis le cache coûte peu mais traverse quand même le réseau, et
+un jeton relu depuis le \mot{cache}{cache} coûte peu mais traverse quand même le réseau, et
 un outil web peut télécharger plusieurs mégaoctets pour quelques milliers de
 jetons seulement.
 

@@ -55,7 +55,7 @@ inventée ajoutée au \texttt{README.md} le fait échouer. Ensuite, ce qu'il ne
 couvre pas est écrit : le manuel dissèque une \emph{autre} application, dont les
 noms de fichiers ne désignent rien ici, et un ancien nom cité à dessein --- pour
 expliquer pourquoi il a changé --- doit être inscrit explicitement dans une
-liste d'exemption. Un contre-exemple doit pouvoir être nommé sans qu'on exige
+liste d'exemption. Un contre-exemple doit pouvoir être nommé sans que l'on exige
 son existence.
 
 
@@ -67,7 +67,7 @@ Pour des agents, déplacer ou fusionner un dossier de projet change une adresse
 que d'autres ont notée. On inventorie d'abord ce
 qui lit ce nom : règles, permissions et mémoires des agents, consignes et textes
 qu'un script fabrique pour eux, code qui calcule sa racine, scripts qui
-parcourent les dossiers, gardes des projets consommateurs. Puis, avant tout
+parcourent les dossiers, gardes des projets qui l'emploient. Puis, avant tout
 mouvement, le code est rendu indépendant de son emplacement, sur place, tests
 à l'appui, et ce qui dépend du chemin plutôt que des octets --- longueur face
 aux limites des outils, règles d'exclusion héritées d'un dossier parent ---
@@ -77,13 +77,16 @@ copier, n'écrase rien, note chaque mouvement pour pouvoir l'annuler, et
 déplace le dépôt git en dernier. Trois relevés prouvent l'arrivée : des
 inventaires avant et après identiques, aux renommages déclarés près (chemin,
 taille, empreinte, statut suivi ou ignoré), aucun fichier suivi modifié ou
-manquant, et une vraie exécution de bout en bout, car un inventaire ne prouve
-que la forme. Dans un cas réel, le déplacement d'un outil vers un dossier
-d'archive a échoué deux fois à cause du chemin : une destination vérifiée
-libre était hors d'atteinte, git refusant un chemin trop long ; puis
-52~fichiers sont devenus suivis, leur règle d'exclusion restée dans le
-dossier d'origine --- la comparaison du statut suivi l'a vu.
+manquant, et une vraie exécution de bout en bout, car un inventaire ne prouve que la forme.
 \end{methode}
+
+\begin{exemple}
+\exempletag{perimetre}{Deux échecs, à cause du chemin}
+\label{box:6f3518dfef69}
+Un outil part vers un dossier d'archive. Premier essai~: la destination est libre, mais Git refuse un chemin trop
+long. Second essai~: une cinquantaine de fichiers ignorés deviennent suivis, parce que leur règle d'exclusion est
+restée dans le dossier d'origine. La comparaison des statuts, avant et après, l'a montré.
+\end{exemple}
 \subsection{Deux noms qui ne diffèrent que par un point}
 
 La façade en ligne de commande s'appelait \texttt{agentmon.py}, à côté du paquet
@@ -121,7 +124,7 @@ défaut là où il n'est pas.
 changer, même quand il marche. La façade s'appelle \texttt{agent-monitoring.py} :
 un nom à tiret n'est pas un identifiant Python, donc ce fichier n'est importable
 sous aucun nom, donc aucune collision n'est plus possible. Un script qu'on lance
-et un paquet qu'on importe n'ont pas à se disputer un nom.
+et un paquet que l'on importe n'ont pas à se disputer un nom.
 
 Corollaire immédiat, et c'est ce qui rend la règle~10 tenable : aucun message ne
 doit écrire ce nom en dur. \texttt{argparse} lit \texttt{sys.argv[0]}, les

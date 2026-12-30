@@ -11,6 +11,6 @@
   \node[pendant] (c) at (0,-3.1) {\textbf{Dossier neuf}\\une copie de l'état de départ, rien d'autre};
   \node[pendant] (a) at (4.9,-3.1) {\textbf{Agent}\\travaille seul~; tout est enregistré};
   \node[apres] (j) at (9.8,-3.1) {\textbf{Verdict}\\9 fichiers justes sur 10~: \emph{échec}, 41\,000 jetons, 3 min};
-  \draw[->] (d) -- (c); \draw[->] (e.south) -- ++(0,-0.35) -| ([xshift=6mm]c.north); \draw[->] (o) -- (j);
+  \draw[->] (d) -- (c); \draw[->, coude] (e.south) -- ++(0,-0.35) -| ([xshift=6mm]c.north); \draw[->] (o) -- (j);
   \draw[->] (c) -- (a); \draw[->] (a) -- (j);
 \end{tikzpicture}

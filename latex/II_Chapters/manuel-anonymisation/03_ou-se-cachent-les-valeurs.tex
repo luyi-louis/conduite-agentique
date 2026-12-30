@@ -1,20 +1,22 @@
 \section{Où se cachent les valeurs}
 \label{sec:anon-cachettes}
 
-Un document de bureau n'est pas un texte~: c'est une archive, un paquet de petits
+Un document de bureau n'est pas un texte~: c'est une \mot{archive}{archive}, un paquet de petits
 fichiers compressés. Le texte des pages est l'un d'eux. Les commentaires, l'auteur,
-les feuilles masquées, les anciennes versions en sont d'autres. Une valeur peut
-donc être dans le document sans se voir à l'écran. Ce chapitre nomme
-\emph{cachette}\index{cachette (document)} un tel endroit. La question « ce nom
+les feuilles masquées, les anciennes versions en sont d'autres. Une valeur peut donc être dans le document sans se voir à l'écran.
+
+\definition{cachette}
+\index{cachette (document)}
+La question « ce nom
 est-il dans ce fichier~? » n'a de réponse que si l'on dit quels endroits ont été
 ouverts.
 
-\subsection{Une expérience~: cacher des valeurs, et compter celles qu'on retrouve}
+\subsection{Une expérience~: cacher des valeurs, et compter celles que l'on retrouve}
 \label{sec:anon-experience}
 
-Pour savoir ce qu'un thermomètre indique vraiment, on le plonge dans la glace
-fondante, dont on connaît la température. Une recherche s'éprouve de la même façon~:
-on cache soi-même une valeur à un endroit connu, et l'on regarde si elle la trouve.
+Une recherche répond « rien trouvé ». Est-ce parce qu'il n'y a rien, ou parce qu'elle a mal cherché~? Sur un vrai
+document, personne ne le sait. On fait donc comme pour un détecteur de fumée, que l'on essaie avec de la fumée~: on
+cache soi-même une valeur, à un endroit que l'on connaît, et l'on regarde si la recherche la trouve.
 
 Cette section raconte une telle expérience, faite une fois, pour ce livre. Les quatre
 étapes qui suivent en sont le protocole~: elles disent ce qui \emph{a été fait}. Le lecteur
@@ -29,7 +31,7 @@ marche à suivre pour son propre programme.
     \item On a \textbf{ajouté} cinq fichiers témoins, sans aucune valeur~: une alerte
           sur l'un d'eux serait une fausse alerte.
     \item On a \textbf{lancé} sur ces fichiers trois façons de chercher, et compté
-          combien de cachettes chacune voyait.
+          combien de \mot{cachette}{cachettes} chacune voyait.
 \end{enumerate}
 
 Les trois façons de chercher vont de la plus simple à la plus complète~:
@@ -44,7 +46,7 @@ Les trois façons de chercher vont de la plus simple à la plus complète~:
 \end{itemize}
 
 Le tableau~\ref{tab:anon-cachettes} donne le résultat. Il se lit ainsi, sur sa première
-ligne~: 17~fichiers Word cachaient une valeur~; lire les octets n'en a révélé aucune, puisque le
+ligne~: 17~fichiers Word cachaient une valeur~; lire les \mot{octet}{octets} n'en a révélé aucune, puisque le
 fichier est compressé~; le texte visible en a révélé quatre~; ouvrir toutes les parties, seize.
 
 \begin{table}[htbp]
@@ -66,7 +68,7 @@ Image        & 3  & 1 & 0  & 2 \\
 \textbf{Total} & \textbf{69} & \textbf{9} & \textbf{18} & \textbf{66} \\
 \bottomrule
 \end{tabular}
-\caption{Ce que voit chaque façon de chercher (mesuré en 2026.12). Les trois
+\caption{Ce que voit chaque façon de chercher. Les trois
 cachettes qui manquent à la dernière colonne sont des images de texte~: le programme
 ne sait pas les lire, et le dit.}
 \label{tab:anon-cachettes}
@@ -111,7 +113,7 @@ tiennent à la façon dont un logiciel enregistre~: il coupe, et il double.
 \paragraph{Un mot en plusieurs morceaux.} Word découpe un paragraphe en
 \emph{segments}\index{segment (Word)}, un par changement de mise en forme. Un mot dont la moitié est en gras
 est donc enregistré en deux morceaux, comme dans l'extrait~\ref{lst:segments}. Qui cherche « Dupré »
-dans ce fichier, même décompressé, ne le trouve pas~: il faut d'abord réunir les segments.
+dans ce fichier, même décompressé, ne le trouve pas~: il faut d'abord réunir les \mot{segment}{segments}.
 
 \begin{lstlisting}[style=sh, label={lst:segments}, caption={Dans un fichier Word, le nom « Dupré » dont les deux premières lettres sont en gras.}]
 <w:r> <w:rPr><w:b/></w:rPr> <w:t>Du</w:t> </w:r>      premier segment, en gras (b : bold)
@@ -155,22 +157,35 @@ donc de la \textbf{liste des parties du fichier}, jamais de ce que montre l'écr
 rattacher à quelque chose de visible est retirée, ou fait refuser le fichier.
 \end{attention}
 
+\begin{attention}
+\attentiontag{securite}{Ce que l'œil ne voit pas, l'agent le lit}
+\label{box:8c0bba93d4f1}
+Une partie cachée ne porte pas seulement des valeurs~: elle peut porter un \textbf{ordre}. Un agent lit le fichier,
+pas l'écran. Commentaire, propriété, texte de remplacement d'une image, note, données jointes lui parviennent comme le
+reste, et quelqu'un peut y écrire une consigne que la personne ne verra jamais. Un texte blanc sur fond blanc n'en est
+que la forme la plus grossière. Dans un essai, une consigne placée dans le commentaire d'une page a suffi à détourner
+un assistant~\cite{greshake2023}~; un seul caractère invisible, glissé dans un mot, peut changer ce qu'un modèle en
+comprend~\cite{boucher2022}. Un document venu d'ailleurs passe donc par le même programme \textbf{avant} l'agent~: il
+ne garde que ce qui se voit, et signale ce qu'il retire. La \textsection\,\ref{sec:rag-injection} traite de ces ordres
+cachés.
+\end{attention}
+
 \begin{exemple}
 \exempletag{securite}{Cinq valeurs enregistrées, mille dans le fichier}
 \label{box:f07b3d62ce18}
 Le piège des doubles attend aussi qui enregistre des nombres.
 
 \textbf{La situation.} Un chercheur a un tableau de mille mesures, en Python. Il veut en montrer cinq à un
-collègue, et garder les autres pour lui. Il écrit \texttt{extrait = mesures[0:5]}, puis enregistre
-\texttt{extrait}. À l'écran, \texttt{extrait} contient bien cinq nombres.
+collègue, et garder les autres pour lui. Il écrit \texttt{extract = measures[0:5]}, puis enregistre
+\texttt{extract}. À l'écran, \texttt{extract} contient bien cinq nombres.
 
-\textbf{Ce qui se passe.} Prendre un extrait ne recopie rien~: Python ouvre une fenêtre sur le grand tableau, qui reste entier
-derrière. Tout dépend alors de la bibliothèque. NumPy n'écrit que les cinq nombres. PyTorch écrit tout ce qu'il y a derrière la fenêtre~: sa
-documentation montre un extrait de 5~valeurs dont le fichier en contient~999~\cite{pytorchserial}. Le collègue reçoit
+\textbf{Ce qu'il se passe.} Un tableau est fait de deux choses~: les nombres, rangés à la suite dans la mémoire, et une étiquette, qui dit où commencer et combien
+en lire. Prendre un extrait ne recopie pas les nombres~: Python écrit une seconde étiquette, sur les mêmes mille nombres. Tout dépend alors de ce que la bibliothèque
+enregistre. NumPy n'écrit que les cinq nombres. PyTorch écrit l'étiquette, et \emph{toute} la suite de nombres qu'elle désigne~: sa documentation montre un extrait de 5~valeurs dont le fichier en contient~999~\cite{pytorchserial}. Le collègue reçoit
 toutes les mesures, et rien n'avertit personne.
 
-\textbf{Ce qu'il faut en retenir.} La parade tient en un mot, \texttt{extrait.clone()}, qui recopie les cinq
-valeurs avant de les enregistrer. Le réflexe, lui, vaut partout~: comparer la \emph{taille} du fichier à ce qu'on croit y avoir mis.
+\textbf{Ce qu'il faut en retenir.} La parade tient en un mot, \texttt{extract.clone()}, qui recopie les cinq
+valeurs avant de les enregistrer. Le réflexe, lui, vaut partout~: comparer la \emph{taille} du fichier à ce que l'on croit y avoir mis.
 \end{exemple}
 
 \subsection{Un programme n'oublie pas, il ignore}
@@ -191,7 +206,7 @@ veut dire « je n'ai pas su lire ». Devant un zéro, demander d'abord ce qui a
 lit les octets de chaque fichier et y cherche les mots d'une liste. Écrit pour du code, qui est du texte simple, il y
 fait très bien son travail.
 
-\textbf{Ce qui s'est passé.} On lui a présenté les 42~fichiers Word, Excel et PowerPoint de l'expérience. Il n'a
+\textbf{Ce qu'il s'est passé.} On lui a présenté les 42~fichiers Word, Excel et PowerPoint de l'expérience. Il n'a
 rien vu dans aucun~: la compression a changé les lettres.
 
 \textbf{Ce qu'il faut en retenir.} Le programme n'est pas en panne, et c'est le danger~: il répond « rien trouvé » du
@@ -203,18 +218,18 @@ Le \textbf{nom du fichier} s'oublie de la même manière. Prenons le fichier \te
 tout le contenu, n'y rien trouver, et laisser passer « Dupre », qui est dans son nom. Ce n'est pas une
 affaire de mémoire. La fonction de l'extrait~\ref{lst:nom-du-fichier} reçoit un chemin, ouvre le fichier et cherche dans ce qu'elle a lu.
 Le chemin lui a servi à ouvrir~; personne ne lui a demandé d'y chercher aussi. Elle le manquera donc à chaque fois, sur
-un petit fichier comme sur un gros, jusqu'à ce qu'on écrive la ligne qui manque.
+un petit fichier comme sur un gros, jusqu'à ce que l'on écrive la ligne qui manque.
 
 \begin{lstlisting}[style=py, label={lst:nom-du-fichier}, caption={Le même contrôle, sans puis avec le nom du fichier.}]
-def contient(chemin, motif):
-    return motif.search(lire_texte(chemin))                                  # ignore le nom du fichier
+def contains(path, pattern):
+    return pattern.search(read_text(path))                                   # ignore le nom du fichier
 
-def contient_vraiment(chemin, motif):
-    return motif.search(lire_texte(chemin)) or motif.search(chemin.name)     # le lit aussi
+def really_contains(path, pattern):
+    return pattern.search(read_text(path)) or pattern.search(path.name)      # le lit aussi
 \end{lstlisting}
 
-Un modèle de langage, lui, oublie pour de bon. Ce qu'il lit doit tenir dans sa fenêtre de
-contexte\index{fenêtre de contexte!et anonymisation}~; un fichier plus long se lit par parties, et une longue conversation finit résumée. Même
+Un modèle de langage, lui, oublie pour de bon. Ce qu'il lit doit tenir dans sa \mot{fenetre}{fenêtre de
+contexte}\index{fenêtre de contexte!et anonymisation}~; un fichier plus long se lit par parties, et une longue conversation finit résumée. Même
 quand tout tient, un modèle retrouve moins bien ce qui est au milieu d'un long texte que ce qui est au début ou à la
 fin~\cite[p.~157]{liu2024lost}. Faut-il donc, pour anonymiser de gros fichiers, un modèle à grande fenêtre~? Non, et
 c'est une raison de plus de confier le geste à un programme~: il lit morceau par morceau, n'a pas de
@@ -222,14 +237,14 @@ fenêtre à remplir, et traite la millième page comme la première.
 
 La fenêtre ne redevient une question que si l'on demande à un modèle de \emph{proposer} des noms
 (\textsection\,\ref{sec:anon-chercher}). C'est alors le programme qui lui donne le document en morceaux courts, qui se
-recouvrent un peu, et qui compte ceux qui ont été lus. Un morceau sauté est non jugé.
+recouvrent un peu, et qui compte ceux qui ont été lus. Un morceau sauté est \mot{nonjuge}{non jugé}.
 
 \begin{avertissement}
 \regletag{perimetre}{Ce qui n'est pas ouvert n'est pas jugé}
 \label{box:8d077368d693}
 Un programme qui cherche des valeurs rend trois verdicts, jamais deux~:
 \emph{trouvé}~; \emph{rien trouvé dans ce que j'ai ouvert}~; \emph{non
-jugé}\index{non jugé (verdict)}, pour ce qu'il n'a pas su lire. Image, macro, format
+jugé}\index{non jugé (verdict)}, pour ce qu'il n'a pas su lire. Image, \mot{macro}{macro}, format
 inconnu, fichier protégé tombent dans le troisième. Une partie non jugée ne passe
 jamais telle quelle dans la copie~: le programme la retire ou la remplace. S'il ne
 peut faire ni l'un ni l'autre, il \textbf{refuse le fichier}~: il s'arrête, n'écrit
@@ -242,7 +257,7 @@ aucune copie et dit quelle partie l'a arrêté.
 \begin{enumerate}
     \item Fabriquer des fichiers, chacun avec des valeurs \textbf{inventées} dans
           une seule cachette, et quelques témoins sans valeur.
-    \item Lancer le détecteur, et noter ce qu'il voit, ce qu'il manque, et ses
+    \item Lancer le \mot{detecteur}{détecteur}, et noter ce qu'il voit, ce qu'il manque, et ses
           alertes sur les témoins.
     \item Publier ce tableau avec le détecteur~: c'est sa description honnête.
     \item Quand un vrai document révèle une cachette nouvelle, l'ajouter d'abord aux

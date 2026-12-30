@@ -4,12 +4,14 @@
 Une copie où aucune valeur du dictionnaire ne subsiste peut encore désigner quelqu'un par ce qu'elle
 garde. Ce reste se mesure, et la mesure est un calcul~: elle appartient au programme.
 
-Une donnée banale isole plus qu'on ne croit. Sur un tableau d'exercice de 32\,563~personnes, la date de
+Une donnée banale isole plus que l'on ne croit. Sur un tableau d'exercice de 32\,563~personnes, la date de
 naissance seule en désigne près de~7\,000~; avec le code postal, toutes sauf
 deux~\cite[p.~9--11]{nearabuah2026}. Dans la population des États-Unis, date de naissance, sexe et code
-postal en isolent 87~\%~\cite[p.~10]{nearabuah2026}. Ces colonnes sont des
-\emph{quasi-identifiants}\index{quasi-identifiant}~: aucune ne nomme, leur combinaison désigne
-(figure~\ref{fig:rapprochement}).
+postal en isolent 87~\%~\cite[p.~10]{nearabuah2026}. Aucune de ces colonnes ne nomme~; leur
+combinaison désigne (figure~\ref{fig:rapprochement}).
+
+\definition{quasi}
+\index{quasi-identifiant}
 
 \begin{figure}[htbp]
 \centering
@@ -19,10 +21,10 @@ disent.}
 \label{fig:rapprochement}
 \end{figure}
 
-\subsection{Quatre nombres}
+\subsection{Quatre nombres\etoilemath}
 
-Choisir les quasi-identifiants, puis ranger ensemble les lignes qui portent exactement les mêmes~: ce sont
-les \emph{classes}\index{classe d'équivalence}. Le lecteur ne distingue pas deux lignes d'une même classe.
+Choisir les \mot{quasi}{quasi-identifiants}, puis ranger ensemble les lignes qui portent exactement les mêmes~: ce sont
+les \emph{classes}\index{classe d'équivalence}. Le lecteur ne distingue pas deux lignes d'une même \mot{classe}{classe}.
 Quatre nombres décrivent alors le tableau. On note $n$ le nombre de lignes du tableau.
 
 \begin{itemize}
@@ -40,9 +42,10 @@ Quatre nombres décrivent alors le tableau. On note $n$ le nombre de lignes du t
 \end{itemize}
 
 Le dernier s'écrit ainsi. Soit $P(s)$ la part du secret~$s$ dans le tableau entier, et $P_j(s)$ sa part dans la classe~$j$~:
-\[
+\begin{equation}
   t \;=\; \max_j \; \frac{1}{2} \sum_s \, |P_j(s) - P(s)| .
-\]
+  \label{eq:ecart-t}
+\end{equation}
 Dans l'exemple, le secret prend deux valeurs, grippe ou non, et chacune s'écarte d'un quart~: la demi-somme vaut un
 quart. $t$~vaut~0 quand toutes les classes ressemblent au tableau. Il s'approche de~1 quand une classe entière porte un secret très
 rare ailleurs.
@@ -55,9 +58,23 @@ pourtant qu'il a la grippe~\cite[p.~19]{nearabuah2026}~: $k = 3$, mais $\ell = 1
 \begin{figure}[htbp]
 \centering
 \input{Figures/II_anonymisation/tikz/classes_k_l.tex}
-\caption{Les six mêmes personnes, avec des colonnes de moins en moins précises~; en gras, ce qui vient de changer. À chaque pas, la copie protège
-mieux et apprend moins~: aucun programme ne dit où s'arrêter.}
+\caption{Les six mêmes personnes, avec des colonnes de moins en moins précises~; en gras, ce qui vient de changer. À
+chaque pas, la copie protège mieux et apprend moins~: aucun programme ne dit où s'arrêter.}
 \label{fig:classes-k-l}
+\end{figure}
+
+Dans cette figure, $\ell$ et~$t$ s'améliorent ensemble, et l'on pourrait croire que $\ell$ suffit. La
+figure~\ref{fig:classes-t} les sépare. Rangées par âge ou par ville, les huit mêmes personnes donnent les mêmes $k$
+et~$\ell$. Mais savoir qu'une personne a de 30 à 39~ans fait passer le soupçon de 50 à 75~\%~; savoir qu'elle habite
+Paris n'apprend rien. Seul $t$ voit la différence.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/classes_t.tex}
+\caption{Huit personnes, dont quatre ont la grippe, rangées de deux façons. « Soupçon »~: la part de grippes dans la
+classe, donc ce que devine un lecteur qui y situe quelqu'un. $t$ est ici l'écart entre ce soupçon et celui du tableau
+entier.}
+\label{fig:classes-t}
 \end{figure}
 
 \begin{exemple}
@@ -93,7 +110,7 @@ Deux gestes suffisent, et n'inventent rien~: \emph{élargir} une colonne (l'ann�
 ville), ou \emph{supprimer} les cases rares. Trouver l'élargissement qui perd le moins d'information demanderait,
 sur un grand tableau, un temps de calcul hors de portée~\cite[p.~18]{nearabuah2026}~: le programme ne le cherche
 pas. Il désigne la combinaison de colonnes qui isole le plus, une personne choisit laquelle élargir, et la mesure
-recommence. L'ordre des lignes se mélange aussi~: un tableau trié rend au lecteur une part de ce qu'on vient de lui
+recommence. L'ordre des lignes se mélange aussi~: un tableau trié rend au lecteur une part de ce que l'on vient de lui
 retirer~\cite[p.~18, 26]{bergeat2016}.
 
 Reste à savoir quand s'arrêter d'élargir. Il faut pour cela un \emph{seuil}\index{seuil (anonymisation)}~: la plus petite classe
@@ -116,7 +133,7 @@ propose qu'une colonne à élargir.
 La part de lignes isolées, $k$, $\ell$ et~$t$ ont quatre limites en commun.
 
 \begin{itemize}
-    \item Ces nombres supposent qu'on sait \textbf{ce que le lecteur sait}. L'Insee tient cette étape pour difficile en
+    \item Ces nombres supposent que l'on sait \textbf{ce que le lecteur sait}. L'Insee tient cette étape pour difficile en
           pratique, et recommande de se placer dans le pire des cas~\cite[p.~8--9]{bergeat2016}.
     \item Ils jugent \textbf{un} fichier à la fois. Deux tableaux, l'un 4-anonyme et l'autre 6-anonyme, livrent ensemble la
           maladie d'une personne qui figure dans les deux~\cite[p.~7]{kamath2020un}.

@@ -9,23 +9,29 @@ tour, puisque le contexte entier repart sur le réseau
 (\S\ref{sec:compact}) limite la casse à l'intérieur d'une session ; il ne rend
 rien d'une session à l'autre.
 
-La réponse classique à ce problème porte un nom : \emph{retrieval-augmented
-generation} (RAG)\index{RAG}, la génération augmentée par récupération. Au lieu de donner
-tout le corpus à l'agent, on l'indexe une fois ; à chaque question, un moteur
-de recherche restitue les quelques fragments pertinents, et seuls ces fragments
+La réponse classique à ce problème porte un nom~: le \mot{rag}{RAG}, ou génération augmentée par récupération.
+
+\definition{rag}
+\index{RAG}
+Au lieu de donner
+tout le \mot{corpus}{corpus} à l'agent, on l'indexe une fois ; à chaque question, un moteur
+de recherche restitue les quelques \mot{fragment}{fragments} pertinents, et seuls ces fragments
 entrent dans le contexte. Le modèle ne « sait » pas le corpus : il le
 \emph{consulte}.
 
-L'essentiel de la littérature sur le sujet porte sur le moteur : quel modèle de
-plongement, quel index, quel reclassement. Ce chapitre prend le problème par
-l'autre bout, celui sur lequel les travaux précédents de ce manuel ont prise :
-\textbf{le corpus}. Un moteur médiocre sur un corpus bien structuré se corrige ;
+L'essentiel de la littérature sur le sujet porte sur le moteur~: comment traduire
+un texte en \mot{plongement}{vecteur}, où ranger ces vecteurs, comment trier ce que la recherche a
+ramené. Ce chapitre prend le problème par l'autre bout, celui sur lequel le reste
+du livre a prise~: \textbf{le corpus}. Un moteur médiocre sur un corpus bien structuré se corrige ;
 un corpus informe met en échec n'importe quel moteur, et le met en échec
 silencieusement.
 
-\encadre{La question posée}{Les conventions de standardisation déjà imposées à
-nos artefacts --- en-têtes uniformes et analysables, formats auto-décrits,
-vocabulaires publiés --- suffisent-elles à rendre un RAG constructible sans
-retravailler le corpus, et l'effet de ces conventions sur la qualité de la
-récupération est-il mesurable~?}
+\encadre{La question posée}{Nos projets ont déjà des en-têtes analysables, une fiche, des
+noyaux communs et leur catalogue, des tickets, un tableau de bord. Cela suffit-il pour
+construire un RAG sans retravailler le corpus~? Et que lui resterait-il à faire, puisque ces
+pièces répondent déjà, sans lui, à une partie des questions~?}
+
+La première question reçoit une réponse sur pièces (\textsection\,\ref{sec:rag-standard}). La seconde reçoit
+un partage à l'essai (\textsection\,\ref{sec:rag-pieces}). Le \textsection\,\ref{sec:rag-programme} mesure ce que tout cela
+change à la recherche.
 

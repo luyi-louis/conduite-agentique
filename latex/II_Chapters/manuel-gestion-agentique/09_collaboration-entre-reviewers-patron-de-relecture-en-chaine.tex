@@ -29,9 +29,7 @@ Pour garantir la traçabilité et éviter les pertes de travail~:
     \item Les propositions sont déposées sous forme de fichiers séparés, hors du projet.
     
     \item Chaque proposition cite, pour chaque règle qu'elle avance, la plus
-      proche des règles existantes, cherchée dans toutes les sources, et ne
-      propose que l'écart~: dans un cas réel, sept sur huit en avaient déjà une,
-      au moins en partie, dans des fichiers que leurs auteurs n'avaient pas lus.
+      proche des règles existantes, cherchée dans toutes les sources, et ne propose que l'écart.
 \item Un premier relecteur vérifie chaque proposition avant qu'elle ne soit
       transmise à l'intégrateur.
     \item L'intégrateur lit les propositions et les avis, puis décide de les appliquer,
@@ -43,6 +41,13 @@ Pour garantir la traçabilité et éviter les pertes de travail~:
       couverte, avec l'endroit (par son titre~: un numéro glisse) ou la raison.
 \end{itemize}
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{communication}{Des règles nouvelles qui existaient déjà}
+\label{box:a8507713a619}
+Des agents proposent huit règles nouvelles. Sept existaient déjà, au moins en partie, dans des fichiers que leurs
+auteurs n'avaient pas lus.
+\end{exemple}
 
 Ce patron est la version multi-agents de la navette~: les messages ne
 s'adressent pas seulement au destinataire immédiat, mais au prochain agent
@@ -174,23 +179,10 @@ explique pourquoi elle tient malgré l'objection. Le rang ne remplace pas
 l'argument.
 \end{avertissement}
 
-\begin{exemple}
-\exempletag{verification}{Trois corrections du protocole après incident}
-\label{box:6940c21aeb1e}
-Dans une révision multi-agents réelle, trois ajustements ont été nécessaires
-après les premiers tours. D'abord, une restauration Git a détruit du travail
-encore absent de tout commit, ce qui a transformé une simple règle de périmètre en règle
-explicite sur les commandes destructrices. Ensuite, une compilation annoncée
-comme propre s'est révélée fondée sur une lecture défectueuse du journal, ce
-qui a déplacé la validation vers la vérification de la sonde elle-même. Enfin,
-l'autonomie du cycle a dû être renommée~: elle était procédurale, pas
-événementielle.
-
-La leçon commune tient en une phrase~: un protocole multi-agents ne doit pas
+La leçon commune de ces trois défaillances tient en une phrase~: un protocole multi-agents ne doit pas
 seulement dire qui fait quoi quand tout va bien, mais aussi quel signal
 déclenche une pause, quelle preuve ferme un incident, et quelle erreur de
 description doit être corrigée avant de devenir une règle.
-\end{exemple}
 
 
 \paragraph{Le rôle appartient à la mission.}

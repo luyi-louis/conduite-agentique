@@ -1,15 +1,22 @@
 \section{Ce qu'un système de récupération exige d'un corpus}
 \label{sec:rag-exigences}
 
-Le principe technique tient en quatre opérations, et il suffit ici de les
-nommer sans choisir d'outil. \textbf{Découper} : le corpus est fragmenté en
-unités de récupération, les fragments (en anglais \emph{chunks}).\index{fragment}\index{chunk|see{fragment}} \textbf{Représenter} : chaque
-fragment reçoit une représentation qui rend la similarité calculable --- un
-vecteur de plongement (\emph{embedding})\index{plongement vectoriel}\index{embedding|see{plongement vectoriel}}, un index lexical, ou les deux.
-\textbf{Récupérer} : à la requête, les fragments les plus proches sont
-retrouvés, éventuellement reclassés par un second passage plus coûteux
-(\emph{reranking})\index{reclassement}\index{reranking|see{reclassement}}. \textbf{Générer} : le modèle répond en s'appuyant sur les
-fragments fournis, idéalement en les citant. La figure~\ref{fig:rag-pipeline} les met bout à bout.
+Le principe tient en quatre opérations, que la figure~\ref{fig:rag-pipeline} met bout à bout. Il
+suffit ici de les nommer, sans choisir d'outil.
+
+\begin{description}
+    \item[Découper.] Le corpus est coupé en fragments, les unités que l'on retrouvera (en anglais
+    \emph{chunks}).\index{fragment}\index{chunk|see{fragment}}
+    \item[Représenter.] Chaque fragment reçoit une forme que l'on sait comparer. Ce peut être un
+    vecteur de plongement\index{plongement vectoriel}\index{embedding|see{plongement vectoriel}}~: une suite de quelques
+    centaines de nombres, calculée par un modèle, telle que deux textes de sens voisin donnent deux
+    vecteurs voisins (en anglais \emph{embedding}). Ce peut être un \mot{index}{index} lexical~: la liste des mots, et
+    pour chacun les fragments où il figure. Ou les deux.
+    \item[Récupérer.] À chaque question, les fragments les plus proches sont retrouvés. Un second tri,
+    plus lent et plus juste, peut les remettre en ordre (en anglais
+    \emph{reranking}).\index{reclassement}\index{reranking|see{reclassement}}
+    \item[Générer.] Le modèle répond en s'appuyant sur les fragments fournis, et les cite.
+\end{description}
 
 \begin{figure}[htbp]
 \centering
@@ -42,8 +49,8 @@ liste qui gouverne tout le chapitre :
 
 Rien dans cette liste n'est propre au RAG. Le lecteur du
 chapitre~\ref{chap:audit-code} l'aura reconnue : ce sont les exigences déjà
-formulées pour qu'un rapport d'audit soit consommable par un agent sans son
+formulées pour qu'un rapport d'audit soit lisible par un agent sans son
 auteur (\S\ref{sec:rapport-machine}). C'est le premier indice de la thèse du
-chapitre : les consommateurs non humains d'un artefact --- indexeur, auditeur,
+chapitre~: les programmes et les agents qui lisent un document --- \mot{indexeur}{indexeur}, auditeur,
 orchestrateur\index{orchestrateur} --- demandent tous la même chose.
 

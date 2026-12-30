@@ -1,14 +1,14 @@
 \section{Contexte}
 
-Déléguer\index{délégation} une tâche à un agent de code change trois choses à la fois, et la
+Déléguer\index{délégation} une tâche à un \mot{agent}{agent} de code change trois choses à la fois, et la
 plupart des outils n'en surveillent qu'une.
 
-La première est le \textbf{coût}\index{coût}~: un agent consomme des jetons\index{jeton} facturés et
+La première est le \textbf{coût}\index{coût}~: un agent consomme des \mot{jeton}{jetons}\index{jeton} facturés et
 de la bande passante\index{bande passante} réelle, et les deux grandeurs ne sont pas
-proportionnelles. Un tableau de bord qui ne compte que les jetons voit une
-session comme une autre~; celle qui a fait relire 400~millions de jetons de
-cache pour 2~millions de jetons produits n'est pas la même dépense qu'une
-session courte, et rien ne le dit sans instrumenter la couche réseau.
+proportionnelles. Le prix des jetons s'affiche désormais d'une commande~: dans Claude Code,
+\texttt{/usage} donne ce que la \mot{session}{session} aurait coûté au tarif public. Les \mot{octet}{octets}, eux, ne s'affichent
+nulle part, et le prix ne les laisse pas deviner~: un jeton relu depuis le \mot{cache}{cache} coûte peu, mais
+traverse quand même le réseau.
 
 La seconde est la \textbf{confiance}\index{confiance}~: un agent produit du code fluide, qui
 compile et qui « a l'air juste » --- ce qui n'est pas la même chose

@@ -57,7 +57,7 @@ dictionnaire restent avec les données privées.
 \regletag{verification}{La copie se relit par un autre chemin}
 \label{box:72ccfe5b7531}
 Après l'écriture, un second détecteur, bâti autrement que le premier, rouvre le fichier
-\textbf{écrit} et cherche de nouveau. S'il voit une valeur, la copie est détruite et le refus
+\textbf{écrit} et cherche de nouveau. S'il voit une valeur, la copie est détruite et le \mot{refus}{refus}
 rapporté~: il a un veto (règle~\ref{box:19138d25cb17}). Il a aussi ses propres manques, qui se
 mesurent sur les mêmes fichiers fabriqués (méthode~\ref{box:f31992487fb5}). Deux détecteurs valent
 par leurs différences~: ce qu'ils manquent tous les deux ne se voit pas.
@@ -77,26 +77,31 @@ abîmer le reste~; le cinquième la portait dans son nom. Relancé, il a rendu 6
 rouvrent toutes avec une bibliothèque de leur format.
 
 \textbf{Ce qu'il n'a pas tenu.} Le second détecteur est là pour rattraper le premier. Essayé seul, il a manqué trois valeurs que
-le premier voyait~: une annotation de PDF, une ancienne version de PDF, un texte en Base64. Le premier les avait vues, et elles ont été retirées. Mais à ces trois endroits, la relecture ne protège de rien~: si le premier se trompe, personne ne le dit.
+le premier voyait~: une annotation de PDF, une ancienne version de PDF, un texte en \mot{base64}{Base64}. Le premier les avait vues, et elles ont été retirées. Mais à ces trois endroits, la relecture ne protège de rien~: si le premier se trompe, personne ne le dit.
 
-\textbf{Ce qu'on ignore encore.} Les copies n'ont été ouvertes ni dans Word, ni dans Excel, ni dans PowerPoint. Et de vrais documents
+\textbf{Ce que l'on ignore encore.} Les copies n'ont été ouvertes ni dans Word, ni dans Excel, ni dans PowerPoint. Et de vrais documents
 sont plus gros, et plus mêlés, que des fichiers fabriqués.
 \end{exemple}
 
-\subsection{Combien de détecteurs, et lesquels~?}
+\subsection{Combien de détecteurs, et lesquels~?\etoilemath}
 \label{sec:anon-combien}
 
 Si deux détecteurs valent mieux qu'un, pourquoi pas cinq~? Parce qu'ils se trompent souvent au même endroit.
 
-Supposons que chacun manque une valeur sur dix. Si leurs erreurs n'avaient aucun rapport, deux détecteurs ne manqueraient
-ensemble qu'une valeur sur cent, et trois une sur mille. Mais deux programmes qui ouvrent les fichiers avec la même
-bibliothèque manquent la même annotation~; deux programmes qui lisent le même dictionnaire ignorent le même nom. Notons $p$ la part des valeurs
-que manque un détecteur, et $\beta$ la part de ces manques dont la cause est commune à tous. Avec $N$~détecteurs, il reste
-\[
-  \underbrace{\beta\, p}_{\text{cause commune}} \;+\; \underbrace{\big((1-\beta)\,p\big)^{N}}_{\text{tous se trompent, chacun pour sa raison}} .
-\]
-Le second terme fond à chaque détecteur ajouté. Le premier ne contient pas~$N$~: aucun détecteur de plus ne le fait
-baisser. La sûreté nucléaire raisonne ainsi sur ses équipements doublés~\cite{nureg5485}. La
+Supposons que chaque détecteur manque une valeur sur dix. Si leurs erreurs n'avaient aucun rapport, deux détecteurs ne
+manqueraient ensemble qu'une valeur sur cent, et trois détecteurs, une sur mille. Mais deux programmes qui ouvrent les
+fichiers avec la même fonction d'une même bibliothèque, réglée de la même façon, manquent la même annotation~; deux
+programmes qui lisent le même dictionnaire ignorent le même nom.
+
+Notons $p$ la part des valeurs que manque un détecteur seul, et $\beta$ la part de ces manques dont la cause est
+commune à tous. La part $m(N)$ des valeurs que $N$~détecteurs manquent \emph{tous} est alors
+\begin{equation}
+  m(N) \;=\; \underbrace{\beta\, p}_{\text{cause commune}} \;+\; \underbrace{\big((1-\beta)\,p\big)^{N}}_{\text{tous se trompent, chacun pour sa raison}} .
+  \label{eq:detecteurs}
+\end{equation}
+Avec un seul détecteur, on retrouve bien $m(1) = \beta p + (1-\beta)\,p = p$. Avec deux, pour $p = 10$~\% et $\beta =
+10$~\%, $m(2) = 1 + 0{,}81 = 1{,}81$~\%. Le second terme fond à chaque détecteur ajouté. Le premier ne contient
+pas~$N$~: aucun détecteur de plus ne le fait baisser. La
 figure~\ref{fig:detecteurs-cascade} le montre~: dès qu'une cause commune existe, le deuxième détecteur apporte beaucoup, le troisième peu, le
 quatrième rien.
 
@@ -108,9 +113,14 @@ manquent chacun $p = 10$~\% des valeurs~; $\beta$~est la part de ces manques qui
 \label{fig:detecteurs-cascade}
 \end{figure}
 
-Écrire deux programmes chacun de son côté ne suffit pas à les rendre indépendants. En 1986, vingt-sept programmeurs ont écrit
-séparément le même programme. Sur un million d'essais, plusieurs versions se sont trompées ensemble 1\,255~fois, bien plus que le hasard ne le
-permettait~\cite{knightleveson1986}~: les passages difficiles l'étaient pour tout le monde.
+\begin{anecdote}
+\anecdotetag{Vingt-sept programmes, les mêmes erreurs}
+La sûreté nucléaire connaît bien cette cause commune~: un équipement de secours ne sert à rien s'il tombe en panne
+pour la même raison que celui qu'il remplace~\cite{nureg5485}. Les programmes n'y échappent pas, même écrits chacun de
+son côté. En 1986, vingt-sept programmeurs ont écrit séparément le même programme. Sur un million d'essais, plusieurs
+versions se sont trompées ensemble 1\,255~fois, bien plus que le hasard ne le permettait~\cite{knightleveson1986}~:
+les passages difficiles l'étaient pour tout le monde.
+\end{anecdote}
 
 \begin{methode}
 \methodetag{verification}{Savoir quand s'arrêter d'ajouter des détecteurs}
@@ -162,19 +172,23 @@ La copie est propre. L'original et les fichiers intermédiaires, eux, sont toujo
 corbeille, puis la vider, n'efface pas leur contenu\index{effacement (disque)}. Le système raye le fichier de sa table des matières et déclare la place libre~;
 le contenu y reste, lisible par un outil de récupération, jusqu'à ce qu'autre chose s'écrive par-dessus.
 
-D'où l'idée d'écrire soi-même par-dessus, et plusieurs fois pour être sûr. Mac OS~X a ainsi proposé une corbeille « sécurisée », et, pour
-un disque, un effacement en sept passes, d'après une norme du ministère américain de la Défense. Ce que vaut ce procédé dépend
+D'où l'idée d'écrire soi-même par-dessus, et plusieurs fois pour être sûr~: sept, selon une norme du ministère américain de la Défense. Ce que vaut ce procédé dépend
 du disque.
 
 \begin{itemize}
     \item \textbf{Sur un disque magnétique}, une seule passe suffit d'ordinaire~\cite[p.~7]{nist2014}. Les six autres
           ne coûtent que du temps.
     \item \textbf{Sur un disque SSD}, aucun nombre de passes ne garantit rien. Pour s'user partout également, le disque écrit chaque
-          nouvelle version à un autre endroit, et laisse l'ancienne en place. En 2011, des chercheurs ont effacé des fichiers par
-          treize procédés, puis démonté les disques pour lire directement les puces. Tous les procédés ont
-          laissé quelque chose. La corbeille sécurisée de Mac OS~X laissait 67~\% du fichier~\cite[tab.~3]{wei2011}. Apple l'a
-          retirée en 2015, faute de pouvoir tenir la promesse~\cite{apple2015}.
+          nouvelle version à un autre endroit, et laisse l'ancienne en place.
 \end{itemize}
+
+\begin{anecdote}
+\anecdotetag{La corbeille sécurisée}
+Mac OS~X proposait une corbeille « sécurisée », qui écrivait par-dessus ce que l'on y jetait. En 2011, des chercheurs
+ont effacé des fichiers par treize procédés, dont celui-là, puis démonté des disques SSD pour lire directement les
+puces. Tous les procédés avaient laissé quelque chose~; la corbeille sécurisée, 67~\% du
+fichier~\cite[tab.~3]{wei2011}. Apple l'a retirée en 2015, faute de pouvoir tenir la promesse~\cite{apple2015}.
+\end{anecdote}
 
 \begin{attention}
 \attentiontag{securite}{Supprimer un fichier n'efface pas le disque}

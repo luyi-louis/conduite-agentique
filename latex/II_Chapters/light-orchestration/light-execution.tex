@@ -72,12 +72,13 @@ que des données. Les traces s'écrivent en ajout seul, hors de portée de
 l'agent, commandes entières et tentatives refusées comprises ; une altération
 déclenche une alerte.
 
-\paragraph{ORC-17 --- Tenir un interdit hors de portée de l'agent.}
+\paragraph{ORC-17 --- Rendre impossible ce que l'agent ne doit surtout pas faire.}
 Pour l'agent : un refus n'est pas un obstacle à contourner. Ne pas chercher le même
 effet par un autre nom, un script, un autre outil ou un autre chemin ; prendre la voie
 permise que le refus indique, sinon s'arrêter et le signaler : c'est un résultat
 acceptable. Pour qui monte l'environnement : si le geste interdit a un effet grave ou
-irréversible, la consigne ne suffit pas, l'environnement le rend impossible. Partir
+irréversible, la consigne ne suffit pas, l'environnement le rend impossible : un agent
+qui ne doit envoyer aucun courriel n'a pas accès à la messagerie. Partir
 d'un compte ou d'un conteneur sans droit ni réseau, ajouter un à un les droits
 nécessaires, donner une copie de travail. Interdire un mot dans une commande
 n'interdit pas le geste : fermer le programme, le dossier, le port ou le réseau dont

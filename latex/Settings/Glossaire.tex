@@ -13,18 +13,24 @@
   \listcsgadd{termes@#2}{#1}}
 \newcommand{\sigle}[1]{\emph{#1}.}
 
-\newcommand{\entreeterme}[1]{%
+\newcommand{\termesencadres}[1]{\forcsvlist{\termeencadre}{#1}}
+\newcommand{\termeencadre}[1]{\csgdef{terme@encadre@#1}{}}
+\termesencadres{agent,cachette,compactage,confdiff,deterministe,detteinference,distillation,harnais,injection,jeton,navette,noyaucommun,orchestrateur,quasi,rag}
+\newcommand{\etoilemot}{\textcolor{definitionbord}{\textsuperscript{*}}}
+\newcommand{\mot}[2]{%
   \ifcsdef{terme@nom@#1}{}{\PackageError{glossaire}{Terme #1 inconnu}{Voir Settings/Glossaire.tex.}}%
-  \par\noindent
+  {\hypersetup{linkcolor=.}\ifcsdef{terme@encadre@#1}{\hyperref[def:#1]{#2\etoilemot}}{\hyperlink{terme:#1}{#2\etoilemot}}}}
+
+\newcommand{\indexterme}[2]{\csgdef{terme@index@#1}{#2}}
+\newcommand{\indexerterme}[1]{\ifcsdef{terme@index@#1}{\edef\entreeaindexer{\csuse{terme@index@#1}}\expandafter\index\expandafter{\entreeaindexer}}{}}
+
+\newcommand{\entreeterme}[1]{%
+  \par\noindent\raisebox{\baselineskip}[0pt][0pt]{\hypertarget{terme:#1}{}}\indexerterme{#1}%
   \begin{minipage}[t]{0.24\linewidth}\raggedright\small\bfseries\leavevmode
     \color{dom\csuse{terme@domaine@#1}}\csuse{terme@nom@#1}\end{minipage}\hfill
-  \begin{minipage}[t]{0.73\linewidth}\raggedright\small\csuse{terme@def@#1}\strut\end{minipage}%
-  \par\nointerlineskip\vspace{2.5pt}{\color{black!15}\hrule height 0.4pt}\vspace{4pt}}
-
-\newcommand{\motsduchapitre}[2]{%
-  \Needspace{6\baselineskip}\par\vspace{0.8em}%
-  {\sffamily\bfseries\color{methodetitre}#1}\par\vspace{0.35em}{\color{methodebord}\hrule height 0.8pt}\vspace{5pt}%
-  \forcsvlist{\entreeterme}{#2}}
+  \begin{minipage}[t]{0.73\linewidth}\raggedright\small
+    \ifcsdef{terme@encadre@#1}{Définition~\ref{def:#1}, page~\pageref{def:#1}.}{\csuse{terme@def@#1}}\strut\end{minipage}%
+  \par\nobreak\nointerlineskip\vspace{2.5pt}\nobreak{\color{black!15}\hrule height 0.4pt}\vspace{4pt}}
 
 \newcommand{\domaineglossaire}[3]{%
   \Needspace{10\baselineskip}\section{#2}%

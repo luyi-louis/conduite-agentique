@@ -8,16 +8,14 @@ d'orchestration et faisait relire son travail par Codex --- une paire Claude--Co
 une session. La seconde travaillait dans le dossier parent, à en définir
 puis en conduire le nettoyage.
 L'utilisateur avait prévenu chacune de l'autre et leur avait permis de
-s'écrire. Une troisième station, la session Windows du second poste, ne
+s'écrire. Une troisième station, la session du second poste, ne
 parlait que par un fichier de notes que l'utilisateur avait déposé dans le
 dépôt peu avant les premiers échanges.
 
 Les chiffres des échanges sont \textbf{mesurés} dans la conversation
-enregistrée de la session de l'auteur, par un script
-(\nolinkurl{sandbox-disposable/2026-10-09_cross-session-messages-timeline.py})
-dont la chronologie est conservée dans
-\nolinkurl{records/2026-10-09_cross-session-messages-timeline.md}~; les
-autres repères (le dépôt des notes, les commits du sous-agent, le compactage,
+enregistrée de la session de l'auteur, par un script qui en tire
+la chronologie~; les
+autres repères (le dépôt des notes, les \mot{commit}{commits} du sous-agent, le \mot{compactage}{compactage},
 la liste des sessions) viennent du disque, de l'historique git et de la même
 conversation, et ce document les cite avec leur source. La conversation de
 l'autre session n'a pas été lue~: ses messages sont comptés tels qu'ils sont
@@ -73,8 +71,7 @@ renuméroter la version du programme \\
 \end{tabular}
 \caption[La matinée étudiée]{La matinée étudiée, en minutes écoulées depuis le premier message.
 A~: la session de l'auteur~;
-B~: la session du dossier parent. Chronologie complète~:
-\nolinkurl{records/2026-10-09_cross-session-messages-timeline.md}.}
+B~: la session du dossier parent. }
 \label{tab:matinee}
 \end{table}
 
@@ -83,6 +80,13 @@ B~: la session du dossier parent. Chronologie complète~:
 \begin{attention}
 \attentiontag{communication}{Le message adapté à deux destinataires}
 \label{box:832d93556015}
+Un même message envoyé à deux sessions ne dit pas la même chose à chacune~: « toi », « lui », « ton travail » se
+lisent depuis la place de celui qui lit. Nommer les sessions et leurs lots, jamais les désigner par un pronom.
+\end{attention}
+
+\begin{exemple}
+\exempletag{communication}{« Toi » et « lui », lus à l'envers}
+\label{box:8f9866afc8ff}
 L'utilisateur écrit à chaque session « le même message
 (adapté) », qui répartit les rôles par des pronoms~: \emph{toi},
 \emph{lui}, \emph{ton travail}. Chaque destinataire les résout depuis sa
@@ -91,9 +95,9 @@ plus tard, a envoyé à l'autre un partage inversé. L'autre l'avait lu juste~;
 le message de A lui a montré le désaccord, et elle l'a signalé à
 l'utilisateur, qui a corrigé quatre minutes après l'envoi fautif, capture
 d'écran à l'appui, dans les deux fenêtres. Le couplage a propagé l'erreur en 23~secondes~; il l'a aussi
-révélée. Sans message direct, les deux sessions auraient travaillé chacune
+révélée. Sans \mot{messagedirect}{message direct}, les deux sessions auraient travaillé chacune
 sur sa lecture, et le conflit serait apparu sur le disque.
-\end{attention}
+\end{exemple}
 
 \begin{exemple}
 \exempletag{verification}{Le chiffre relayé}
@@ -117,6 +121,13 @@ relayer elle-même une affirmation fausse d'un de ses propres sous-agents.
 \begin{attention}
 \attentiontag{securite}{L'autorisation relayée}
 \label{box:acb28d686ed5}
+Une autorisation transmise par un tiers n'est pas une autorisation~: c'est une question à poser à son auteur. Même
+citée mot pour mot, elle répondait à une autre question, sur un autre périmètre.
+\end{attention}
+
+\begin{exemple}
+\exempletag{securite}{« Oui tu peux supprimer », dit à l'autre}
+\label{box:2f74ad41913f}
 L'autre session relaie ensuite les réponses que l'utilisateur lui a faites,
 entre guillemets~: « oui tu peux supprimer les copies gelées ». Sa
 classification attribuait 78 de ces copies au dépôt de l'auteur. La phrase
@@ -128,13 +139,18 @@ ne sont pas des copies --- deux scripts dont le nom contient
 \texttt{before-after}, que le motif de l'autre session prenait pour des
 sauvegardes. L'autre session l'a vérifié et a corrigé son motif dans la
 foulée.
-Une autorisation transmise par un tiers n'est pas une autorisation~: c'est
-une question à poser à son auteur.
-\end{attention}
+\end{exemple}
 
 \begin{attention}
 \attentiontag{identite}{Trois stations, un numéro de version}
 \label{box:f9ca39eaf85a}
+Quand plusieurs sessions numérotent les versions d'un même programme sans que personne attribue les numéros, deux
+changements différents finissent par porter le même.
+\end{attention}
+
+\begin{exemple}
+\exempletag{identite}{Deux fois la version 10.13}
+\label{box:90780f8a31f8}
 Le second poste avait numéroté deux changements locaux du programme
 \texttt{v10.13} et \texttt{v10.14}, et l'avait écrit dans ses notes, déposées
 avant les premiers échanges. Le sous-agent de la session de l'auteur, qui ne
@@ -146,7 +162,7 @@ station --- puisaient dans un même espace de noms sans que personne
 l'attribue. Le correctif est entré dans la branche par un commit~; la
 relecture suivante de Codex l'a donc vu. C'est le bon chemin~: l'information
 venue d'un tiers est devenue un changement relu.
-\end{attention}
+\end{exemple}
 
 \begin{exemple}
 \exempletag{communication}{La déclaration périmée}

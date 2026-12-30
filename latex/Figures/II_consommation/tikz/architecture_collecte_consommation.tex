@@ -19,12 +19,12 @@
 \node[sortie, below=2.5mm of o3]             (o4) {\ttfamily verify};
 \node[sortie, below=2.5mm of o4]             (o5) {\ttfamily advise};
 \draw[fl] (cc) -- (pc);   \draw[fl] (cx) -- (px);   \draw[fl] (kn) -- (pn);
-\draw[fl] (pc) -| ($(db.west)+(-6mm,0)$) -- (db.west);
+\draw[fl, coude] (pc) -| ($(db.west)+(-6mm,0)$) -- (db.west);
 \draw[fl] (px) -- (db);
-\draw[fl] (pn) -| ($(db.west)+(-6mm,0)$) -- (db.west);
-\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o1.west);
-\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o2.west);
-\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o3.west);
-\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o4.west);
-\draw[fl] (db.east) -| ($(db.east)+(5mm,0)$) |- (o5.west);
+\draw[fl, coude] (pn) -| ($(db.west)+(-6mm,0)$) -- (db.west);
+\draw[fl, coude] (db.east) -| ($(db.east)+(5mm,0)$) |- (o1.west);
+\draw[fl, coude] (db.east) -| ($(db.east)+(5mm,0)$) |- (o2.west);
+\draw[fl, coude] (db.east) -| ($(db.east)+(5mm,0)$) |- (o3.west);
+\draw[fl, coude] (db.east) -| ($(db.east)+(5mm,0)$) |- (o4.west);
+\draw[fl, coude] (db.east) -| ($(db.east)+(5mm,0)$) |- (o5.west);
 \end{tikzpicture}

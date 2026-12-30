@@ -1,11 +1,13 @@
 \chapter*{Historique des versions}
 \addcontentsline{toc}{chapter}{Historique des versions}
 
+\begin{resumechapitre}
 Le numéro de version figure dans le nom du fichier PDF, sur la page d'éditeur, au bas de
 chaque page et dans les propriétés du fichier. Il s'écrit en trois parties, \texttt{x.yy.z}~: \texttt{x} change
 quand la structure du livre est refaite, \texttt{yy} quand un contenu neuf arrive,
 \texttt{z} quand il n'y a que des corrections. La date est celle de la version, pas celle
-de la compilation. Le tableau~\ref{tab:versions} dit ce que chacune a changé.
+de la compilation. Les tableaux~\ref{tab:versions} et~\ref{tab:versions-recentes} disent ce que chacune a changé.
+\end{resumechapitre}
 
 \begingroup\centering\small\lignesalternees
 \begin{tabularx}{\linewidth}{@{}llX@{}}
@@ -31,7 +33,30 @@ de la compilation. Le tableau~\ref{tab:versions} dit ce que chacune a changé.
 2.01.3 & 2026.12.29 & Courbes du serpentin rétablies (page d'éditeur et quatrième de couverture). \\
 \bottomrule
 \end{tabularx}
-\captionof{table}{Versions du livre. Les numéros antérieurs à 1.06.0 ont été attribués après
+\captionof{table}{Versions du livre, jusqu'à 2.01.3. Les numéros antérieurs à 1.06.0 ont été attribués après
 coup, le 2026.12.27, d'après l'historique du dépôt.}
 \label{tab:versions}
+\par\endgroup
+
+\begingroup\centering\small\lignesalternees
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Ce qui change} \\
+\midrule
+2.02.0 & 2026.12.29 & Page de présentation des chapitres refaite, sommaires de chapitre en liens. Même structure partout~: les mots du chapitre en tête, les limites à la fin. Résumés repris. Chapitre~\ref{chap:rag} relu par son auteur~: opérations et règles en listes, pièces du chapitre~\ref{chap:standardisation} prises en compte (\textsection\,\ref{sec:rag-pieces}), encadrés réduits aux faits. « Artefact » et « consommateur » remplacés par des mots plus clairs. \\
+2.02.1 & 2026.12.29 & Citation en tête du chapitre~\ref{chap:rag}. \\
+2.03.0 & 2026.12.29 & Injection indirecte de consignes définie en encadré, avec un exemple (\textsection\,\ref{sec:rag-injection}). Documents internes désignés par leur rôle, plus par leur nom de fichier. Numéros majeur et mineur d'un format expliqués (\textsection\,\ref{sec:rapport-machine}). \\
+2.04.0 & 2026.12.29 & Chapitre~\ref{chap:rag} mesuré une première fois (\textsection\,\ref{sec:rag-programme}), et comparé aux études et aux guides publics (\textsection\,\ref{sec:rag-existant}). La fraîcheur se vérifie par l'empreinte (\textsection\,\ref{sec:rag-fraicheur}). Liste de ce qui reste à mesurer (annexe~\ref{chap:mesures}). \\
+2.05.0 & 2026.12.29 & Études, cadres et outils publics mis en regard des chapitres~\ref{chap:audit-code} (\textsection\,\ref{sec:audit-existant}) et~\ref{chap:agent-monitoring}. Règles ajoutées~: une remarque de relecteur automatique est une hypothèse~; compacter sans perdre les consignes. Facteur de lecture du cache corrigé (\textsection\,\ref{sec:tarif}). Pages de partie, sommaire, règles, résumé et plan des encadrés au dessin des chapitres~; bouton «~Sommaire~» au pied des pages. Version HTML et diaporamas lisibles sur tablette. \\
+2.05.1 & 2026.12.29 & Plan des encadrés regroupé par famille, sans les exemples. Règle~\ref{box:9b47e2d0c6a1} dite plus clairement. Dessin de la page d'éditeur et de la quatrième refait. \\
+2.06.0 & 2026.12.29 & Résumé et chapitres~\ref{chap:introduction-generale}, \ref{chap:standardisation} et~\ref{chap:anonymisation} relus par leur auteur. Définitions numérotées~; anecdotes à part~; étoile des sections de mathématiques~; équations citées par leur numéro~; question au lecteur, réponse en fin de chapitre. Les règles perdent leurs cas, devenus des exemples, et leurs dates~; extraits de code en anglais. Une section sur l'enclos (\textsection\,\ref{sec:harnais-enclos})~; ce que l'œil ne voit pas et que l'agent lit~; légendes et marges des graphes. \\
+2.07.0 & 2026.12.29 & Pages allégées~: les exemples n'ont plus de cadre, les définitions prennent l'encadré vert~; les flèches qui tournent ont leurs angles arrondis. Un appareil de la campagne remplacé par un autre, plus courant (chapitre~\ref{chap:gestion-agentique}). Ce qui accompagne le livre est présenté (\textsection\,\ref{sec:autour-du-livre})~: version web, diaporamas, page d'exercices, programme d'anonymisation. \\
+2.08.0 & 2026.12.30 & Second cerveau~: une carte inventée, lue de loin, de près et de plus près (\textsection\,\ref{sec:carte-fictive}). Légende de la figure~\ref{fig:rag-rappel} hors des courbes. \\
+2.09.0 & 2026.12.30 & Avertissement ajouté après les règles pour agents (page~\pageref{chap:avertissement})~: un livre en cours, écrit par des agents et dirigé par une personne, nourri par plusieurs projets et plusieurs façons de travailler. \\
+2.10.0 & 2026.12.30 & Un mot n'est plus défini qu'une fois~: les listes de mots en tête des chapitres sont retirées, un astérisque mène au glossaire. Après la lecture de cinq modèles~: ce que la campagne ne prouve pas est écrit à côté de son bilan~; comparer deux agents (règle~\ref{box:2ed94b76f0a8}) et ordre des travaux du chapitre~\ref{chap:rag} corrigés~; trois mesures ajoutées à l'annexe~\ref{chap:mesures}~; un exemple répété retiré. \\
+2.10.1 & 2026.12.30 & Avertissement~: la part de Mistral et de DeepSeek dite dès le début, et l'étude de DeepSeek nommée (page~\pageref{chap:avertissement}). \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Versions du livre, depuis 2.02.0.}
+\label{tab:versions-recentes}
 \par\endgroup

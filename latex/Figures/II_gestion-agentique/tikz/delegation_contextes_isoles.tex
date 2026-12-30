@@ -9,14 +9,14 @@
 
   \node[lbl] at (0,2.1) {un seul assistant};
   \node[ctxfull, minimum height=3.2cm, minimum width=3.2cm] (mono) at (0,0)
-       {manuel multimètre\\+ manuel oscilloscope\\+ manuel balance\\+ code + notes\\
+       {manuel multimètre\\+ manuel oscilloscope\\+ manuel alimentation\\+ code + notes\\
         \textcolor{red!70!black}{$\Rightarrow$ saturation}};
 
   \node[lbl] at (6.4,2.1) {orchestrateur + agents};
   \node[ctx, fill=blue!12, draw=blue!60] (orch) at (6.4,1.1) {orchestrateur};
   \node[ctxok] (a1) at (4.4,-0.9) {multimètre\\\scriptsize son manuel seul};
   \node[ctxok] (a2) at (6.4,-2.0) {oscilloscope\\\scriptsize son manuel seul};
-  \node[ctxok] (a3) at (8.4,-0.9) {balance\\\scriptsize son manuel seul};
+  \node[ctxok] (a3) at (8.4,-0.9) {alimentation\\\scriptsize son manuel seul};
   \draw[fleche, blue!60] (orch) -- (a1);
   \draw[fleche, blue!60] (orch) -- (a2);
   \draw[fleche, blue!60] (orch) -- (a3);

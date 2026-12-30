@@ -2,19 +2,15 @@
 \label{chap:rag}
 \citationduchapitre{chap:rag}
 
-\begin{quote}\small
-Ce dernier chapitre est \textbf{prospectif}, là où les autres s'appuient sur des cas réels~: aucun système de récupération documentaire n'a encore été
-construit ni mesuré dans ce dépôt. Ce qu'il défend repose sur deux appuis
-réels : les conventions de standardisation déjà en vigueur sur le corpus de
-mini-applications (en-têtes analysables, formats déclarés, catalogue généré) et le format
-de rapport auto-décrit du chapitre~\ref{chap:audit-code}. La thèse est que ces
-contrats, écrits pour d'autres consommateurs, sont exactement ce qu'un RAG
-exige d'un corpus --- et réciproquement, que coder pour être audité par une
-machine, c'est déjà coder pour être indexé. Les sections qui exigeraient des
-mesures sont présentes en squelette et marquées comme telles. Une section à part
-dit quand une carte de notes reliées, un « second cerveau », vaut mieux qu'un RAG, et quand
-s'en passer.
-\end{quote}
+\begin{resumechapitre}
+Un agent oublie tout d'une session à l'autre, et relit. Ce chapitre regarde comment lui faire retrouver, parmi
+des centaines de documents, les quelques passages utiles~: c'est la génération augmentée par récupération, ou
+RAG. Il part du corpus, pas du moteur~: que doit déclarer un document pour être retrouvé, cité, et reconnu
+périmé~? Des projets standardisés (chapitre~\ref{chap:standardisation}) et le rapport d'audit
+(chapitre~\ref{chap:audit-code}) le déclarent déjà en grande partie. Restent à dire ce qu'un RAG ferait de plus,
+ce qui l'expose, comment le juger, et quand une carte de notes reliées, un « second cerveau », vaut mieux.
+Une première mesure, sur un seul corpus, dit ce que valent ces promesses~: elle en confirme une partie, et corrige le reste.
+\end{resumechapitre}
 
 \minitoc
 \clearpage
@@ -22,6 +18,7 @@ s'en passer.
 
 \input{II_Chapters/manuel-rag/01_le-probleme.tex}
 \input{II_Chapters/manuel-rag/02_ce-qu-un-systeme-de-recuperation-exige-d-un-corpus.tex}
+\input{II_Chapters/manuel-rag/02b_ce-que-d-autres-ont-mesure.tex}
 \input{II_Chapters/manuel-rag/03_le-corpus-standardise-remplit-deja-le-contrat.tex}
 \input{II_Chapters/manuel-rag/04_anatomie-d-un-artefact-auto-decrit.tex}
 \input{II_Chapters/manuel-rag/05_le-pipeline-de-recuperation-et-ses-frontieres-de-confiance.tex}

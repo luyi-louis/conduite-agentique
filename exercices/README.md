@@ -1,8 +1,8 @@
 # S'exercer à l'anonymisation
 
-Une page pour apprendre à retirer d'un document ce qu'il ne doit pas dire, et pour vérifier qu'on sait le faire : dix exemples commentés, 82 exercices corrigés, une évaluation notée. Elle suit le chapitre 3 du livre [Conduite agentique](../README.md).
+Une page pour apprendre à retirer d'un document ce qu'il ne doit pas dire, et pour vérifier que l'on sait le faire : dix exemples commentés, 83 exercices corrigés, une évaluation notée. Elle suit le chapitre 3 du livre [Conduite agentique](../README.md).
 
-*In English: a single-page, offline trainer (in French) on anonymising documents and data: 10 worked examples, 82 self-marked exercises, a graded test. Apache 2.0.*
+*In English: a single-page, offline trainer (in French) on anonymising documents and data: 10 worked examples, 83 self-marked exercises, a graded test. Apache 2.0.*
 
 ![Un texte corrigé : les passages trouvés, oubliés, et marqués en trop](corrected-example.png)
 
@@ -11,13 +11,13 @@ Une page pour apprendre à retirer d'un document ce qu'il ne doit pas dire, et p
 1. Ouvrir [`anonymisation.html`](anonymisation.html), puis le bouton **Download raw file**, en haut à droite du code.
 2. Double-cliquer sur le fichier téléchargé : il s'ouvre dans le navigateur.
 
-Rien à installer, aucun compte, aucune connexion. La page n'envoie rien : les résultats restent dans le navigateur. L'aperçu de fichiers d'un iPad ne suffit pas, il n'exécute pas la page.
+Rien à installer, aucun compte, aucune connexion. La page n'envoie rien : les résultats restent dans le navigateur. Sur une tablette, l'ouvrir dans un navigateur ; si l'onglet **Résultats** dit qu'ils ne sont pas gardés d'une visite à l'autre, copier le bilan avant de fermer.
 
-## Ce qu'on y apprend
+## Ce que l'on y apprend
 
 | Thème | La question |
 |---|---|
-| Nommer ce qu'on obtient | Supprimer, masquer, pseudonymiser, anonymiser : que vient-on de faire ? |
+| Nommer ce que l'on obtient | Supprimer, masquer, pseudonymiser, anonymiser : que vient-on de faire ? |
 | Où se cachent les valeurs | Quels endroits du fichier faut-il ouvrir avant de dire « rien trouvé » ? |
 | Chercher | Comment retrouver toutes les écritures d'une même valeur ? |
 | Remplacer | De quoi le lecteur a-t-il encore besoin, et quel geste suffit ? |
@@ -36,7 +36,7 @@ L'**évaluation** tire 10, 20 ou 30 questions, réparties entre les thèmes choi
 
 Tout est corrigé par la page elle-même, avec des règles fixes, sans intelligence artificielle. La même réponse reçoit toujours la même note.
 
-| Forme | Ce qu'on fait | La note |
+| Forme | Ce que l'on fait | La note |
 |---|---|---|
 | Choix | cocher une réponse | juste ou faux |
 | Choix multiples | cocher toutes les bonnes | une bonne case compte, une case en trop en annule une |

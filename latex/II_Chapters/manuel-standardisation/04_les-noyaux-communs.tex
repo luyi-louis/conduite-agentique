@@ -17,7 +17,9 @@ changé. Avec un noyau, la question ne se pose plus.}
 \label{fig:noyau-commun}
 \end{figure}
 
-Le danger est mesuré. Dans cinq logiciels, dont quatre d'entreprises, la moitié des groupes de
+\definition{noyaucommun}
+
+Le danger est mesuré. Dans plusieurs logiciels, la moitié des groupes de
 copies avaient divergé, et plus d'un quart de ces écarts étaient involontaires. Parmi
 ceux-là, un sur deux environ cachait un défaut~\cite{juergens2009clones}.
 
@@ -25,6 +27,18 @@ Les agents aggravent la tendance~: ils écrivent vite, et chaque session ignore 
 précédente a écrit. Sur des suites de cinq demandes, la moitié finissaient avec du code
 réécrit alors qu'il existait déjà. Le taux d'essais réussis, lui, ne bougeait presque
 pas~\cite{ma2026reporeuse}. Les essais ne voient donc pas ce défaut.
+
+\begin{anecdote}
+\anecdotetag{À quelle vitesse un modèle écrit}
+Dans nos sessions, un modèle écrit de 70 à 150~jetons par seconde, temps d'attente compris, bien plus qu'une personne
+n'en lit. Le frein n'est pas le calcul, c'est la mémoire~: pour chaque jeton, il faut relire tout le modèle. Certaines
+puces placent donc cette mémoire au milieu des calculateurs. Cette mémoire-là (SRAM) est plus rapide que celle que
+l'on pose à côté (HBM), et contient bien moins~: il faut une très grande puce, ou beaucoup de petites. Sur un même
+petit modèle, l'une d'elles, grande comme une assiette, écrit 2\,700~jetons par seconde, contre 260 pour huit
+processeurs graphiques~\cite{he2025waferllm}. Amazon a annoncé leur arrivée dans ses centres de
+calcul~\cite{aws2026cerebras}~; Google a triplé cette mémoire sur la puce qu'il destine aux
+réponses~\cite{google2026tpu}. Le code en double s'écrira d'autant plus vite.
+\end{anecdote}
 
 \begin{methode}
 \methodetag{decoupage}{Extraire un noyau}
@@ -55,7 +69,7 @@ urgente, fabrique une copie de plus.
 \label{box:e4902d7ab6c3}
 Écrire le noyau ne suffit pas. Un agent réécrit ce dont il ignore l'existence, et il l'ignore
 souvent parce qu'il a mal cherché~: le gestionnaire de paquets ne le liste pas, ou
-l'environnement du projet ne le voit pas. Le catalogue dit donc comment vérifier sa présence.
+l'environnement du projet ne le voit pas. Le \mot{catalogue}{catalogue} dit donc comment vérifier sa présence.
 \end{attention}
 
 \begin{exemple}
@@ -68,8 +82,8 @@ l'environnement du projet ne le voit pas. Le catalogue dit donc comment vérifie
     fichiers et réemployaient un peu moins ce qu'elle ne citait
     pas~\cite{ma2026reporeuse}. La consigne jointe à la liste les encourageait aussi au
     réemploi, ce qui compte sans doute dans l'écart.
-    \item \textbf{Sur un poste de travail}~: cinq composants communs, rangés et documentés. En
-    2026.12, 123~scripts ponctuels sur un peu plus de 10\,600 en importaient un. Beaucoup n'en
+    \item \textbf{Sur un poste de travail}~: cinq composants communs, rangés et documentés. Sur plus de dix mille
+    scripts ponctuels, à peine plus d'un sur cent faisait appel à l'un de ces composants. Beaucoup n'en
     avaient pas besoin, ou sont plus anciens qu'eux. Mais un autre script relisait un PDF à sa façon, alors
     qu'un composant le faisait déjà~: son environnement ne le lui montrait pas.
 \end{itemize}
@@ -79,6 +93,11 @@ Le catalogue\index{catalogue de composants} tient en quelques lignes~: le besoin
 complet, puisque l'agent cesse de chercher ce qui n'y figure pas. Sa place est une compétence,
 chargée quand le besoin se présente (tableau~\ref{tab:place-consigne}).
 
-Un noyau a aussi son prix. Son défaut touche tous les projets à la fois. Il demande donc plus
-d'essais qu'un code isolé, et chaque projet choisit le moment où il change de version.
+\begin{attention}
+\attentiontag{decoupage}{Un noyau a son prix~: il doit rester prudent}
+\label{box:86d03bfa172e}
+Un défaut du noyau touche tous les projets à la fois. Le noyau demande donc plus d'essais qu'un code isolé, et chaque
+projet choisit le moment où il change de version. Il évolue lentement~: on y ajoute peu, on n'en retire rien sans
+prévenir, et ce qui marchait hier marche encore de la même façon.
+\end{attention}
 

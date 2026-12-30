@@ -5,3 +5,6 @@
 \setcounter{biburllcpenalty}{100}
 \setcounter{biburlucpenalty}{100}
 \setcounter{biburlnumpenalty}{100}
+
+\renewcommand*{\mkbibcompletename}[1]{%
+  \ifboolexpr{test {\ifcurrentname{author}} and test {\ifnumequal{\value{listcount}}{1}}}{\textbf{#1}}{#1}}

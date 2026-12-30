@@ -1,0 +1,37 @@
+\section{La liste}
+\label{sec:liste-mesures}
+
+Trois sortes de mesures, selon ce qu'elles demandent. Un \textbf{programme} relit ce qui existe déjà~: rien à payer. Des
+\textbf{agents} refont un travail plusieurs fois~: des jetons, donc un budget fixé d'avance (chapitre~\ref{chap:bancs}).
+L'\textbf{usage} se relève au fil du travail~: quelques semaines, et aucune dépense de plus. Le
+tableau~\ref{tab:mesures-a-faire} les donne dans l'ordre du livre.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}@{}}
+\toprule
+\textbf{Ce que l'on veut savoir} & \textbf{Comment} & \textbf{Demande} & \textbf{Où} \\
+\midrule
+Une même arborescence fait-elle gagner du temps~? & Dix tickets de même nature, cinq dans des projets au standard, cinq ailleurs~: fichiers ouverts, jetons, temps jusqu'à l'essai qui reproduit le défaut & usage & \textsection\,\ref{sec:standard-limites} \\
+L'écart d'une copie annonce-t-il le coût de sa fusion~? & Rapprocher, fusion par fusion, les lignes changées des deux côtés et les conflits & programme & \textsection\,\ref{sec:sessions-headless} \\
+Déléguer les lectures épargne-t-il toujours l'essentiel des jetons~? & Refaire ailleurs le diagnostic qui a donné 90~\%~: la même demande avec et sans sous-agents, trois fois chacune & agents & \textsection\,\ref{sec:objectifs} \\
+Une réserve de capacité sert-elle~? & Noter en fin de travail si elle a servi, et à quoi & usage & \textsection\,\ref{sec:execution} \\
+Que perd un compactage~? & Poser les mêmes questions avant et après & agents & \textsection\,\ref{sec:execution} \\
+Un second détecteur, d'un autre mécanisme, voit-il ce que le premier manque~? & Un cas positif et son jumeau pour chacun~; compter ce que seul le second arrête & programme & \textsection\,\ref{sec:securite} \\
+Un registre des contournements et des notes au lieu de la réparation évitent-ils les surprises~? & À chaque reprise d'un module, noter d'où vient la nouvelle & usage & \textsection\,\ref{sec:lecons} \\
+Une orchestration fait-elle mieux qu'un agent seul, et à partir de quelle taille~? & Des lots de tâches neuves, leurs contrôles écrits d'avance. Chaque lot confié à un agent seul, puis à une orchestration, dans un ordre alterné. Le résultat se compte par lot~; six lots au moins & agents & \textsection\,\ref{sec:orchestration-limites} \\
+Que coûte la méthode à la personne~? & Par livraison acceptée, les minutes passées à cadrer, relire et corriger & usage & \textsection\,\ref{sec:resultat-accepte} \\
+La navette fait-elle gagner du temps face à de simples messages~? & Le même travail des deux façons, plusieurs fois & agents & \textsection\,\ref{sec:sessions-couplees-limites} \\
+Quelles pièces du harnais travaillent~? & Le banc avec le harnais complet, puis sans une pièce, puis avec les garanties seules & agents & \textsection\,\ref{sec:harnais-fabriquer} \\
+Que coûte un enclos~? & La même tâche dans un dossier, puis dans un conteneur~: préparation, demandes d'accès, échecs faute d'un fichier & agents & \textsection\,\ref{sec:harnais-enclos} \\
+Que vaut Spec Kit ici~? & Une fonction réalisée de trois façons, notée par quelqu'un qui ignore laquelle a servi & agents & \textsection\,\ref{sec:cadre-public} \\
+Des vecteurs de plongement font-ils mieux que les mots~? & Les questions du \textsection\,\ref{sec:rag-programme}, avec un modèle de plongement & programme, et un modèle & \textsection\,\ref{sec:rag-programme} \\
+L'index évite-t-il des lectures à un agent~? & La même question, avec l'index puis sans, trois fois chacune~: réponses justes, jetons & agents & \textsection\,\ref{sec:rag-programme} \\
+Une carte de projet fait-elle mieux qu'un \texttt{README} et une recherche~? & Dix questions, avec et sans la carte, trois fois chacune & agents & \textsection\,\ref{sec:second-cerveau} \\
+\bottomrule
+\end{tabularx}
+\caption{Les mesures annoncées dans ce livre et pas encore faites.}
+\label{tab:mesures-a-faire}
+\end{table}

@@ -2,14 +2,14 @@
 \label{chap:agent-monitoring}
 \citationduchapitre{chap:agent-monitoring}
 
-\begin{quote}\small
-Un travail juste peut avoir coûté trop cher sans que personne le voie. Ce chapitre décrit une preuve de concept d'observabilité locale pour agents de
-code. L'objectif est d'acquérir, dans une même base SQLite, les jetons facturés,
-le coût estimé et les octets réellement transmis par les processus Claude Code
-et Codex. La contribution principale est de montrer que la mesure réseau par
-processus peut être faite sans privilèges administrateur, puis d'utiliser cette
-mesure pour raisonner sur le compactage du contexte.
-\end{quote}
+\begin{resumechapitre}
+Un travail juste peut avoir coûté trop cher sans que personne le voie. Ce chapitre décrit un programme d'essai qui
+réunit, dans une même base, les jetons facturés, le coût estimé et les octets réellement transmis par deux agents
+de code, Claude Code et Codex. Il part de ce que les outils et les études donnent déjà, montre que le trafic
+d'un programme se mesure sans droits d'administrateur, compare ses comptes à ceux du fournisseur, et constate que jetons et
+octets ne vont pas ensemble. Il se sert enfin de la mesure pour répondre à une question pratique~: quand compacter le
+contexte, et comment ne pas y perdre ses consignes.
+\end{resumechapitre}
 
 \minitoc
 \clearpage
@@ -27,3 +27,4 @@ mesure pour raisonner sur le compactage du contexte.
 \input{II_Chapters/manuel-consommation/10_limites.tex}
 \input{II_Chapters/manuel-consommation/11_perspectives.tex}
 \lasuite{On sait désormais juger un travail, et chiffrer son coût. Mais une mesure faite une fois sur une session ne départage pas deux façons de faire. Le chapitre~\ref{chap:bancs} la répète, dans des conditions connues.}
+\input{IV_Back_Matter/references-chapitre.tex}

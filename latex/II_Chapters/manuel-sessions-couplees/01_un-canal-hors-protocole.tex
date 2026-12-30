@@ -2,17 +2,17 @@
 \label{sec:canal-direct}
 \index{message direct}
 
-Une session Claude Code peut écrire à une autre session ouverte sur la même
+Une \mot{session}{session} Claude Code peut écrire à une autre session ouverte sur la même
 machine~: elle trouve son nom dans la liste des sessions (outil
 \texttt{ListAgents}) et lui envoie un texte (outil \texttt{SendMessage}). Le
 tableau~\ref{tab:mecanismes} rangeait déjà ces « messages inter-sessions »
 parmi les mécanismes artisanaux. Ce chapitre les prend au sérieux, parce
-qu'ils ont servi, et parce qu'ils contournent tout ce que la navette
+qu'ils ont servi, et parce qu'ils contournent tout ce que la \mot{navette}{navette}
 garantit.
 
 \subsection{Ce que le canal fait, et ce qu'il ne fait pas}
 
-Ce qui suit vient de la description de l'outil, lue en 2026.10, et de
+Ce qui suit vient de la description de l'outil et de
 ce que la session de l'auteur a effectivement reçu pendant la matinée
 étudiée~; une version ultérieure de l'outil peut le changer.
 
@@ -30,7 +30,7 @@ ce que la session de l'auteur a effectivement reçu pendant la matinée
     autre mode de permission le retient pour l'approbation de son utilisateur,
     et peut le laisser expirer. La description de l'outil le dit en propres
     termes~: le silence ne vaut jamais accord.
-    \item \textbf{Pas d'adresse pour un sous-agent.} Ce qu'un sous-agent
+    \item \textbf{Pas d'adresse pour un sous-agent.} Ce qu'un \mot{sousagent}{sous-agent}
     envoie part sous l'adresse de sa session mère, et la réponse revient à
     celle-ci, pas à lui. Une session voisine ne joint un sous-agent qu'à
     travers la session qui l'a lancé.
@@ -138,9 +138,7 @@ rédacteur.
 Que le rédacteur puisse \emph{recevoir} un message est une autre question.
 La description de l'outil cite les sessions sans interface parmi celles qui
 lisent les messages reçus. Mesuré le même jour pendant la boucle de
-qualification DeepSeek, par un script
-(\nolinkurl{sandbox-disposable/2026-10-09_headless-writer-reachable.py})~:
-pendant les 23~minutes du tour du rédacteur, aucune nouvelle prise de communication n'est apparue dans le dossier où chaque
+qualification DeepSeek, par un script~: pendant les 23~minutes du tour du rédacteur, aucune nouvelle prise de communication n'est apparue dans le dossier où chaque
 session enregistre la sienne~; seules y figuraient les quatre sessions
 interactives de la machine. Le rédacteur, tel que le programme le lance,
 n'était donc pas joignable par ce canal. C'est un constat sur une version de

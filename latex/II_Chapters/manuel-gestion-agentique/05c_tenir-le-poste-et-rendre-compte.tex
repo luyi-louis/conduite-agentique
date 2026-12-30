@@ -11,9 +11,7 @@ l'attention de celui qui lit.
 \index{porte de charge}
 
 Un poste de 16~Go de mémoire, sept ou huit sessions d'agents ouvertes en
-parallèle, et un antivirus qui inspecte chaque écriture~: le
-2026.11.06, la mémoire virtuelle s'est épuisée trois fois dans la
-journée, puis le poste s'est figé. La cause n'était ni le processeur ni le
+parallèle, et un antivirus qui inspecte chaque écriture~: un jour, la mémoire s'est épuisée trois fois, puis le poste s'est figé. La cause n'était ni le processeur ni le
 disque, mais l'empilement des essais automatiques de plusieurs projets ---
 suites complètes, navigateurs d'essai en parallèle, constructions de nuit ---
 sur le travail courant. Plus de mémoire n'était pas la réponse~: elle aurait
@@ -41,9 +39,7 @@ et tout essai qui lance un navigateur.
 \end{itemize}
 \end{avertissement}
 
-La porte de charge (\nolinkurl{porte_charge_v1.py}, tableau~\ref{tab:outils-communs}) applique cette
-limite là où elle est branchée~: des verrous que Windows rend à la mort du processus qui
-les tient --- aucun verrou orphelin, aucune reprise sur l'âge d'un fichier ---,
+La porte de charge (tableau~\ref{tab:outils-communs}) applique cette limite là où elle est branchée~: des verrous que le système d'exploitation rend lui-même quand le processus qui les tient s'arrête,
 une attente bornée, et un journal de charge qui note, à chaque demande, la
 mémoire engagée, le disque, la batterie et les plus gros processus. Ailleurs,
 l'agent regarde avant de lancer (navigateurs et coureurs d'essai d'autres
@@ -77,8 +73,10 @@ un manifeste par dossier (octets, fichiers, date, comment le régénérer) au li
 d'une empreinte par fichier. Une sortie d'essai créée hors du bac à sable
 (dossier temporaire, profil de navigateur) est effacée par l'essai quand il se
 termine~; au démarrage, l'exécuteur efface celles dont le processus est mort.
-Cas réel~: la première purge, le 2026.11.06, a rendu 36,8~Gio.
+
 \end{methode}
+
+La première purge de ce genre a rendu plus de trente gigaoctets.
 
 \subsection{Le cadre d'un travail seul}
 \index{autonomie}
@@ -155,12 +153,14 @@ lecteur. Seuls les rapports longs et techniques (analyse, bilan, feuille de
 route, plan à lire, audit) deviennent une page HTML --- jamais un fichier
 Markdown à lire --- et, hors de ce métier, ils restent au niveau d'un executive
 summary, le détail technique en annexe repliable. La page est tirée d'une
-source Markdown par \nolinkurl{rapport_html_v1.py} \texttt{rendre} (les mêmes octets pour
-la même source, aucune ressource externe), contrôlée par \texttt{verifier},
-puis remise en fichier, rangé dans le projet à côté de sa source. Rien n'est mis en ligne~:
-l'utilisateur garde le fichier, ou le supprime. Cas réel~: le 2026.11.07,
-le point de fin d'un lot, publié en page, redisait le message mot pour mot~;
-l'utilisateur~: « les points rapides comme dans le chat me vont très bien. ce
-sont juste les rapports longs et techniques ».
+source Markdown par l'outil de rapport (tableau~\ref{tab:outils-communs}~; les mêmes octets pour la même source, aucune ressource externe), contrôlée par lui, puis remise en fichier, rangé dans le projet à côté de sa source. Rien n'est mis en ligne~:
+l'utilisateur garde le fichier, ou le supprime.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{communication}{Une page de trop}
+\label{box:b781f7f54c35}
+Le point de fin d'un lot est remis en page HTML. Il redit le message mot pour mot. Réponse de l'utilisateur~:
+\textit{« les points rapides comme dans le chat me vont très bien. ce sont juste les rapports longs et techniques »}.
+\end{exemple}
 

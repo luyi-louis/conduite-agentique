@@ -6,16 +6,16 @@ se donner de nouveaux privilèges. Associer les affirmations de la réponse à u
 provenance consultable ; signaler quand la source ne suffit pas.
 
 \paragraph{RAG-05 — Fraîcheur à la requête.}
-Comparer version et date du fragment au dernier état connu de l'artefact. Écarter
-le périmé ou le servir comme historique explicite. Si l'état courant est inconnu,
-ne pas annoncer « à jour ». Tester le cas d'un artefact modifié sans reconstruction
+Comparer l'empreinte gardée avec le fragment à celle du document actuel. La version et la date
+disent l'âge, elles ne prouvent pas la fraîcheur : un en-tête s'oublie. Écarter le périmé ou le servir comme historique explicite. Si l'état courant est inconnu,
+ne pas annoncer « à jour ». Tester le cas d'un document modifié sans reconstruction
 de l'index. Périmé, absent et non récupéré sont trois états différents.
 
 
 Confronter la date déclarée à l'historique et le dérivé au contenu source. Un en-tête sans date ou inchangé malgré un ajout ne prouve aucune fraîcheur.
 
 \paragraph{RAG-06 — Évaluation pré-enregistrée.}
-Construire avant la construction et le réglage de l'index un jeu de questions dont les sources attendues
+Traduire la question dans les langues du corpus avant une recherche par mots. Écrire avant l'index un jeu de questions dont les sources attendues
 sont localisées indépendamment. Fixer les critères, puis mesurer rappel parmi les
 $k$ premiers fragments et rang de la bonne source. Comparer corpus standardisé ou
 non et découpe déclarée ou naïve, à corpus et questions comparables. Compter

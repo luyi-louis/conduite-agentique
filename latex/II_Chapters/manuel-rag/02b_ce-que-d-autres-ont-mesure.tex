@@ -1,0 +1,62 @@
+\section{Ce que d'autres ont déjà mesuré}
+\label{sec:rag-existant}
+
+Le nom vient d'un article de 2020, qui joignait un index de Wikipédia à un modèle de langage~\cite{lewis2020rag}.
+Depuis, chaque étage de la chaîne a ses études et ses outils. Cette section retient ceux qui touchent
+au corpus. Les études passent avant les outils~: un outil dit comment faire, pas si cela sert.
+
+\subsection{Les études}
+
+Le tableau~\ref{tab:rag-etudes} donne les cinq questions qui décident du reste, et ce qui a été mesuré.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textbf{La question} & \textbf{Ce qui a été mesuré} & \textbf{Ce que l'on en retient} \\
+\midrule
+Faut-il un RAG~? & Sous 200\,000~jetons, environ 500~pages, le corpus entier tient dans la consigne~\cite{anthropic2024contextual}. & Compter le corpus d'abord. \\
+Où couper~? & Sur 36~découpes et six domaines, grouper les paragraphes obtient 0,459 (nDCG à 5~fragments), couper à longueur fixe moins de 0,244~\cite{shaukat2026chunking}. Sur les documents d'une entreprise, suivre la structure fait mieux et coûte moins~\cite{taiwo2026chunking}. & Suivre la structure écrite. \\
+La calculer, si elle manque~? & Regrouper les phrases par leur sens coûte plus, sans gain régulier~\cite{qu2024semantic}~; même constat sur des thèses~\cite{kreileder2026chunking}. & Une structure se déclare mieux qu'elle ne se devine. \\
+Que faire des versions~? & Relier les versions d'un document ajoute 21 à 47~points de bonnes réponses. Un champ \texttt{Version:} se lit sans modèle de langage~; sinon il en faut un~\cite{stuhlmann2026versionrag}. & L'en-tête analysable sert ici. \\
+Des vecteurs, ou des mots~? & Un agent qui cherche des mots exacts atteint plus de 90~\% des scores d'un RAG~\cite{subramanian2025keyword}. L'avance des vecteurs sur le code tient en partie à une recherche par mots mal réglée dans les comparaisons~\cite{xue2026grep}. & Comparer à une bonne recherche par mots. \\
+\bottomrule
+\end{tabularx}
+\caption{Cinq questions, et ce que des études ont mesuré. Le nDCG va de 0 à~1~: 1 quand les meilleurs
+fragments sortent dans le meilleur ordre.}
+\label{tab:rag-etudes}
+\end{table}
+
+Deux réserves. Deux au moins de ces études font juger les résultats par un modèle de langage, pas par une personne. Et aucune ne porte sur un corpus de code et de notes tenu par une seule personne~: leurs chiffres disent quoi essayer,
+pas ce que l'on obtiendra.
+
+\subsection{Les guides et les outils}
+
+Nous n'avons pas trouvé, pour le RAG, l'équivalent de Spec Kit (\textsection\,\ref{sec:cadre-public})~: un cadre
+complet, officiel et entretenu. Il y a des guides, et des outils d'essai.
+
+\begin{description}
+    \item[Le guide de Microsoft]~\cite{microsoft2026rag} suit six étapes, de la préparation à l'évaluation. C'est le plus
+    complet. Il demande d'écrire aussi des questions auxquelles les documents ne répondent \emph{pas}.
+    \item[L'article de Google]~\cite{google2024rag} tient en deux conseils~: un jeu de \mot{questionor}{questions de référence}, écrit avec
+    ceux qui s'en serviront~; une seule chose changée à la fois.
+    \item[L'article d'Anthropic]~\cite{anthropic2024contextual} ajoute à chaque fragment une phrase qui le situe dans son
+    document. Les recherches manquées baissent de 35~\%, de 49~\% avec une recherche par mots, de 67~\% avec un \mot{reclassement}{reclassement}.
+    \item[GraphRAG] (Microsoft)~\cite{graphrag2026} relie les notions du corpus dans un graphe. Ses auteurs le disent coûteux à
+    construire, le présentent comme une démonstration, et n'y ajoutent plus de fonctions.
+    \item[RAG Experiment Accelerator] (Microsoft)~\cite{ragaccelerator} essaie plusieurs réglages et les compare.
+    Il dépend de ses services en ligne.
+\end{description}
+
+\begin{avertissement}
+\regletag{mesure}{Avant un RAG, trois réponses}
+\label{box:4b8d02f7ce61}
+\begin{enumerate}
+    \item Compter les jetons du corpus. S'il tient dans la consigne, l'y mettre.
+    \item Essayer la recherche d'un mot exact sur des questions de référence.
+    \item Construire un RAG pour ce qui reste, et le comparer à cette recherche, sur les mêmes questions.
+\end{enumerate}
+\end{avertissement}
+

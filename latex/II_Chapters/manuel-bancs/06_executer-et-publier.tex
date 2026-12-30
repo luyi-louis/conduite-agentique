@@ -2,7 +2,7 @@
 \label{sec:bancs-executer}
 
 \begin{methode}
-\methodetag{mesure}{Exécuter un essai qu'on pourra refaire}
+\methodetag{mesure}{Exécuter un essai que l'on pourra refaire}
 \label{box:d65c08e3a19b}
 \begin{enumerate}
     \item \textbf{Un dossier neuf} à chaque essai, copié de l'état de départ. Aucun
@@ -13,8 +13,9 @@
     la consigne.
     \item \textbf{Un ordre mélangé}~: alterner A et B, au lieu de faire tout A puis tout B.
     Le service du fournisseur varie dans la journée.
-    \item \textbf{Un plafond} de durée et de jetons par essai, fixé d'avance. Un essai qui
-    l'atteint est un échec, pas une donnée manquante.
+    \item \textbf{Un plafond} de durée et de \mot{jeton}{jetons} par essai, fixé d'avance. Un essai qui
+    l'atteint est un échec, pas une donnée manquante. Le quota du fournisseur n'est pas ce
+    plafond~: un essai qu'il coupe est « non jugé » (attention~\ref{box:e47f2ab80d95}).
     \item \textbf{Tout garder}~: la trace, le résultat, le verdict, la version de chaque
     pièce.
 \end{enumerate}
@@ -23,7 +24,7 @@
 \begin{attention}
 \attentiontag{verification}{Une panne n'est pas un échec de l'agent}
 \label{box:e47f2ab80d95}
-Réseau coupé, quota atteint, oracle qui plante~: ces essais n'ont rien mesuré. On les
+Réseau coupé, quota du fournisseur épuisé, oracle qui plante~: ces essais n'ont rien mesuré. On les
 marque « non jugés », on les refait, et l'on dit combien il y en a eu. Les compter comme
 des échecs punit l'agent~; les retirer en silence embellit le banc.
 \end{attention}
@@ -39,9 +40,9 @@ traces~\cite{kapoor2025hal}. À l'échelle d'un poste, un rapport de banc tient 
 \lignesalternees
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Rubrique} & \textbf{Ce qu'on y écrit} \\
+\textbf{Rubrique} & \textbf{Ce que l'on y écrit} \\
 \midrule
-Question & ce qu'on compare, ce qui reste fixe, la décision attendue \\
+Question & ce que l'on compare, ce qui reste fixe, la décision attendue \\
 Cas & combien, de quelle origine, combien en réserve \\
 Versions & modèle, harnais, consignes, oracle, date \\
 Essais & combien par cas, combien de non jugés, quel plafond \\
@@ -65,7 +66,7 @@ cher à l'usage.
 \regletag{perimetre}{Un banc ne conclut que sur ce qu'il contient}
 \label{box:b3a9074ec5d2}
 « A est meilleur que B » ne s'écrit jamais seul. On écrit~: sur ces cas, avec ces
-versions, à cette date, A réussit tant de cas de plus que B, le bruit étant de tant. Un
+versions, à cette date, A réussit tant de cas de plus que B, dans tel intervalle. Un
 changement de modèle, de harnais ou de consigne périme le résultat.
 \end{avertissement}
 

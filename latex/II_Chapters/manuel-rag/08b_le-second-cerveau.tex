@@ -7,8 +7,6 @@ tiennent~: quel fichier appelle lequel, quelle décision en a remplacé une autr
 en est. Une personne garde cela en tête. Un agent, lui, recommence à zéro à chaque
 session.
 
-\motsduchapitre{Les mots de cette section}{coffre,obsidian,carte,secondcerveau,empreinte}
-
 \subsection{Deux objets que l'on confond}
 
 \begin{itemize}
@@ -19,7 +17,7 @@ session.
     grossit sans fin.
 \end{itemize}
 
-Les deux tiennent dans le même outil, Obsidian~: un dossier de fichiers texte, reliés par
+Les deux tiennent dans le même outil, \mot{obsidian}{Obsidian}~: un dossier de fichiers texte, reliés par
 des liens \texttt{[[nom]]}. C'est leur principal mérite. Un agent les lit sans logiciel
 particulier, Git en garde l'historique, et ils survivent à l'outil.
 
@@ -33,7 +31,7 @@ L'outil dépend de la question posée (tableau~\ref{tab:carte-ou-pas}).
 \lignesalternees
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
 \toprule
-\textbf{Ce qu'on cherche} & \textbf{Le bon outil} & \textbf{Pourquoi} \\
+\textbf{Ce que l'on cherche} & \textbf{Le bon outil} & \textbf{Pourquoi} \\
 \midrule
 Un mot, un nom de fonction, un numéro & la recherche dans les fichiers & exacte, gratuite, jamais périmée \\
 Comment lancer et modifier un projet & un \texttt{README} court & une page suffit, et on la tient à jour \\
@@ -58,7 +56,7 @@ plusieurs recherches rattrape l'essentiel de l'écart pour moins cher.
 
 Pour une personne, l'argument est autre. Une synthèse de 55~études, 5\,818~participants,
 associe l'usage de cartes de notions à une meilleure mémorisation, avec un effet qui
-varie beaucoup selon la façon de s'en servir~\cite{nesbit2006}. Une carte que l'agent
+varie beaucoup selon la façon de s'en servir~\cite{nesbit2006}. Une \mot{carte}{carte} que l'agent
 dessine seul, et que personne ne relit, laisse ce bénéfice à l'agent, qui n'en a pas
 l'usage.
 
@@ -70,6 +68,38 @@ l'agent ouvre le fichier que la note désigne. Une note est aussi une donnée, j
 ordre, même si elle est écrite à l'impératif~: un texte recopié d'ailleurs peut s'y
 trouver.
 \end{avertissement}
+
+\subsection{À quoi ressemble une carte}
+\label{sec:carte-fictive}
+\index{carte d'un projet}
+
+La figure~\ref{fig:carte-fictive} montre une carte inventée~: les huit petites applications d'une même personne. Un point
+est une note, un trait un lien entre deux notes, un cadre un projet~: un \emph{îlot}. Au centre, le \emph{noyau}~: trois
+outils que les applications partagent, la conduite des agents, les tickets et l'empaquetage. Autour, en collier de perles,
+un îlot par application.
+
+Elle se lit à trois distances.
+\begin{description}
+    \item[De loin,] elle dit qui dépend de quoi. L'empaquetage va changer~: ses liens, en orange, mènent à quatre
+    applications sur huit. Ce sont elles qu'il faudra réessayer.
+    \item[De près,] elle dit par où entrer. Dans l'îlot \emph{Budget}, l'index mène à chaque fichier, et le déroulé raconte
+    une opération du début à la fin. Un seul fichier touche au noyau.
+    \item[De plus près,] une note dit ce que fait ce fichier, qui l'appelle, et de quel état elle parle.
+\end{description}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Figures/II_rag/tikz/carte_fictive.tex}}
+\caption{Une carte inventée, à trois distances. À gauche, trois outils partagés et huit applications~; en haut à droite,
+l'îlot \emph{Budget} ouvert~; dessous, la note d'un de ses fichiers. En orange, une seule question~: qui dépend de
+l'empaquetage~?}
+\label{fig:carte-fictive}
+\end{figure}
+
+Les liens entre îlots sont les plus utiles, et ceux que l'on oublie. La carte réelle qui a servi de modèle compte 30~projets
+et 2\,400~notes. Près de 14\,000~liens restent à l'intérieur d'un îlot, 13 seulement vont d'un îlot à un autre~: elle
+décrit bien chaque projet, et presque rien de ce qui les tient ensemble. À l'agent qui dresse une carte, on demande donc
+ces liens-là en toutes lettres.
 
 \subsection{Une carte se périme en silence}
 
@@ -88,7 +118,7 @@ qu'elle décrit.
 \label{box:0ab6c7f2e94d}
 \begin{enumerate}
     \item Une note par fichier utile~: son rôle, ce qu'il lit, ce qu'il écrit, qui
-    l'appelle. Pas de copie du code.
+    l'appelle, et l'outil partagé dont il dépend. Pas de copie du code.
     \item Dans l'index, le périmètre~: ce qui est décrit, ce qui ne l'est pas, et la
     date.
     \item Pour chaque fichier décrit, son empreinte.
@@ -111,7 +141,7 @@ fichier n'a pas bougé depuis qu'elle a été écrite.}
 
 \subsection{Tenir un second cerveau}
 
-Un coffre personnel échoue de deux façons~: on n'y range rien, ou l'on y range tout. Le
+Un \mot{coffre}{coffre} personnel échoue de deux façons~: on n'y range rien, ou l'on y range tout. Le
 montage le plus simple qui serve à la fois une personne et ses agents tient en peu de
 choses.
 
@@ -133,9 +163,9 @@ choses.
 \end{methode}
 
 \begin{attention}
-\attentiontag{securite}{Ce qu'on y range, l'agent le lira}
+\attentiontag{securite}{Ce que l'on y range, l'agent le lira}
 \label{box:93ec40b7a5d1}
-Un second cerveau attire tout~: contrats, prix, noms, mots de passe collés un jour de
+Un \mot{secondcerveau}{second cerveau} attire tout~: contrats, prix, noms, mots de passe collés un jour de
 hâte. Un agent qui a le droit d'ouvrir le coffre peut tout lire et tout citer. Les
 documents confidentiels restent dans un dossier à part, que ses droits ne couvrent pas~;
 le coffre dit seulement qu'ils existent (chapitre~\ref{chap:anonymisation}).

@@ -5,22 +5,21 @@ sans leurs raisons. Une personne commence ici, et n'y revient que pour citer une
 
 Le \textbf{manuel} (parties~\ref{part:preparer} à~\ref{part:ameliorer}) se lit dans l'ordre, sans
 prérequis~: chaque chapitre pose le problème, expose la méthode, l'illustre
-sur un cas réel, signale ses propres limites, et dit en une phrase ce que le suivant apporte.
+sur un cas réel, signale ses limites, et dit en une phrase ce que le suivant apporte.
 
 Les \textbf{annexes} (partie~\ref{part:annexes}) répondent au manuel
 chapitre par chapitre, mais ne se lisent pas dans l'ordre~: on y va
 chercher un point précis --- ce qu'une mesure a d'abord donné de faux, le
-texte intégral d'une consigne, une table de traçabilité --- une fois que le
-manuel en a donné le contexte. Leur volume n'est pas un défaut~: c'est là
-que vit le détail qui rendrait le manuel illisible s'il y restait. Les chapitres et les annexes s'ouvrent sur une page de présentation avec
-un résumé et un sommaire local ; leurs sections commencent à la page suivante.
+texte intégral d'une \mot{consigne}{consigne}, une table de traçabilité --- une fois que le
+manuel en a donné le contexte. Elles sont longues, et c'est voulu~: on y a mis les détails qui auraient
+rendu le manuel illisible. Les chapitres et les annexes s'ouvrent sur une page de présentation avec
+un résumé et un sommaire, dont chaque ligne mène à sa section ; leurs sections commencent à la page suivante.
 
 \subsection{Les encadrés}
 \label{sec:encadres}
 
-Cinq encadrés reviennent tout au long du livre, chacun réservé à un usage.
-Méthodes, règles et attentions sont numérotées par chapitre, comme le
-seraient des définitions ou des théorèmes~: on peut les citer (« la
+Un encadré arrête l'œil~: il contient ce qu'il faut retenir. Il y en a de cinq sortes, chacune réservée à un usage.
+Presque tous sont numérotés par chapitre, comme le seraient des théorèmes~: on peut les citer (« la
 règle~4.2 ») sans reformuler leur énoncé.
 
 \encadre{Encadré}{un résultat ou une question qui compte, en une phrase ---
@@ -42,9 +41,24 @@ Un incident, ou une façon dont les choses peuvent mal tourner --- pas
 une contrainte à suivre, une mise en garde à connaître.
 \end{attention}
 
+\definition{agent}
+
+Le vert est celui des \textbf{définitions}. Cette première est celle du mot qui revient le plus.
+
+\subsection{Les mots techniques}
+\label{sec:mots-techniques}
+
+Un mot n'est défini qu'une fois. Une quinzaine de notions ont leur encadré vert, là où le livre les explique. Tous les autres mots
+sont au glossaire (annexe~\ref{chap:acronymes}). Dans un chapitre, un astérisque marque le premier emploi d'un mot technique, et
+mène à sa définition~: un \mot{commit}{commit}, par exemple.
+
+\subsection{Ce qui n'est pas encadré}
+
+Le reste accompagne le propos, et se reconnaît à son titre en couleur. Un \textbf{exemple} est en retrait~:
+
 \begin{exemple}
 \exempletag*{communication}{Titre du cas}
-Un cas concret, tiré d'une mesure ou d'une campagne --- ce qui s'est passé,
+Un cas concret, tiré d'une mesure ou d'une campagne --- ce qu'il s'est passé,
 sauf s'il s'ouvre sur \textbf{Cas possible}.
 \end{exemple}
 
@@ -52,10 +66,21 @@ Un \textbf{cas possible}\index{cas possible} est une situation plausible, racont
 pratique~; ses circonstances sont changées ou tues, et ses nombres ne servent qu'au raisonnement~: ils
 ne se citent pas comme des mesures.
 
-Hors des encadrés, un paragraphe ouvert par \emph{À l'essai} décrit une
+Une \textbf{anecdote} a un trait à sa gauche~:
+
+\begin{anecdote}
+\anecdotetag{Titre de l'anecdote}
+Une histoire vraie, avec sa source. Elle éclaire le propos, et se saute sans rien perdre.
+\end{anecdote}
+
+Une \textbf{question} invite à s'arrêter~; sa réponse est à la fin du chapitre. Une étoile~{\scriptsize$\bigstar$}, à la fin d'un
+titre, signale une section qui demande un peu de mathématiques~: le reste du chapitre se lit sans elle.
+
+Enfin, un paragraphe ouvert par \emph{À l'essai} décrit une
 pratique que le livre propose sans l'avoir encore éprouvée~: il dit ce que
 l'essai mesurera et ce qui la fera garder ou retirer, et la pratique ne
-reçoit pas de numéro tant que l'essai n'a pas conclu.
+reçoit pas de numéro tant que l'essai n'a pas conclu. L'annexe~\ref{chap:mesures} rassemble toutes les mesures qui
+manquent encore.
 
 \subsection{Par usage}
 \label{sec:guide-lecture}
@@ -66,40 +91,58 @@ reçoit pas de numéro tant que l'essai n'a pas conclu.
     au~\ref{chap:rag}. Ignorer les annexes.
     \item \textbf{Pour appliquer une méthode} :
           \begin{itemize}
-              \item mesure de consommation $\rightarrow$
+              \item mesure de consommation \fleche{}
               chapitre~\ref{chap:agent-monitoring} et
               annexe~\ref{chap:annexes-consommation} ;
-              \item audit d'architecture\index{audit d'architecture} $\rightarrow$
+              \item audit d'architecture\index{audit d'architecture} \fleche{}
               chapitre~\ref{chap:audit-code} et
               annexe~\ref{chap:annexes-audit} ;
-              \item orchestration $\rightarrow$
+              \item orchestration \fleche{}
               chapitre~\ref{chap:gestion-agentique} et
               annexes~\ref{chap:annexecampagne},
               \ref{chap:annexepatrons}, \ref{chap:annexedefaillances}
               et~\ref{chap:annexetracabilite} ;
               \item sessions qui s'écrivent directement, avec ou sans
-              orchestration $\rightarrow$
+              orchestration \fleche{}
               chapitre~\ref{chap:sessions-couplees} ;
-              \item projets qui dépendent l'un de l'autre $\rightarrow$
+              \item projets qui dépendent l'un de l'autre \fleche{}
               \textsection\,\ref{sec:projets-interdependants} ;
-              \item empêcher un agent de sortir de son périmètre $\rightarrow$
+              \item empêcher un agent de sortir de son périmètre \fleche{}
               \textsection\,\ref{sec:environnement-controle} ;
-              \item construction d'un RAG $\rightarrow$
+              \item construction d'un RAG \fleche{}
               chapitre~\ref{chap:rag} ; carte ou second cerveau dans Obsidian
-              $\rightarrow$ \textsection\,\ref{sec:second-cerveau} ;
+              \fleche{} \textsection\,\ref{sec:second-cerveau} ;
               \item document à transmettre à un agent, à un dépôt ou à un
-              tiers $\rightarrow$ chapitre~\ref{chap:anonymisation} ;
-              \item comparer deux modèles ou deux réglages $\rightarrow$
+              tiers \fleche{} chapitre~\ref{chap:anonymisation} ;
+              \item comparer deux \mot{modele}{modèles} ou deux réglages \fleche{}
               chapitre~\ref{chap:bancs} ;
               \item construire ou alléger un harnais, installer un petit modèle
-              $\rightarrow$ chapitre~\ref{chap:harnais} ;
+              \fleche{} chapitre~\ref{chap:harnais} ;
               \item choisir entre son propre harnais et un cadre public comme
-              Spec Kit $\rightarrow$ \textsection\,\ref{sec:cadre-public} ;
+              Spec Kit \fleche{} \textsection\,\ref{sec:cadre-public} ;
               \item donner la même arborescence, le même noyau et les mêmes
-              tickets à plusieurs projets $\rightarrow$
+              tickets à plusieurs projets \fleche{}
               chapitre~\ref{chap:standardisation}.
           \end{itemize}
     \item \textbf{Pour trouver une règle} : le « Plan des méthodes,
-    règles, attentions et exemples » qui suit le sommaire les classe par
+    règles et attentions » qui suit le sommaire les classe par
     thème\index{plan thématique} plutôt que par ordre d'apparition.
 \end{itemize}
+
+\subsection{Ce qui accompagne le livre}
+\label{sec:autour-du-livre}
+
+Le livre ne vient pas seul. Tout ce qui suit est gratuit, sous la même licence que lui, à la même adresse~:
+\url{https://github.com/luyi-louis/conduite-agentique}.
+
+\begin{description}
+    \item[La version web.] Le livre en une seule page, avec une recherche. Elle s'ouvre dans un navigateur, sans connexion, et
+    s'adapte à la taille de l'écran.
+    \item[Les diaporamas.] Un pour l'ensemble, un par chapitre, pour présenter le contenu à d'autres.
+    \item[La page d'exercices.] Plus de quatre-vingts exercices corrigés et une évaluation notée, pour apprendre à retirer d'un
+    document ce qu'il ne doit pas dire. Elle suit le chapitre~\ref{chap:anonymisation}.
+    \item[Le programme d'anonymisation.] Il copie un tableau sans ses valeurs à taire, mesure ce qui reste reconnaissable, puis
+    attaque sa propre copie (\textsection\,\ref{sec:anon-programme}).
+    \item[L'édition courte.] Les règles pour agents, seules, en PDF et en texte~: c'est elle que l'on donne à lire à un agent.
+    \item[Les sources.] Les fichiers \LaTeX{} du livre, pour le corriger, le reprendre ou le traduire.
+\end{description}

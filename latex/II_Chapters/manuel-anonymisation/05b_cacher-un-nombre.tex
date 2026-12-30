@@ -1,4 +1,4 @@
-\section{Cacher un nombre}
+\section{Cacher un nombre\etoilemath}
 \label{sec:anon-nombres}
 
 Un prix, un poids, une date ne se cherchent pas dans un dictionnaire, et un code ne les
@@ -20,36 +20,39 @@ défaire~; $x$ y est le vrai nombre, et $y$ celui de la copie.
 \centering
 \small
 \lignesalternees
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}p{3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Déformation} & \textbf{Calcul} & \textbf{Ce qui suffit à l'annuler} \\
+\textbf{Déformation} & \textbf{Calcul} & \textbf{En image} & \textbf{Ce qui suffit à l'annuler} \\
 \midrule
-Facteur secret & $y = a\,x$ & un vrai nombre connu~: $a = y/x$ \\
-Décalage secret & $y = x + b$ & un vrai nombre connu~: $b = y - x$ \\
-Droite secrète & $y = a\,x + b$ & deux vrais nombres connus \\
-Mélange secret des colonnes & $Y = M\,X$ & autant de lignes connues que de colonnes, et souvent moins \\
-Bruit ajouté & $y = x + r$ & des colonnes liées entre elles~: le bruit se filtre \\
-Tirage qui garde l'ordre & $x_1 < x_2 \Rightarrow y_1 < y_2$ & deux vrais nombres connus encadrent tous ceux qui sont entre eux \\
+Facteur secret & $y = a\,x$ & \vignette{Figures/II_anonymisation/tikz/vignette_facteur.tex} & un vrai nombre connu~: $a = y/x$ \\
+Décalage secret & $y = x + b$ & \vignette{Figures/II_anonymisation/tikz/vignette_decalage.tex} & un vrai nombre connu~: $b = y - x$ \\
+Droite secrète & $y = a\,x + b$ & \vignette{Figures/II_anonymisation/tikz/vignette_droite.tex} & deux vrais nombres connus \\
+Mélange secret des colonnes & $Y = M\,X$ & \vignette{Figures/II_anonymisation/tikz/vignette_melange.tex} & autant de lignes connues que de colonnes, et souvent moins \\
+Bruit ajouté & $y = x + r$ & \vignette{Figures/II_anonymisation/tikz/vignette_bruit.tex} & des colonnes liées entre elles~: le bruit se filtre \\
+Tirage qui garde l'ordre & $x_1 < x_2 \Rightarrow y_1 < y_2$ & \vignette{Figures/II_anonymisation/tikz/vignette_ordre.tex} & deux vrais nombres connus encadrent tous ceux qui sont entre eux \\
 \bottomrule
 \end{tabularx}
-\caption{Six déformations, et ce qu'il faut savoir pour les défaire.}
+\caption{Six déformations, et ce qu'il faut savoir pour les défaire. En image~: ronds bleus, les vrais nombres~; carrés orange, la copie.}
 \label{tab:anon-deformations}
 \end{table}
 
 Deux lignes demandent une explication~: le mélange des colonnes et le bruit ajouté. Elles s'appuient sur un même
 exemple, inventé~: mille budgets de ménages, une ligne par ménage, seize colonnes, une par poste de dépense (loyer,
-alimentation, transports\dots). Ces colonnes sont liées~: chaque budget y est un mélange de trois profils de
-dépense, à 5~\% près.
+alimentation, transports\dots). Ces colonnes sont \emph{liées}~: chaque budget mélange trois profils de dépense, à
+5~\% près, et qui connaît le loyer d'un ménage devine à peu près le reste. Ce lien est dans le vrai tableau, avant
+toute déformation, et une matrice secrète ne l'efface pas~: trois directions sur seize portent 99~\% de l'étalement,
+dans la copie comme dans l'original. C'est de lui que vivent les deux attaques.
 
 \paragraph{Le mélange des colonnes.} Chaque ligne du tableau est un vecteur~$x$, que l'on multiplie par
 une même matrice secrète~: $y = M x$. Pour que la copie serve encore aux calculs, on choisit $M$
 \emph{orthogonale}\index{matrice orthogonale}, c'est-à-dire telle que $M^{T} M = I$~: une rotation, avec ou sans
-symétrie. C'est ce qui fait l'intérêt du procédé, car une matrice orthogonale garde tous les produits
+symétrie. C'est ce qui fait l'intérêt du procédé, car une \mot{matriceorthogonale}{matrice orthogonale} garde tous les produits
 scalaires~:
-\[
+\begin{equation}
   y_1 \cdot y_2 \;=\; (M x_1) \cdot (M x_2) \;=\; x_1^{T} M^{T} M\, x_2 \;=\; x_1 \cdot x_2 .
-\]
-Longueurs, distances et angles sont donc les mêmes dans la copie et dans l'original. C'est aussi ce qui le perd.
+  \label{eq:produit-scalaire}
+\end{equation}
+Longueurs, distances et angles sont donc les mêmes dans la copie et dans l'original (figure~\ref{fig:rotation-du-tableau}). C'est aussi ce qui le perd.
 Le lecteur connaît quelques vraies lignes, la sienne et celles de trois voisins, et les repère dans la copie à
 leurs distances, qui n'ont pas changé. Pour une ligne inconnue, il ne voit que~$y$. Mais il peut
 calculer le produit scalaire de~$y$ avec chacune des lignes qu'il a repérées, et ce produit est \emph{exactement} celui des vraies lignes. Il
@@ -60,11 +63,20 @@ directions connues, et cette part est petite quand les budgets se ressemblent.
 La figure~\ref{fig:deux-attaques}\,(a) le mesure. Avec quatre lignes connues, l'erreur médiane tombe à 5,6~\%, quand un
 lecteur sans la copie se tromperait de~36~\%. Sur un vrai tableau, lui aussi de 16~colonnes, des chercheurs ont trouvé un résultat du même
 ordre~: quatre lignes connues rendent une ligne inconnue à moins de 7~\% près, plus de huit fois sur
-dix~\cite[p.~1]{giannella2013}. Quand les colonnes sont peu liées, il en faut davantage~; à seize, il ne reste rien à cacher.
+dix~\cite[p.~1]{giannella2013}. Quand les budgets se ressemblent peu, il en faut davantage~; à seize, il ne reste rien à cacher.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_anonymisation/tikz/rotation_du_tableau.tex}
+\caption{Le mélange des colonnes, réduit à deux colonnes. La matrice tourne tout le tableau d'un bloc~: les longueurs et l'angle~$\theta$ ne changent
+pas. Le lecteur connaît la ligne~$x_1$ et la reconnaît en~$y_1$. L'ombre~$p$ de la ligne inconnue sur la ligne connue se mesure alors dans la copie, et
+vaut autant dans le vrai tableau.}
+\label{fig:rotation-du-tableau}
+\end{figure}
 
 \paragraph{Le bruit ajouté.} On ajoute à chaque case un nombre tiré au hasard. Or des colonnes liées ne varient pas
 librement~: le nuage des budgets s'étale dans trois directions sur seize, celles que donne une analyse en
-composantes principales (ACP). Le bruit, lui, s'étale autant dans les seize. Le lecteur ne garde donc que les trois directions utiles. Il
+composantes principales (\mot{acp}{ACP}). Le bruit, lui, s'étale autant dans les seize. Le lecteur ne garde donc que les trois directions utiles. Il
 conserve presque tout le signal, et ne garde du bruit que la part $3/16$. Plus généralement, si $k$~directions sur~$n$
 portent les données, il retire $(n-k)/n$ de la puissance du bruit~\cite[p.~281--282]{liu2008}. Sur les budgets, la
 simulation donne 18,8~\% de bruit restant, soit bien $3/16$.
@@ -77,8 +89,8 @@ savoir qu'il y en a trois~: l'ACP le lui dit.
 \centering
 \input{Figures/II_anonymisation/tikz/deux_attaques.tex}
 \caption{Deux attaques simulées sur mille budgets inventés, à 16~colonnes (médiane ou moyenne de 200~tirages). (a)~Erreur médiane
-sur une ligne inconnue, selon le nombre de lignes connues, après un mélange par une matrice orthogonale. « Liées »~: chaque case
-s'écarte de 5~\% des trois profils~; « peu liées »~: de 40~\%. (b)~Erreur d'une copie bruitée, rapportée à l'écart-type des données,
+sur une ligne inconnue, selon le nombre de lignes connues, après un mélange par une matrice orthogonale. « Semblables »~: chaque case s'écarte de 5~\% du mélange des trois profils~; « dissemblables »~: de 40~\%, et
+le lecteur sans la copie s'y trompe alors de 50 à 63~\%. (b)~Erreur d'une copie bruitée, rapportée à l'écart-type des données,
 selon le nombre de directions que garde le lecteur~; l'écart-type du bruit vaut 30~\% de celui des données.}
 \label{fig:deux-attaques}
 \end{figure}
@@ -89,7 +101,7 @@ selon le nombre de directions que garde le lecteur~; l'écart-type du bruit vaut
 \textbf{La situation.} Un vieil enregistrement contient une flûte et un souffle. La flûte n'occupe que quelques
 fréquences, celles de sa note~; le souffle les occupe toutes, un peu chacune.
 
-\textbf{Ce qu'on fait.} Un filtre ne laisse passer que les fréquences de la flûte. La note passe entière~; le souffle est
+\textbf{Ce que l'on fait.} Un filtre ne laisse passer que les fréquences de la flûte. La note passe entière~; le souffle est
 coupé partout ailleurs. Il n'a pas fallu connaître la mélodie, ni le souffle~: seulement savoir que l'une est étroite et l'autre
 large.
 
@@ -136,6 +148,13 @@ Aucune copie & 55~\% & 44~\% & 42~\% & \\
 qu'un lecteur sans copie~: elle ne lui apprend rien.}
 \label{tab:anon-prix}
 \end{table}
+
+\question{42~\% d'erreur, est-ce rassurant~?}{Avec un tirage indépendant, l'erreur du lecteur passe de 55 à 42~\% quand il connaît vingt prix au lieu d'un. La copie
+l'a-t-elle aidé~? Et faut-il comparer ces 42~\% aux 50~\% de celui qui joue à pile ou face~?}{La copie ne l'a pas aidé. Le lecteur sans copie passe lui aussi de 55 à 42~\%~: ce sont les vingt prix connus qui
+l'aident. Un chiffre est bon, ici, quand il égale celui de la dernière ligne. Les 50~\% de pile ou face n'ont rien à y
+faire~: ils valent pour un secret à deux réponses, oui ou non, que l'on trouve une fois sur deux au hasard
+(figure~\ref{fig:reconstruction}). Un prix n'a pas deux valeurs possibles, et l'erreur que l'on fait sur lui n'a pas
+de plafond~: elle peut dépasser 100~\%.}
 
 \begin{avertissement}
 \regletag{securite}{Un nombre caché ne dépend pas de sa valeur}

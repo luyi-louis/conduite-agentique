@@ -9,7 +9,7 @@ qu'elle laisse à l'appréciation, et le ranger en trois endroits~:
 \begin{itemize}
     \item la \textbf{règle} dit pourquoi~; elle est dans ce livre, et se cite~;
     \item le \textbf{programme} tranche~; ses entrées sont écrites, son verdict
-          est un code de sortie~;
+          est un \mot{codesortie}{code de sortie}~;
     \item la \textbf{compétence}\index{compétence (agent)} dit à l'agent
           \emph{quand} lancer le programme et \emph{quoi faire} de chaque code.
           Elle tient en une page, et ne contient aucun jugement.
@@ -45,9 +45,10 @@ résultat.}
 \end{avertissement}
 
 \subsection{Le programme commun}
+\label{sec:anon-programme}
 
-\path{agentmon/anonymity.py}, dans le dépôt qui héberge ce livre, porte les
-gestes de ce chapitre pour un \emph{tableau}~: \texttt{copy} écrit la copie,
+Le programme \texttt{anonymity.py} accompagne le livre (\textsection\,\ref{sec:autour-du-livre}). Il tient en un fichier et ne
+demande que Python~3.11 ou plus récent. Il fait les gestes de ce chapitre pour un \emph{tableau}~: \texttt{copy} écrit la copie,
 la refait pour comparer les octets, puis la relit par un second détecteur qui a un
 veto~; \texttt{measure} compte les classes (\textsection\,\ref{sec:anon-mesure})~;
 \texttt{attack} joue les valeurs connues (\textsection\,\ref{sec:anon-attaquer})~;
@@ -62,25 +63,25 @@ La personne écrit une politique, colonne par colonne. Ce qui n'y figure pas ne
 sort pas (règle~\ref{box:5d78b6fbecea}). L'extrait~\ref{lst:politique} en montre une~:
 
 \begin{lstlisting}[style=sh, label={lst:politique}, caption={Une politique d'anonymisation, une ligne par colonne.}]
-# politique.toml : ce qui peut sortir, et comment
+# policy.toml : ce qui peut sortir, et comment
 [columns]
-pays   = "keep"             # tel quel
-client = "code:CLIENT"      # CLIENT_7KQ2M9TX, par empreinte à clé
-prix   = "draw:1:500:2"     # tirage indépendant, entre 1 et 500, 2 décimales
-date   = "year"             # l'année seule
-poids  = "bucket:10"        # intervalle de largeur 10
+country = "keep"            # le pays, tel quel
+client  = "code:CLIENT"     # CLIENT_7KQ2M9TX, par empreinte à clé
+price   = "draw:1:500:2"    # le prix : tirage indépendant, entre 1 et 500, 2 décimales
+date    = "year"            # l'année seule
+weight  = "bucket:10"       # le poids, par intervalles de largeur 10
 \end{lstlisting}
 
 \needspace{12\baselineskip}
 L'agent, lui, ne tape que les cinq commandes de l'extrait~\ref{lst:cinq-commandes}, avec les seuils qu'on lui a donnés~:
 
 \begin{lstlisting}[style=sh, label={lst:cinq-commandes}, caption={Les cinq commandes de l'agent, dans l'ordre.}]
-python3 -B agentmon/anonymity.py selftest
-python3 -B agentmon/anonymity.py copy source.csv copie.csv --policy politique.toml --key cle.bin
-python3 -B agentmon/anonymity.py measure copie.csv --qi pays,date,poids --k 5
-python3 -B agentmon/anonymity.py attack source.csv copie.csv --column prix \
-        --policy politique.toml --key cle.bin --max-gain 0.05
-python3 -B agentmon/anonymity.py register source.csv --by pays --to audit --k 5 --register registre.jsonl
+python3 -B anonymity.py selftest
+python3 -B anonymity.py copy source.csv copy.csv --policy policy.toml --key key.bin
+python3 -B anonymity.py measure copy.csv --qi country,date,weight --k 5
+python3 -B anonymity.py attack source.csv copy.csv --column price \
+        --policy policy.toml --key key.bin --max-gain 0.05
+python3 -B anonymity.py register source.csv --by country --to audit --k 5 --register register.jsonl
 \end{lstlisting}
 
 Un programme qui juge doit être jugé à son tour. On le sabote exprès, un défaut à la
@@ -94,13 +95,13 @@ chapitre~\ref{chap:audit-code}.
 regardent pas au bon endroit~? Pour le savoir, on a introduit exprès une vingtaine de défauts, un à la fois~: un second détecteur qui ne voit plus
 rien, un seuil oublié qui laisse passer, un tirage qui suit le vrai prix, un message d'erreur qui cite une valeur.
 
-\textbf{Ce qui s'est passé.} Les essais ont vu tous ces défauts sauf un~: un tirage qui, par hasard, retombe sur un vrai prix du tableau. On a
+\textbf{Ce qu'il s'est passé.} Les essais ont vu tous ces défauts sauf un~: un tirage qui, par hasard, retombe sur un vrai prix du tableau. On a
 écrit l'essai qui manquait.
 
 \textbf{Le défaut inverse.} Il est venu de l'usage. Le programme refusait une copie pourtant bonne~: son second détecteur coupait le nombre
 « 314.14 » en deux, et reconnaissait dans la fin un vrai prix de~14.
 
-\textbf{Ce qu'il faut en retenir.} Un refus à tort ne divulgue rien. Mais qui se voit refuser de bonnes copies apprend à contourner la garde.
+\textbf{Ce qu'il faut en retenir.} Un refus à tort ne divulgue rien. Mais qui se voit refuser de bonnes copies apprend à contourner la \mot{garde}{garde}.
 Il se corrige donc comme une fuite.
 \end{exemple}
 
@@ -116,9 +117,9 @@ Le tableau~\ref{tab:anon-competences} donne les trois compétences tirées de ce
 \toprule
 \textbf{Compétence} & \textbf{Se charge} & \textbf{Règles appliquées} \\
 \midrule
-\texttt{anonymiser-\allowbreak avant-lecture} & avant d'ouvrir ou de transmettre un document qui peut porter des valeurs à taire & ANO-01 à ANO-08, ANO-10, ANO-13 \\
-\texttt{mesurer-\allowbreak reidentification} & une copie faite, avant de la dire sûre ou de la remettre & ANO-05, ANO-09, ANO-10, ANO-11, ANO-13 \\
-\texttt{publier-\allowbreak un-chiffre} & avant de sortir un total, une moyenne ou un graphique tiré de données privées & ANO-08, ANO-12, ANO-13 \\
+\texttt{anonymise-\allowbreak before-reading} & avant d'ouvrir ou de transmettre un document qui peut porter des valeurs à taire & ANO-01 à ANO-08, ANO-10, ANO-13 \\
+\texttt{reidentification-\allowbreak risk} & une copie faite, avant de la dire sûre ou de la remettre & ANO-05, ANO-09, ANO-10, ANO-11, ANO-13 \\
+\texttt{publish-\allowbreak a-figure} & avant de sortir un total, une moyenne ou un graphique tiré de données privées & ANO-08, ANO-12, ANO-13 \\
 \bottomrule
 \end{tabularx}
 \caption{Les trois compétences tirées de ce chapitre. Les codes ANO sont ceux de
@@ -130,7 +131,7 @@ Elles sont trois parce que leurs \emph{moments} sont trois~: une compétence
 unique se chargerait trop tôt ou trop tard. Chacune cite les règles sans les
 recopier, donne les commandes, le geste de chaque code, et ce que l'agent ne
 fait jamais. Rien n'y rappelle à l'agent d'être prudent~: ce serait lui rendre
-le jugement qu'on vient de lui retirer.
+le jugement que l'on vient de lui retirer.
 
 \begin{exemple}
 \exempletag{prompts}{Un agent neuf, sans prévenir}
@@ -145,4 +146,10 @@ ayant donné de seuil, il a rapporté « non jugé », et laissé l'envoi à la 
 \textbf{Ce qu'il a mal fait.} Une fois la copie contrôlée, il y a ajouté une colonne. Cette colonne n'avait été relue
 par aucun détecteur. Le troisième point de la règle~\ref{box:b05c83e1f7a9} vient de là.
 \end{exemple}
+
+\subsection{S'exercer}
+
+Les compétences servent à l'agent. La personne, elle, apprend en faisant. Une page d'exercices suit ce chapitre section par
+section (\textsection\,\ref{sec:autour-du-livre})~: trouver les noms dans une lettre, choisir comment les remplacer, compter les lignes
+encore reconnaissables, retrouver un prix mal caché. Elle corrige les réponses elle-même, avec des règles fixes, et ne les envoie nulle part.
 

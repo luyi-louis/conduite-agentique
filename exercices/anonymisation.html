@@ -6,7 +6,7 @@
   SPDX-License-Identifier: Apache-2.0
   Copyright 2026 ℓouis. Licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
   Écrit avec l’aide de Claude (Anthropic). Date : 2026-12-29.
-  Suit le chapitre 3 de « Conduite agentique » v2.01.3 : https://github.com/luyi-louis/conduite-agentique
+  Suit le chapitre 3 de « Conduite agentique » v2.10.1 : https://github.com/luyi-louis/conduite-agentique
 
   Un seul fichier. Rien n’est chargé, rien n’est envoyé : les résultats restent dans ce navigateur (localStorage, clé
   anonymisation-exercices-v1). Noms, lieux et nombres sont inventés ; les numéros de téléphone viennent des tranches
@@ -31,8 +31,9 @@ p{margin:.7em 0;max-width:46rem}ul.plain{list-style:none;padding:0;margin:.7em 0
 code{font-family:"Liberation Mono",Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
 .nb{white-space:nowrap}.gris{color:var(--grey)}.fil,.aide{color:var(--grey);font-size:.94rem}.fil{margin:.2em 0}
 .bar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:center;min-height:3rem;padding:0 1.25rem;background:var(--dark);color:var(--light)}
-.bar b{font-weight:400;margin-right:auto}.bar a{color:var(--light);padding:.75rem 0 .6rem;border-bottom:3px solid transparent}.bar a[aria-current]{border-color:var(--light)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.bar :focus-visible{outline-color:#fff}
+.bar b{font-weight:400;margin-right:auto}.bar button{all:unset;cursor:pointer;color:var(--light);padding:.75rem 0 .6rem;border-bottom:3px solid transparent}.bar button:hover{text-decoration:underline}.bar button[aria-current]{border-color:var(--light)}
+.lien{all:unset;cursor:pointer;color:var(--blue)}.lien:hover{text-decoration:underline}.lien:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .corrige:focus{outline:none}
 /* tables */
 .tw{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;font-size:.95rem;line-height:1.4;border-top:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink)}
@@ -47,7 +48,7 @@ button,.bouton,select,input[type=text],textarea{font:inherit;color:inherit}
 button,.bouton{display:inline-block;background:#fff;border:1.4px solid var(--ink);border-radius:4px;padding:.5rem 1rem;cursor:pointer}button:hover,.bouton:hover{background:var(--zebra);text-decoration:none}.bouton{color:var(--ink)}
 button.fort,.bouton.fort{background:var(--blue);border-color:var(--blue);color:#fff}button.fort:hover,.bouton.fort:hover{background:#000080}
 button:disabled{opacity:.35;cursor:default}
-.actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1.4rem 0}.loin{margin-left:auto;border-color:var(--line);color:var(--grey)}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1.4rem 0}.demande{display:inline-flex;flex-wrap:wrap;gap:.7rem;align-items:center}.loin{margin-left:auto;border-color:var(--line);color:var(--grey)}
 select,input[type=text]{background:#fff;border:1.4px solid #8a8e98;border-radius:4px;padding:.4rem .5rem;min-height:2.5rem;max-width:100%}input[type=text]{width:12rem}
 textarea{width:100%;border:1.4px solid #8a8e98;border-radius:4px;padding:.7rem;line-height:1.5}
 input[type=radio],input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--blue);flex:none;margin:.2rem 0 0}
@@ -74,23 +75,23 @@ footer{max-width:60rem;margin:0 auto;padding:1rem 1.25rem 2.5rem;color:var(--gre
 </style>
 </head>
 <body>
-<nav class="bar" aria-label="Rubriques"><b>Anonymisation : s’exercer</b><a href="#exemples">Exemples</a><a href="#exercices">Exercices</a><a href="#evaluation">Évaluation</a><a href="#resultats">Résultats</a><a href="#mots">Mots</a></nav>
-<main id="app"><noscript><p>Cette page a besoin de JavaScript. L’aperçu de fichiers d’un iPad ne l’exécute pas : l’ouvrir dans un navigateur, sur l’ordinateur.</p></noscript></main>
+<nav class="bar" aria-label="Rubriques"><b>Anonymisation : s’exercer</b><button type="button" data-vers="exemples">Exemples</button><button type="button" data-vers="exercices">Exercices</button><button type="button" data-vers="evaluation">Évaluation</button><button type="button" data-vers="resultats">Résultats</button><button type="button" data-vers="mots">Mots</button></nav>
+<main id="app"><noscript><p>Cette page a besoin de JavaScript : l’ouvrir dans un navigateur.</p></noscript></main>
 <footer>Libre, licence Apache 2.0, ℓouis. <a href="https://github.com/luyi-louis/conduite-agentique" target="_blank" rel="noopener">Le livre, les sources, une remarque</a></footer>
 <script>
 'use strict';
 /* ===== 1. Les thèmes ===== */
 const THEMES = [
- {id:'nommer',    nom:'Nommer ce qu’on obtient',      sec:'3.3',  page:25, ano:'ANO-02',         question:'Supprimer, masquer, pseudonymiser, anonymiser : que vient-on de faire ?'},
- {id:'cachettes', nom:'Où se cachent les valeurs',    sec:'3.4',  page:26, ano:'ANO-05',         question:'Quels endroits du fichier faut-il ouvrir avant de dire « rien trouvé » ?'},
- {id:'chercher',  nom:'Chercher',                     sec:'3.5',  page:31, ano:'ANO-03',         question:'Comment retrouver toutes les écritures d’une même valeur ?'},
- {id:'remplacer', nom:'Remplacer',                    sec:'3.6',  page:34, ano:'ANO-04',         question:'De quoi le lecteur a-t-il encore besoin, et quel geste suffit ?'},
- {id:'nombres',   nom:'Cacher un nombre',             sec:'3.7',  page:37, ano:'ANO-10',         question:'Pourquoi un prix déformé se retrouve-t-il ?'},
- {id:'relire',    nom:'Réécrire, puis relire',        sec:'3.8',  page:41, ano:'ANO-06, ANO-07', question:'La valeur est-elle retirée, ou seulement couverte ?'},
- {id:'mesurer',   nom:'Mesurer ce qui reste',         sec:'3.9',  page:44, ano:'ANO-09',         question:'Combien de lignes restent reconnaissables sans aucun nom ?'},
- {id:'attaquer',  nom:'Attaquer sa propre copie',     sec:'3.10', page:47, ano:'ANO-11',         question:'Qu’apprend un lecteur malin, que n’apprendrait pas un lecteur sans copie ?'},
- {id:'publier',   nom:'Publier un chiffre',           sec:'3.11', page:49, ano:'ANO-12',         question:'Quand une moyenne livre-t-elle une personne ?'},
- {id:'decider',   nom:'Décider, et qui décide',       sec:'3.12', page:53, ano:'ANO-01, ANO-08, ANO-13', question:'Que fait le programme, que fait l’agent, que fait la personne ?'},
+ {id:'nommer',    nom:'Nommer ce que l’on obtient',      sec:'3.2',  page:26, ano:'ANO-02',         question:'Supprimer, masquer, pseudonymiser, anonymiser : que vient-on de faire ?'},
+ {id:'cachettes', nom:'Où se cachent les valeurs',    sec:'3.3',  page:28, ano:'ANO-05',         question:'Quels endroits du fichier faut-il ouvrir avant de dire « rien trouvé » ?'},
+ {id:'chercher',  nom:'Chercher',                     sec:'3.4',  page:32, ano:'ANO-03',         question:'Comment retrouver toutes les écritures d’une même valeur ?'},
+ {id:'remplacer', nom:'Remplacer',                    sec:'3.5',  page:35, ano:'ANO-04',         question:'De quoi le lecteur a-t-il encore besoin, et quel geste suffit ?'},
+ {id:'nombres',   nom:'Cacher un nombre',             sec:'3.6',  page:39, ano:'ANO-10',         question:'Pourquoi un prix déformé se retrouve-t-il ?'},
+ {id:'relire',    nom:'Réécrire, puis relire',        sec:'3.7',  page:43, ano:'ANO-06, ANO-07', question:'La valeur est-elle retirée, ou seulement couverte ?'},
+ {id:'mesurer',   nom:'Mesurer ce qui reste',         sec:'3.8',  page:47, ano:'ANO-09',         question:'Combien de lignes restent reconnaissables sans aucun nom ?'},
+ {id:'attaquer',  nom:'Attaquer sa propre copie',     sec:'3.9', page:50, ano:'ANO-11',         question:'Qu’apprend un lecteur malin, que n’apprendrait pas un lecteur sans copie ?'},
+ {id:'publier',   nom:'Publier un chiffre',           sec:'3.10', page:52, ano:'ANO-12',         question:'Quand une moyenne livre-t-elle une personne ?'},
+ {id:'decider',   nom:'Décider, et qui décide',       sec:'3.12', page:59, ano:'ANO-01, ANO-08, ANO-13', question:'Que fait le programme, que fait l’agent, que fait la personne ?'},
 ];
 
 /* ===== 2. Les exemples commentés, un par thème. Toutes les valeurs sont inventées. ===== */
@@ -100,7 +101,7 @@ const MOTS = [
  ['Bit','Ce qui divise par deux le nombre de possibilités.'],
  ['Bruit','Un nombre tiré au hasard que l’on ajoute à un autre. Celui de Laplace est le plus courant : il tombe souvent près de zéro, rarement loin.'],
  ['Classe','Les lignes d’un tableau qui portent les mêmes quasi-identifiants. Le lecteur ne les distingue pas.'],
- ['Clé','Un secret tiré au hasard, qu’on ajoute à un calcul. Sans lui, personne ne refait le calcul.'],
+ ['Clé','Un secret tiré au hasard, que l’on ajoute à un calcul. Sans lui, personne ne refait le calcul.'],
  ['Code de sortie','Le nombre qu’un programme rend en finissant. Ici : 0, seuil tenu ; 1, refus ; 2, non jugé.'],
  ['Détecteur','Un programme qui cherche des valeurs à taire.'],
  ['Dictionnaire','La liste des valeurs à taire, avec leurs écritures.'],
@@ -141,7 +142,7 @@ cachettes: `
 <tr><td>Image collée</td><td>un courrier scanné</td><td><b>non jugé</b> : le programme ne lit pas les images</td></tr>
 <tr><td>Nom du fichier</td><td>devis_Falguiere_v2.docx</td><td><b>trouvé</b></td></tr>
 </tbody></table></div>
-<p><b>Ce qui se passe.</b> Un document Word est une archive : un paquet de petits fichiers compressés. L’écran n’en montre qu’un. Chercher le nom dans les octets du paquet répond « zéro », parce que la compression a changé les lettres. Ce zéro veut dire « je n’ai pas su lire ».</p>
+<p><b>Ce qu’il se passe.</b> Un document Word est une archive : un paquet de petits fichiers compressés. L’écran n’en montre qu’un. Chercher le nom dans les octets du paquet répond « zéro », parce que la compression a changé les lettres. Ce zéro veut dire « je n’ai pas su lire ».</p>
 <p><b>Une comparaison.</b> Dire « il n’y a personne dans la maison » après avoir regardé par la fenêtre du salon.</p>
 <div class="retenir">Trois verdicts, jamais deux : trouvé ; rien trouvé dans ce qui a été ouvert ; non jugé.</div>`,
 
@@ -176,7 +177,7 @@ nombres: `
 <tr><td>Étagère</td><td class="r">23,50 €</td><td class="r">32,20 €</td><td class="r">32,20 / 1,37 = 23,50 €</td><td class="r">140,00 €</td></tr>
 <tr><td>Crochet</td><td class="r">9,90 €</td><td class="r">13,56 €</td><td class="r">13,56 / 1,37 = 9,90 €</td><td class="r">63,00 €</td></tr>
 </tbody></table></div>
-<p><b>Ce qui se passe.</b> Une seule vraie valeur suffit à trouver le facteur, donc tous les prix. Un décalage tombe de la même façon ; un ordre conservé encadre les inconnus entre deux connus ; un bruit se filtre quand les colonnes sont liées.</p>
+<p><b>Ce qu’il se passe.</b> Une seule vraie valeur suffit à trouver le facteur, donc tous les prix. Un décalage tombe de la même façon ; un ordre conservé encadre les inconnus entre deux connus ; un bruit se filtre quand les colonnes sont liées.</p>
 <p><b>La parade.</b> La dernière colonne ne regarde pas le vrai prix. Elle ne garde ni rapport, ni écart, ni ordre : connaître la lampe n’apprend rien sur la chaise. En échange, elle ne sert qu’à voir la forme du tableau.</p>
 <div class="retenir">Le nombre de remplacement ne doit rien au vrai : ni rapport, ni écart, ni ordre.</div>`,
 
@@ -189,7 +190,7 @@ relire: `
 <tr><td>Tout est propre</td><td>Aucune valeur connue dans ce qui a été ouvert. Non jugé : une image, retirée</td></tr>
 <tr><td>Empreinte de l’original : 81c2…</td><td>Empreinte de la copie : 3f9a…, programme v1.2</td></tr>
 </tbody></table></div>
-<p><b>Ce qui se passe.</b> À gauche, le rapport divulgue ce que la copie cachait. À droite, des comptes, des genres, des places, des verdicts : l’agent sait quoi faire, et n’a rien appris.</p>
+<p><b>Ce qu’il se passe.</b> À gauche, le rapport divulgue ce que la copie cachait. À droite, des comptes, des genres, des places, des verdicts : l’agent sait quoi faire, et n’a rien appris.</p>
 <p><b>Avant le rapport, trois contrôles.</b> La valeur est <b>retirée</b>, pas couverte d’un rectangle noir : sous le rectangle, le texte se copie encore. Le programme tourne <b>deux fois</b>, et rend les mêmes octets. Un <b>second détecteur</b>, bâti autrement, relit le fichier écrit ; s’il voit une valeur, la copie est détruite.</p>
 <div class="retenir">Retirer, jamais couvrir. Le rapport ne porte aucune valeur.</div>`,
 
@@ -230,7 +231,7 @@ publier: `
 <tr><td>Avril</td><td class="r">10</td><td class="r">2 465 €</td><td class="r">24 650 €</td></tr>
 <tr><td><b>Différence</b></td><td class="r"><b>1</b></td><td class="r"></td><td class="r"><b>2 960 €</b></td></tr>
 </tbody></table></div>
-<p><b>Ce qui se passe.</b> Les deux moyennes sont justes, et chacune porte sur un groupe honnête. Leur différence porte sur une personne : la nouvelle gagne 2 960 €.</p>
+<p><b>Ce qu’il se passe.</b> Les deux moyennes sont justes, et chacune porte sur un groupe honnête. Leur différence porte sur une personne : la nouvelle gagne 2 960 €.</p>
 <p><b>La parade.</b> Un registre des chiffres déjà donnés à ce lecteur. Avant d’en publier un nouveau, on compare : si l’écart porte sur moins de personnes que le seuil, le second chiffre ne sort pas. Ici, avec un seuil de 5, il fallait attendre cinq arrivées, ou se taire.</p>
 <div class="retenir">Ce n’est pas la moyenne qui protège, c’est le nombre de lignes derrière elle ; et derrière la différence avec la précédente.</div>`,
 
@@ -297,7 +298,7 @@ ajoute('nommer', [
 {niv:3, type:'redaction', titre:'Le message d’accompagnement', enonce:'Un prestataire a demandé « la liste anonymisée » des 40 adhérents d’un club. Les noms y sont devenus des codes stables. Écrire le message qui accompagne le fichier, en quatre phrases au plus.',
  modele:'« Voici la liste pseudonymisée des 40 adhérents, copie du 12 mai. Chaque nom y est remplacé par un code, le même d’une ligne à l’autre. Ce fichier n’est pas anonyme : merci de ne pas le transmettre et de l’effacer à la fin de la mission. L’empreinte jointe permet de vérifier que c’est bien cette copie. »',
  criteres:['Le mot « pseudonymisée » y est ; « anonyme » n’est pas promis.','Il dit que les codes sont stables : le lecteur sait qu’il peut suivre une personne.','Il borne l’usage : ni diffusion, ni conservation sans fin.','Il ne cite aucun nom, ni la façon de calculer les codes.','Il permet d’identifier la copie : date, empreinte ou version.'],
- retenir:'Le message qui accompagne la copie porte le nom exact de ce qu’on a fait.'},
+ retenir:'Le message qui accompagne la copie porte le nom exact de ce que l’on a fait.'},
 ]);
 
 /* ---------- Cachettes ---------- */
@@ -337,7 +338,7 @@ Titre : ((Devis|un mot banal, qui ne désigne personne))
 Auteur : [[Claire Vasseur|une personne, dans les propriétés]]
 Modifié par : [[cvasseur|un identifiant de connexion : le nom s’y lit encore]]
 Commentaire de [[Claire Vasseur|la même personne, qui signe un commentaire]] : « baisser à [[4 200 €|un prix en discussion, inutile au graphiste]] avant envoi »
-Texte effacé, gardé par le suivi : « remise accordée à la [[mairie de Vaubrun|un autre client, dans une phrase qu’on croyait effacée]] »
+Texte effacé, gardé par le suivi : « remise accordée à la [[mairie de Vaubrun|un autre client, dans une phrase que l’on croyait effacée]] »
 Modèle : [[\\\\srv-compta\\clients\\Marchetti\\modele.dotx|un chemin du réseau : un serveur, un service et un client]]
 Langue : ((français|sert à la mise en page, ne désigne personne))
 Pages : ((2|sert à la mise en page))`,
@@ -355,7 +356,7 @@ Pages : ((2|sert à la mise en page))`,
  ['Rien : un fichier a toujours un en-tête',false,'Un en-tête pèse quelques centaines d’octets, pas huit millions.'],
  ['L’enregistrement a échoué',false,'Il a réussi, et trop bien.'],
  ['Les nombres sont enregistrés avec plus de décimales',false,'Aucune précision ne multiplie la taille par deux cent mille.']],
- retenir:'Comparer la taille du fichier à ce qu’on croit y avoir mis.'},
+ retenir:'Comparer la taille du fichier à ce que l’on croit y avoir mis.'},
 {niv:2, type:'champs', titre:'Étalonner un détecteur', nouv:true, gen(r){
   const n = r.un([40,50,60,80]), m = r.ent(3,9), t = r.un([10,20]), f = r.ent(1,3);
   return {enonce:`On fabrique ${n} fichiers, chacun avec une valeur cachée, et ${t} témoins sans valeur. Le détecteur signale ${n-m} des ${n} fichiers piégés, et ${f} des ${t} témoins.`,
@@ -562,6 +563,13 @@ ajoute('nombres', [
    champs:[{l:`Entre quels prix se trouve l’article ${noms[o.indexOf(c)]} ? Plus petit`, u:'€', v:x[lo], abs:.01},{l:'Plus grand', u:'€', v:x[hi], abs:.01}],
    explique:`Dans la copie, l’article vaut ${y[c]} €, entre ${y[lo]} € et ${y[hi]} €. Son vrai prix est donc entre ${x[lo]} € et ${x[hi]} €. Chaque prix connu de plus resserre l’étau.`};},
  retenir:'Garder l’ordre, c’est livrer un encadrement.'},
+{niv:2, type:'qcm', titre:'42 % d’erreur, est-ce rassurant ?', enonce:'Des prix ont été remplacés par des nombres tirés au hasard. Un lecteur connaît vingt vrais prix, et devine les autres avec 42 % d’erreur. Sans la copie, avec les mêmes vingt prix, il se trompe aussi de 42 %. Que vaut la copie ?',
+ choix:[
+ ['Elle protège bien : elle ne lui apprend rien',true,'Il devine aussi bien sans elle. Ce sont les vingt prix connus qui l’aident, pas la copie.'],
+ ['Elle protège mal : 42 %, c’est moins que les 50 % de pile ou face',false,'Pile ou face vaut pour un secret à deux réponses, oui ou non. Un prix en a une infinité, et l’erreur peut dépasser 100 %.'],
+ ['Elle protège mal : il faudrait 100 % d’erreur',false,'Même sans copie, le lecteur ne se trompe pas de 100 % : il connaît vingt prix, et le sens commun.'],
+ ['On ne peut rien en dire',false,'Si : on a les deux chiffres qu’il faut, avec la copie et sans elle.']],
+ retenir:'Une erreur ne se juge pas seule : on la compare à celle d’un lecteur qui n’a pas la copie.'},
 {niv:1, type:'qcm', titre:'Les bornes du tirage', enonce:'On remplace des prix par des nombres tirés au hasard. Les vrais prix vont de 12,40 € à 87,10 €. Entre quelles bornes tirer ?',
  choix:[
  ['1 et 200, de sens commun pour ce genre d’article',true,'Ces bornes ne disent rien du tableau.'],
@@ -656,7 +664,7 @@ Empreinte de l’original : [[81c2e5d0|elle reste avec les données privées : e
  retenir:'La protection se prend avant : disque chiffré pour les originaux, le dictionnaire et la clé.'},
 {niv:3, type:'redaction', titre:'Écrire le rapport d’une copie', enonce:'Un programme, version 1.2, a traité « bail_Dorval.pdf » le 12 mai. Il a remplacé « Dorval » 7 fois, « Quillet » 2 fois et une adresse. Une occurrence était dans une annotation. Un plan scanné n’a pas pu être lu : il a été retiré. Le second détecteur n’a rien trouvé. L’empreinte de la copie commence par 5e1b. Écrire le rapport que lira l’agent.',
  modele:'« Document n° 1 du lot, copie du 12 mai, programme v1.2. Valeurs remplacées : 10, dont 9 noms de personnes et 1 adresse. Places : corps 9, annotation 1. Non jugé : une image, retirée. Aucune valeur connue trouvée dans ce qui a été ouvert. Empreinte de la copie : 5e1b… »',
- criteres:['Aucun nom, aucune adresse, et pas « bail_Dorval.pdf ».','Les comptes y sont, par genre.','Les places y sont, dont l’annotation.','L’image non lue est déclarée, avec ce qu’on en a fait.','La version du programme et l’empreinte de la copie y sont.','Le verdict est « aucune valeur connue trouvée », pas « anonyme ».'],
+ criteres:['Aucun nom, aucune adresse, et pas « bail_Dorval.pdf ».','Les comptes y sont, par genre.','Les places y sont, dont l’annotation.','L’image non lue est déclarée, avec ce que l’on en a fait.','La version du programme et l’empreinte de la copie y sont.','Le verdict est « aucune valeur connue trouvée », pas « anonyme ».'],
  retenir:'Le rapport d’une anonymisation est ce que l’agent lira : il suit la même règle que la copie.'},
 ]);
 
@@ -729,7 +737,7 @@ ajoute('mesurer', [
  ['Plus un tableau a de colonnes, plus il est facile d’atteindre k = 5.',1,'Chaque colonne de plus rend les lignes plus uniques.'],
  ['k = 5 prouve que la copie est anonyme.',1,'k suppose que l’on a bien deviné ce que sait le lecteur.'],
  ['ℓ = 1 dans une classe livre le secret de toute la classe.',0,'Tous ses membres ont le même.'],
- ['Un tableau trié rend au lecteur une part de ce qu’on a retiré.',0,'L’ordre des lignes est une information : on les mélange.'],
+ ['Un tableau trié rend au lecteur une part de ce que l’on a retiré.',0,'L’ordre des lignes est une information : on les mélange.'],
  ['En cas de doute sur ce que sait le lecteur, on se place dans le pire des cas.',0,'C’est ce que recommande un document de travail de l’Insee (Bergeat, 2016).']],
  retenir:'Ces nombres mesurent un risque. Ils ne donnent aucune garantie.'},
 {niv:2, type:'qcm', titre:'Sous le seuil', enonce:'Une personne a fixé k ≥ 5. L’agent mesure k = 2. Que fait-il ?',
@@ -780,7 +788,7 @@ ajoute('attaquer', [
 {niv:1, type:'qcm', titre:'« L’attaque a échoué »', enonce:'Un programme attaque une copie et ne retrouve aucun prix. Avant de s’en réjouir, que vérifier ?',
  choix:[
  ['Que la même attaque réussit sur une copie faible, fabriquée exprès',true,'Sinon, on ne sait pas si la copie est bonne ou si l’attaque est mauvaise.'],
- ['Que l’attaque a duré assez longtemps',false,'Une mauvaise attaque échoue aussi longtemps qu’on veut.'],
+ ['Que l’attaque a duré assez longtemps',false,'Une mauvaise attaque échoue aussi longtemps que l’on veut.'],
  ['Que la copie a été faite avec la bonne clé',false,'Ce n’est pas ce que l’attaque mesure.'],
  ['Rien : zéro prix retrouvé est une preuve',false,'La liste des attaques reste ouverte : elle ne prouve jamais qu’une copie est bonne.']],
  retenir:'Une attaque se montre d’abord gagnante.'},
@@ -904,7 +912,7 @@ ajoute('decider', [
  ['Personne n’a donné de seuil',2,'La mesure sort, le jugement non.'],
  ['Le second détecteur voit une valeur dans la copie',1,'Il a un veto : la copie est détruite.'],
  ['Le fichier de la clé est introuvable',2,'Rien n’a été fait, donc rien n’est jugé.'],
- ['La colonne demandée n’existe pas',2,'On n’a pas mesuré ce qu’on croyait.']],
+ ['La colonne demandée n’existe pas',2,'On n’a pas mesuré ce que l’on croyait.']],
  retenir:'Un 2 n’est jamais un 0.'},
 {niv:2, type:'classer', titre:'Écrire une politique', enonce:'La politique est la liste des colonnes qui sortent, avec la forme de chacune. Le lecteur doit suivre chaque client, comparer les pays, comparer des poids à peu près, et situer les commandes dans le temps. Un script lira les prix, sans calcul dessus. Que déclarer pour chaque colonne ?',
  cats:['Tel quel','Code','Tirage au hasard','Année seule','Intervalle','Ne pas déclarer'],
@@ -912,7 +920,7 @@ ajoute('decider', [
  ['client',1,'Suivre sans connaître.'],['prix',2,'Seule la forme sert.'],['date de commande',3,'Situer dans le temps.'],['poids',4,'Un ordre de grandeur.'],
  ['téléphone',5,'Il ne sert pas : absent de la politique, il ne sort pas.'],['remarques',5,'Un texte libre peut tout contenir.'],['pays',0,'Il doit les comparer. Peu de valeurs, très partagées ; k dira si c’est trop.']],
  retenir:'La politique dit ce qui sort, et sous quelle forme. Le silence vaut retrait.'},
-{niv:2, type:'qcm', titre:'Juste une colonne de plus', enonce:'Une copie a passé tous les contrôles. Le lecteur demande qu’on y ajoute la commune. Que faire ?',
+{niv:2, type:'qcm', titre:'Juste une colonne de plus', enonce:'Une copie a passé tous les contrôles. Le lecteur demande que l’on y ajoute la commune. Que faire ?',
  choix:[
  ['Ajouter la commune à la politique, et refaire toute la copie',true,'Copie, relecture, mesure : le verdict porte sur des octets précis.'],
  ['Coller la colonne dans la copie contrôlée',false,'Personne n’aurait relu le résultat. Et la commune est un quasi-identifiant.'],
@@ -920,7 +928,7 @@ ajoute('decider', [
  ['L’ajouter, puis relancer seulement le second détecteur',false,'Il cherche des valeurs ; il ne mesure pas combien de lignes deviennent uniques.']],
  retenir:'Une copie ne se retouche pas : on change la politique, et on la refait.'},
 {niv:2, type:'ordre', titre:'Les sept gestes', enonce:'Remettre dans l’ordre l’anonymisation d’un document.',
- etapes:['Destination : qui lira, que doit-il suivre, que sait-il déjà','Dictionnaire : valeurs tirées des sources, clé propre à la destination','Inventaire : où sont les valeurs, ce qui n’est pas jugé','Réécriture, sur une copie','Relecture par le second détecteur, double exécution, rapport','Mesure de ce qui reste, puis jugement d’une personne','Remise, sous le nom exact de ce qu’on a fait'],
+ etapes:['Destination : qui lira, que doit-il suivre, que sait-il déjà','Dictionnaire : valeurs tirées des sources, clé propre à la destination','Inventaire : où sont les valeurs, ce qui n’est pas jugé','Réécriture, sur une copie','Relecture par le second détecteur, double exécution, rapport','Mesure de ce qui reste, puis jugement d’une personne','Remise, sous le nom exact de ce que l’on a fait'],
  explique:'La destination vient en premier : sans elle, on ne sait ni quoi taire, ni quelle clé prendre.',
  retenir:'Destination, dictionnaire, inventaire, réécriture, relecture, jugement, remise.'},
 {niv:3, type:'texte', titre:'Le compte rendu complet', enonce:'Ce compte rendu part chez un prestataire informatique, qui doit reproduire une panne d’impression. Marquer tout ce qui doit disparaître : ce qui nomme, et ce qui désigne.',
@@ -936,7 +944,7 @@ Le fichier est dans [[\\\\srv-vaubrun\\factures\\santerre|un chemin du réseau, 
 {niv:3, type:'redaction', titre:'Le plan complet', enonce:'Une association veut confier à un agent l’analyse de 200 fiches d’adhérents : nom, date de naissance, commune, situation, remarques libres, montant de l’aide. Question posée : quelles situations reçoivent le plus d’aide ? Écrire le plan, du fichier d’origine à la remise.',
  modele:'Destination : un agent chez un fournisseur ; il relie situation et montant. Il n’a pas besoin des noms, ni de suivre une personne. Politique : situation telle quelle, montant en intervalles ; nom, naissance, commune et remarques non déclarés. Une question d’ensemble : on peut même calculer sur le poste et ne donner que des moyennes par situation, avec effectifs. Seuil fixé par une personne, par exemple 5 par situation ; les situations rares rejoignent « autres ». Programme essayé sur des fiches inventées, deux exécutions identiques, second détecteur. Mesure et attaque de la copie. Une personne lit ce qui reste, décide, et remet « fiches réduites, noms supprimés » ou « chiffres agrégés », avec date et empreinte.',
  criteres:['Il part du lecteur et de sa question.','L’agent n’ouvre jamais les fiches d’origine.','Les remarques libres ne sortent pas.','Il voit qu’un chiffre agrégé suffirait.','Un seuil est fixé avant de mesurer, par une personne.','Les situations rares sont traitées.','La copie est relue par un second détecteur, puis attaquée.','Une personne décide de la remise, sous un nom exact.'],
- retenir:'Le meilleur secret est celui qu’on n’a pas besoin d’envoyer : souvent, un chiffre d’ensemble suffit.'},
+ retenir:'Le meilleur secret est celui que l’on n’a pas besoin d’envoyer : souvent, un chiffre d’ensemble suffit.'},
 ]);
 /* ===== 4. Outils ===== */
 function fr(x, d = 0) {
@@ -984,8 +992,9 @@ const dateLue = s => { const m = String(s).trim().match(/^(\d{1,2})[\/.\- ](\d{1
 const pc = x => fr(100 * x, 0) + ' %';
 const theme = id => THEMES.find(t => t.id === id);
 const exo = id => EX.find(e => e.id === id);
-const LIVRE = 'https://github.com/luyi-louis/conduite-agentique/releases/download/v2.01.3/Conduite-agentique.pdf';
-const relire = t => el('a', {href: `${LIVRE}#s-${t.sec}`, target: '_blank', rel: 'noopener'}, `§ ${t.sec}, p. ${t.page}`);
+const LIVRE = 'https://github.com/luyi-louis/conduite-agentique/releases/download/v2.10.1/Conduite-agentique.pdf';
+/* Lue seule sur une tablette, la page n’a pas le livre à côté d’elle : la section est donnée sans lien. */
+const relire = t => RECUL || /^http/.test(LIVRE) ? el('a', {href: `${LIVRE}#s-${t.sec}`, target: '_blank', rel: 'noopener'}, `§ ${t.sec}, p. ${t.page}`) : `§ ${t.sec}, p. ${t.page}`;
 
 /* ===== 5. Les formes d’exercice : zone de réponse, note, corrigé ===== */
 const FORMES = {
@@ -1100,7 +1109,7 @@ redaction: {
   note: (q, rep) => rep.c.filter(Boolean).length / rep.c.length, corrige: () => '',
 },
 };
-const MENUS = new Set(['le','la','les','un','une','du','de','des','au','aux','à','et','M','Mme','€']);   /* mots qu’on peut laisser dans un passage à taire */
+const MENUS = new Set(['le','la','les','un','une','du','de','des','au','aux','à','et','M','Mme','€']);   /* mots que l’on peut laisser dans un passage à taire */
 const echappe = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const marque = (ok, t) => `<span class="${ok ? 'oui' : 'non'}">${ok ? '✓' : '✗'} ${t}</span>`;
 function meilleur(cols, lignes, seuils) {        /* le réglage qui tient les seuils avec le moins de crans */
@@ -1132,14 +1141,26 @@ const jourHeure = d => jour(d) + ' ' + new Date(d).toLocaleTimeString('fr-FR', {
 /* ===== 7. Les vues ===== */
 const app = document.getElementById('app'), filtre = {th:'', niv:'', etat:''}, tris = {};
 const titre = (t, ...sous) => el('header', {cl:'titre'}, el('h1', {}, t), ...sous);
-const lien = (h, t, cl) => el('a', {href: h, cl}, t);
+/* Aucun clic ne change l’adresse de la page : certains lecteurs de fichiers, sur tablette, rechargent alors le fichier et en
+   montrent le code. La vue courante est gardée ici. Le bouton « précédent » du navigateur sert là où il est sans danger :
+   sur un ordinateur, ou quand la page vient d’un site. */
+let ici = decodeURIComponent(location.hash.slice(1));
+const RECUL = /^http/.test(location.protocol) || !navigator.maxTouchPoints;
+const aller = v => { if (v !== ici && RECUL) try { history.replaceState({ici}, ''); history.pushState({ici: v}, ''); } catch {} ici = v; affiche(); };
+const lien = (v, t, cl) => el('button', {type: 'button', cl: cl || 'lien', onclick(){ aller(v); }}, t);
+/* Demander confirmation dans la page : ces mêmes lecteurs ignorent la fenêtre « confirm ». */
+function confirmer(bouton, question, oui, suite) {
+  const non = el('button', {type: 'button', onclick(){ boite.replaceWith(bouton); bouton.focus(); }}, 'Annuler');
+  const boite = el('span', {cl: 'demande', role: 'group', 'aria-label': question}, el('span', {}, question), el('button', {type: 'button', cl: 'fort', onclick: suite}, oui), non);
+  bouton.replaceWith(boite); non.focus();
+}
 /* Un tableau trié par un clic sur l’en-tête. cols : [nom, valeur de tri, cellule, à droite ?] */
 function liste(cle, cols, lignes, vers) {
   const boite = el('div', {cl:'tw'}), t = tris[cle] = tris[cle] || {c: -1, s: 1};
   const pose = foyer => {
     const L = t.c < 0 ? lignes : [...lignes].sort((a, b) => { const x = cols[t.c][1](a), y = cols[t.c][1](b); return t.s * (typeof x === 'string' ? x.localeCompare(y, 'fr') : x - y); });
     boite.replaceChildren(el('table', {cl:'large'}, el('thead', {}, el('tr', {}, cols.map((c, i) => el('th', {cl: c[3] ? 'r' : null, 'aria-sort': t.c === i ? (t.s > 0 ? 'ascending' : 'descending') : 'none'}, el('button', {type:'button', cl:'tri', onclick(){ if (t.c === i) t.s = -t.s; else { t.c = i; t.s = 1; } pose(i); }}, c[0] + (t.c === i ? (t.s > 0 ? ' ▲' : ' ▼') : '')))))),
-      el('tbody', {}, L.map(x => el('tr', {cl: vers ? 'va' : null, onclick(e){ if (vers && !e.target.closest('a')) location.hash = vers(x); }}, cols.map(c => el('td', {cl: c[3] ? 'r' : null}, c[2] ? c[2](x) : String(c[1](x)))))))));
+      el('tbody', {}, L.map(x => el('tr', {cl: vers ? 'va' : null, onclick(e){ if (vers && !e.target.closest('a,button')) aller(vers(x)); }}, cols.map(c => el('td', {cl: c[3] ? 'r' : null}, c[2] ? c[2](x) : String(c[1](x)))))))));
     if (foyer != null) boite.querySelectorAll('.tri')[foyer].focus();
   };
   pose(); return boite;
@@ -1149,14 +1170,14 @@ const etiq = e => el('span', {cl: 'etat ' + (e === 'réussi' ? 'oui' : e === 'à
 function vueExemples() {
   app.append(titre('Exemples', el('p', {}, 'Dix thèmes, un exemple commenté chacun. Toutes les valeurs sont inventées.')),
     el('div', {cl:'tw'}, el('table', {cl:'large'}, el('thead', {}, el('tr', {}, ['Thème','La question','Exercices faits','Note'].map((t, i) => el('th', {cl: i > 1 ? 'r' : null}, t)))), el('tbody', {}, THEMES.map((t, i) => { const b = bilanTheme(t);
-      return el('tr', {cl:'va', onclick(e){ if (!e.target.closest('a')) location.hash = 'exemple/' + t.id; }}, el('td', {}, lien('#exemple/' + t.id, `${i + 1}. ${t.nom}`)), el('td', {}, t.question), el('td', {cl:'r'}, `${b.faits} / ${b.total}`), el('td', {cl:'r'}, b.note === null ? '–' : pc(b.note))); })))));
+      return el('tr', {cl:'va', onclick(e){ if (!e.target.closest('a,button')) aller('exemple/' + t.id); }}, el('td', {}, lien('exemple/' + t.id, `${i + 1}. ${t.nom}`)), el('td', {}, t.question), el('td', {cl:'r'}, `${b.faits} / ${b.total}`), el('td', {cl:'r'}, b.note === null ? '–' : pc(b.note))); })))));
 }
 function vueExemple(id) {
   const i = THEMES.findIndex(t => t.id === id), t = THEMES[i]; if (!t) return vueExemples();
-  app.append(el('p', {cl:'fil'}, lien('#exemples', 'Tous les exemples')), titre(`${i + 1}. ${t.nom}`, el('p', {}, t.question)), el('div', {cl:'exemple', html: EXEMPLES[id]}),
+  app.append(el('p', {cl:'fil'}, lien('exemples', 'Tous les exemples')), titre(`${i + 1}. ${t.nom}`, el('p', {}, t.question)), el('div', {cl:'exemple', html: EXEMPLES[id]}),
     el('p', {cl:'gris'}, 'Dans le livre : ', relire(t), `. Édition courte : ${t.ano}.`),
-    el('div', {cl:'actions'}, el('button', {type:'button', cl:'fort', onclick(){ Object.assign(filtre, {th: id, niv:'', etat:''}); location.hash = 'ex/' + (EX.find(e => e.th === id && etat(e.id) !== 'réussi') || EX.find(e => e.th === id)).id; }}, 'S’exercer sur ce thème'),
-      i > 0 ? lien('#exemple/' + THEMES[i-1].id, 'Précédent', 'bouton') : null, i < THEMES.length - 1 ? lien('#exemple/' + THEMES[i+1].id, 'Suivant', 'bouton') : null));
+    el('div', {cl:'actions'}, el('button', {type:'button', cl:'fort', onclick(){ Object.assign(filtre, {th: id, niv:'', etat:''}); aller('ex/' + (EX.find(e => e.th === id && etat(e.id) !== 'réussi') || EX.find(e => e.th === id)).id); }}, 'S’exercer sur ce thème'),
+      i > 0 ? lien('exemple/' + THEMES[i-1].id, 'Précédent', 'bouton') : null, i < THEMES.length - 1 ? lien('exemple/' + THEMES[i+1].id, 'Suivant', 'bouton') : null));
 }
 function vueMots() {
   app.append(titre('Mots', el('p', {}, 'Les mots des exemples et des exercices.')), el('dl', {cl:'mots'}, MOTS.flatMap(([m, d]) => el('div', {}, el('dt', {}, m), el('dd', {}, d)))));
@@ -1166,7 +1187,7 @@ function vueExercices() {
   const boite = el('div'), compte = el('p', {cl:'gris', role:'status'});
   const pose = () => { const L = choisis(); compte.textContent = `${L.length} exercice${L.length > 1 ? 's' : ''}`;
     boite.replaceChildren(L.length ? liste('ex', [
-      ['Thème', e => THEMES.findIndex(t => t.id === e.th), e => theme(e.th).nom], ['Exercice', e => e.titre, e => lien('#ex/' + e.id, e.titre)], ['Forme', forme], ['Niveau', e => e.niv, e => NIV[e.niv]],
+      ['Thème', e => THEMES.findIndex(t => t.id === e.th), e => theme(e.th).nom], ['Exercice', e => e.titre, e => lien('ex/' + e.id, e.titre)], ['Forme', forme], ['Niveau', e => e.niv, e => NIV[e.niv]],
       ['État', e => ['à faire','à revoir','réussi'].indexOf(etat(e.id)), e => etiq(etat(e.id))], ['Dernière note', e => dernier(e.id) ? dernier(e.id).n : -1, e => dernier(e.id) ? pc(dernier(e.id).n) : '–', 1], ['Essais', e => essaisDe(e.id).length, null, 1]], L, e => 'ex/' + e.id) : el('p', {}, 'Aucun exercice pour ce filtre.')); };
   const choix = (k, nom, opts) => el('label', {}, el('span', {}, nom), el('select', {onchange(e){ filtre[k] = e.target.value; pose(); }}, el('option', {value:''}, 'tous'), opts.map(([v, t]) => el('option', {value:v, selected: filtre[k] === v}, t))));
   pose();
@@ -1176,7 +1197,7 @@ const entete = q => el('p', {cl:'fil'}, theme(q.th).nom, ' · ', NIV[q.niv], ' �
 const corps = q => [el('h1', {}, q.titre), el('div', {cl:'enonce', html: q.enonce}), q.aide ? el('p', {cl:'aide', html: q.aide}) : null];
 function corrige(q, rep, n) {
   return el('section', {cl:'corrige', tabindex:'-1'}, el('p', {cl: 'note ' + (n >= .8 ? 'oui' : 'non')}, `${n >= .8 ? '✓' : '✗'} ${pc(n)}`), el('div', {html: FORMES[q.type].corrige(q, rep)}),
-    q.explique ? el('div', {html: q.explique}) : null, el('div', {cl:'retenir', html: q.retenir}), el('p', {cl:'gris'}, 'À relire : ', lien('#exemple/' + q.th, 'l’exemple du thème'), ', ', lien('#mots', 'les mots'), ', et dans le livre ', relire(theme(q.th)), '.'));
+    q.explique ? el('div', {html: q.explique}) : null, el('div', {cl:'retenir', html: q.retenir}), el('p', {cl:'gris'}, 'À relire : ', lien('exemple/' + q.th, 'l’exemple du thème'), ', ', lien('mots', 'les mots'), ', et dans le livre ', relire(theme(q.th)), '.'));
 }
 function vueExercice(id, g = graine()) {
   const e = exo(id); if (!e) return vueExercices();
@@ -1184,7 +1205,7 @@ function vueExercice(id, g = graine()) {
   const zone = el('fieldset', {}, F.zone(q, rep, () => alerte.textContent = '')), boutons = el('div', {cl:'actions'}), apres = el('div');
   const refaire = () => { app.replaceChildren(); vueExercice(id); scrollTo(0, 0); };
   const fin = n => { S.essais.push({id, d: new Date().toISOString(), n: Math.round(n * 1000) / 1000, s: g}); sauve();
-    boutons.replaceChildren(...[svt ? lien('#ex/' + svt.id, 'Suivant : ' + svt.titre, 'bouton fort') : lien('#exercices', 'Dernier de la liste : retour aux exercices', 'bouton fort'), el('button', {type:'button', onclick: refaire}, e.nouv ? 'Refaire avec d’autres valeurs' : 'Refaire')]); };
+    boutons.replaceChildren(...[svt ? lien('ex/' + svt.id, 'Suivant : ' + svt.titre, 'bouton fort') : lien('exercices', 'Dernier de la liste : retour aux exercices', 'bouton fort'), el('button', {type:'button', onclick: refaire}, e.nouv ? 'Refaire avec d’autres valeurs' : 'Refaire')]); };
   const valider = () => {
     if (!F.rempli(rep)) return alerte.textContent = 'Aucune réponse pour l’instant.';
     if (F.complet && !F.complet(rep)) return alerte.textContent = 'Il reste des lignes sans réponse.';
@@ -1198,7 +1219,7 @@ function vueExercice(id, g = graine()) {
     const n = F.note(q, rep), c = corrige(q, rep, n); apres.append(c); fin(n); c.focus({preventScroll: true}); c.scrollIntoView({block:'start'});
   };
   boutons.append(el('button', {type:'submit', cl:'fort'}, q.type === 'redaction' ? 'Voir une réponse possible' : 'Valider'));
-  app.append(el('p', {cl:'fil'}, lien('#exercices', 'Tous les exercices')), entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); if (!zone.disabled) valider(); }}, zone, alerte, apres, boutons));
+  app.append(el('p', {cl:'fil'}, lien('exercices', 'Tous les exercices')), entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); if (!zone.disabled) valider(); }}, zone, alerte, apres, boutons));
 }
 
 /* L’évaluation : un tirage équilibré entre les thèmes, sans corrigé avant la fin. */
@@ -1214,55 +1235,57 @@ function vueEvaluation() {
       el('fieldset', {}, el('legend', {}, 'Nombre de questions'), el('div', {cl:'ligne'}, NB.map(n => el('label', {}, el('input', {type:'radio', name:'nb', checked: n === reg.n, onchange(){ reg.n = n; }}), String(n))))),
       el('fieldset', {}, el('legend', {}, 'Thèmes'), el('div', {cl:'choix deux'}, THEMES.map(t => { const b = bilanTheme(t); return el('label', {}, el('input', {type:'checkbox', checked:true, onchange(ev){ alerte.textContent = ''; ev.target.checked ? reg.th.add(t.id) : reg.th.delete(t.id); }}), el('span', {}, t.nom, el('span', {cl:'gris'}, b.note === null ? '' : ` ${pc(b.note)}`))); }))),
       alerte, el('div', {cl:'actions'}, el('button', {type:'submit', cl:'fort'}, 'Commencer'))));
-  if (S.copies.length) app.append(el('p', {}, lien('#resultats', `${S.copies.length} évaluation${S.copies.length > 1 ? 's' : ''} déjà passée${S.copies.length > 1 ? 's' : ''}`)));
+  if (S.copies.length) app.append(el('p', {}, lien('resultats', `${S.copies.length} évaluation${S.copies.length > 1 ? 's' : ''} déjà passée${S.copies.length > 1 ? 's' : ''}`)));
 }
 function vueEpreuve() {
   const E = S.epreuve, c = E.q[E.i], q = question(c.id, c.s), F = FORMES[q.type], alerte = el('p', {cl:'alerte', role:'alert'}), n = E.q.length;
   const repondu = x => { const e = exo(x.id), f = FORMES[e.type]; return ['ordre','atelier'].includes(e.type) ? !!x.vu : f.rempli(x.rep); };
   const va = i => { const mal = F.illisible && F.illisible(q, c.rep); if (mal) return alerte.textContent = typo(mal); c.vu = true; E.i = i; sauve(); affiche(); };
-  const finir = () => { const mal = F.illisible && F.illisible(q, c.rep); if (mal) return alerte.textContent = typo(mal); c.vu = true;
-    const vides = E.q.filter(x => !repondu(x)).length; if (vides && !confirm(`${vides} question${vides > 1 ? 's' : ''} sans réponse. Terminer quand même ?`)) return;
+  const finir = bouton => { const mal = F.illisible && F.illisible(q, c.rep); if (mal) return alerte.textContent = typo(mal); c.vu = true;
+    const vides = E.q.filter(x => !repondu(x)).length; if (vides) return confirmer(bouton, `${vides} question${vides > 1 ? 's' : ''} sans réponse. Terminer quand même ?`, 'Terminer', rendre); rendre(); };
+  const rendre = () => {
     const d = new Date().toISOString(); E.q.forEach(x => { const Q = question(x.id, x.s); x.n = Math.round(FORMES[Q.type].note(Q, x.rep) * 1000) / 1000; S.essais.push({id: x.id, d, n: x.n, s: x.s}); });
-    S.copies.push({d, n: E.q.reduce((s, x) => s + x.n, 0) / n, q: E.q}); S.epreuve = null; sauve(); location.hash = 'copie/' + (S.copies.length - 1); };
+    S.copies.push({d, n: E.q.reduce((s, x) => s + x.n, 0) / n, q: E.q}); S.epreuve = null; sauve(); aller('copie/' + (S.copies.length - 1)); };
   app.append(el('nav', {cl:'pas', 'aria-label':'Questions'}, E.q.map((x, i) => el('button', {type:'button', cl: repondu(x) ? 'plein' : '', 'aria-current': i === E.i ? 'step' : null, 'aria-label': `Question ${i + 1}${repondu(x) ? ', répondue' : ''}`, onclick: () => va(i)}, String(i + 1)))),
-    entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); E.i < n - 1 ? va(E.i + 1) : finir(); }}, el('fieldset', {}, F.zone(q, c.rep, () => { alerte.textContent = ''; sauve(); })), alerte,
-      el('div', {cl:'actions'}, el('button', {type:'submit', cl:'fort'}, E.i < n - 1 ? 'Question suivante' : 'Terminer et voir la note'), E.i > 0 ? el('button', {type:'button', onclick: () => va(E.i - 1)}, 'Précédente') : null, E.i < n - 1 ? el('button', {type:'button', onclick: finir}, 'Terminer maintenant') : null,
-        el('button', {type:'button', cl:'loin', onclick(){ if (confirm('Abandonner cette évaluation ? Ses réponses seront perdues.')) { S.epreuve = null; sauve(); affiche(); } }}, 'Abandonner'))));
+    entete(q), ...corps(q).filter(Boolean), el('form', {onsubmit(ev){ ev.preventDefault(); E.i < n - 1 ? va(E.i + 1) : finir(ev.target.querySelector('[type=submit]')); }}, el('fieldset', {}, F.zone(q, c.rep, () => { alerte.textContent = ''; sauve(); })), alerte,
+      el('div', {cl:'actions'}, el('button', {type:'submit', cl:'fort'}, E.i < n - 1 ? 'Question suivante' : 'Terminer et voir la note'), E.i > 0 ? el('button', {type:'button', onclick: () => va(E.i - 1)}, 'Précédente') : null, E.i < n - 1 ? el('button', {type:'button', onclick(ev){ finir(ev.currentTarget); }}, 'Terminer maintenant') : null,
+        el('button', {type:'button', cl:'loin', onclick(ev){ confirmer(ev.currentTarget, 'Abandonner cette évaluation ? Ses réponses seront perdues.', 'Abandonner', () => { S.epreuve = null; sauve(); affiche(); }); }}, 'Abandonner'))));
 }
 function vueCopie(k, i) {
   const C = S.copies[k]; if (!C) return vueResultats();
   if (i !== undefined && C.q[i]) { i = Number(i); const c = C.q[i], q = question(c.id, c.s);
-    return app.append(el('p', {cl:'fil'}, lien('#copie/' + k, `Évaluation du ${jourHeure(C.d)}`), ` · question ${i + 1} sur ${C.q.length}`), entete(q), ...corps(q).filter(Boolean), corrige(q, c.rep, c.n),
-      el('div', {cl:'actions'}, i < C.q.length - 1 ? lien(`#copie/${k}/${i + 1}`, 'Question suivante', 'bouton fort') : lien('#copie/' + k, 'Retour à la note', 'bouton fort'), i > 0 ? lien(`#copie/${k}/${i - 1}`, 'Précédente', 'bouton') : null, lien('#ex/' + c.id, 'Refaire cet exercice', 'bouton'))); }
+    return app.append(el('p', {cl:'fil'}, lien('copie/' + k, `Évaluation du ${jourHeure(C.d)}`), ` · question ${i + 1} sur ${C.q.length}`), entete(q), ...corps(q).filter(Boolean), corrige(q, c.rep, c.n),
+      el('div', {cl:'actions'}, i < C.q.length - 1 ? lien(`copie/${k}/${i + 1}`, 'Question suivante', 'bouton fort') : lien('copie/' + k, 'Retour à la note', 'bouton fort'), i > 0 ? lien(`copie/${k}/${i - 1}`, 'Précédente', 'bouton') : null, lien('ex/' + c.id, 'Refaire cet exercice', 'bouton'))); }
   const parT = THEMES.map(t => { const l = C.q.filter(x => exo(x.id).th === t.id); return {t, l, n: l.reduce((s, x) => s + x.n, 0) / l.length}; }).filter(x => x.l.length).sort((a, b) => a.n - b.n);
   app.append(titre(`Évaluation du ${jourHeure(C.d)}`), el('p', {cl:'grand'}, pc(C.n)), el('p', {cl:'gris'}, `Questions réussies : ${C.q.filter(x => x.n >= .8).length} sur ${C.q.length}.`),
-    el('h2', {}, 'Par thème, du plus faible au plus solide'), el('div', {cl:'tw'}, el('table', {cl:'large'}, el('thead', {}, el('tr', {}, ['Thème','Questions','Note','À relire'].map((t, j) => el('th', {cl: j === 1 || j === 2 ? 'r' : null}, t)))), el('tbody', {}, parT.map(x => el('tr', {}, el('td', {}, lien('#exemple/' + x.t.id, x.t.nom)), el('td', {cl:'r'}, String(x.l.length)), el('td', {cl:'r'}, pc(x.n)), el('td', {}, relire(x.t))))))),
-    el('h2', {}, 'Par question'), liste('copie', [['N°', x => x.i, x => String(x.i + 1), 1], ['Question', x => exo(x.id).titre, x => lien(`#copie/${k}/${x.i}`, exo(x.id).titre)], ['Thème', x => THEMES.findIndex(t => t.id === exo(x.id).th), x => theme(exo(x.id).th).nom], ['État', x => x.n, x => etiq(x.n >= .8 ? 'réussi' : 'à revoir')], ['Note', x => x.n, x => pc(x.n), 1]], C.q.map((x, j) => ({...x, i: j})), x => `copie/${k}/${x.i}`));
+    el('h2', {}, 'Par thème, du plus faible au plus solide'), el('div', {cl:'tw'}, el('table', {cl:'large'}, el('thead', {}, el('tr', {}, ['Thème','Questions','Note','À relire'].map((t, j) => el('th', {cl: j === 1 || j === 2 ? 'r' : null}, t)))), el('tbody', {}, parT.map(x => el('tr', {}, el('td', {}, lien('exemple/' + x.t.id, x.t.nom)), el('td', {cl:'r'}, String(x.l.length)), el('td', {cl:'r'}, pc(x.n)), el('td', {}, relire(x.t))))))),
+    el('h2', {}, 'Par question'), liste('copie', [['N°', x => x.i, x => String(x.i + 1), 1], ['Question', x => exo(x.id).titre, x => lien(`copie/${k}/${x.i}`, exo(x.id).titre)], ['Thème', x => THEMES.findIndex(t => t.id === exo(x.id).th), x => theme(exo(x.id).th).nom], ['État', x => x.n, x => etiq(x.n >= .8 ? 'réussi' : 'à revoir')], ['Note', x => x.n, x => pc(x.n), 1]], C.q.map((x, j) => ({...x, i: j})), x => `copie/${k}/${x.i}`));
 }
 function vueResultats() {
   const faits = EX.filter(e => dernier(e.id)), note = faits.length ? faits.reduce((s, e) => s + dernier(e.id).n, 0) / faits.length : null;
   app.append(titre('Résultats'));
   if (!garde) app.append(el('p', {cl:'alerte'}, 'Ce navigateur ne garde pas les résultats d’une visite à l’autre.'));
   app.append(el('dl', {cl:'chiffres'}, ...[['Exercices faits', `${faits.length} / ${EX.length}`], ['Note moyenne', note === null ? '–' : pc(note)], ['À revoir', String(faits.filter(e => etat(e.id) === 'à revoir').length)], ['Évaluations', String(S.copies.length)]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))),
-    el('h2', {}, 'Par thème'), liste('th', [['Thème', t => THEMES.indexOf(t), t => lien('#exemple/' + t.id, t.nom)], ['Faits', t => bilanTheme(t).faits / bilanTheme(t).total, t => `${bilanTheme(t).faits} / ${bilanTheme(t).total}`, 1], ['Note', t => bilanTheme(t).note ?? -1, t => bilanTheme(t).note === null ? '–' : pc(bilanTheme(t).note), 1], ['Dernière fois', t => bilanTheme(t).quand || '', t => jour(bilanTheme(t).quand) || '–'], ['À relire', t => THEMES.indexOf(t), relire]], THEMES),
-    el('h2', {}, 'Évaluations'), S.copies.length ? liste('cp', [['Date', c => c.d, c => lien('#copie/' + S.copies.indexOf(c), jourHeure(c.d))], ['Questions', c => c.q.length, null, 1], ['Réussies', c => c.q.filter(x => x.n >= .8).length, null, 1], ['Note', c => c.n, c => pc(c.n), 1]], [...S.copies].reverse(), c => 'copie/' + S.copies.indexOf(c)) : el('p', {}, lien('#evaluation', 'Passer une première évaluation')));
+    el('h2', {}, 'Par thème'), liste('th', [['Thème', t => THEMES.indexOf(t), t => lien('exemple/' + t.id, t.nom)], ['Faits', t => bilanTheme(t).faits / bilanTheme(t).total, t => `${bilanTheme(t).faits} / ${bilanTheme(t).total}`, 1], ['Note', t => bilanTheme(t).note ?? -1, t => bilanTheme(t).note === null ? '–' : pc(bilanTheme(t).note), 1], ['Dernière fois', t => bilanTheme(t).quand || '', t => jour(bilanTheme(t).quand) || '–'], ['À relire', t => THEMES.indexOf(t), relire]], THEMES),
+    el('h2', {}, 'Évaluations'), S.copies.length ? liste('cp', [['Date', c => c.d, c => lien('copie/' + S.copies.indexOf(c), jourHeure(c.d))], ['Questions', c => c.q.length, null, 1], ['Réussies', c => c.q.filter(x => x.n >= .8).length, null, 1], ['Note', c => c.n, c => pc(c.n), 1]], [...S.copies].reverse(), c => 'copie/' + S.copies.indexOf(c)) : el('p', {}, lien('evaluation', 'Passer une première évaluation')));
   if (faits.length) {
     const txt = `Mes résultats, exercices d’anonymisation, ${jour(new Date().toISOString())}\n` + THEMES.map(t => { const b = bilanTheme(t); return `- ${t.nom} : ${b.faits}/${b.total} faits${b.note === null ? '' : ', note ' + pc(b.note)}`; }).join('\n') + '\nÀ revoir : ' + (faits.filter(e => etat(e.id) === 'à revoir').map(e => `${e.titre} (${e.id})`).join(' ; ') || 'rien') + '\nLa page : exercices/anonymisation.html, https://github.com/luyi-louis/conduite-agentique\n';
     const z = el('textarea', {rows: 7, readonly:'', 'aria-label':'Bilan', value: txt}), dit = el('span', {role:'status', cl:'gris'});
     app.append(el('h2', {}, 'Bilan à donner à un agent'), el('p', {}, 'Collé dans une session, il permet de demander de nouveaux exercices sur les points faibles.'), z,
       el('div', {cl:'actions'}, el('button', {type:'button', onclick(){ z.select(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(() => document.execCommand('copy')).then(() => dit.textContent = 'Copié.'); }}, 'Copier'), dit,
-        el('button', {type:'button', cl:'loin', onclick(){ if (confirm('Effacer tous les résultats et toutes les évaluations ?')) { S = {essais: [], copies: [], epreuve: null}; sauve(); affiche(); } }}, 'Effacer tous les résultats')));
+        el('button', {type:'button', cl:'loin', onclick(ev){ confirmer(ev.currentTarget, 'Effacer tous les résultats et toutes les évaluations ?', 'Effacer', () => { S = {essais: [], copies: [], epreuve: null}; sauve(); affiche(); }); }}, 'Effacer tous les résultats')));
   }
 }
 function affiche() {
-  const [v, a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const [v, a, b] = ici.split('/');
   app.replaceChildren();
   ({exemples: vueExemples, exemple: () => vueExemple(a), exercices: vueExercices, ex: () => vueExercice(a), mots: vueMots, evaluation: vueEvaluation, resultats: vueResultats, copie: () => vueCopie(a, b)}[v] || (S.essais.length ? vueExercices : vueExemples))();
   const onglet = {exemple:'exemples', ex:'exercices', copie:'resultats'}[v] || v || (S.essais.length ? 'exercices' : 'exemples');
-  document.querySelectorAll('.bar a').forEach(l => l.getAttribute('href') === '#' + onglet ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
+  document.querySelectorAll('.bar button').forEach(l => l.dataset.vers === onglet ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   scrollTo(0, 0);
 }
-addEventListener('hashchange', affiche);
+document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => aller(b.dataset.vers)));
+addEventListener('popstate', e => { ici = e.state ? e.state.ici : decodeURIComponent(location.hash.slice(1)); affiche(); });
 affiche();
 </script>
 </body>

@@ -1,49 +1,90 @@
-\section{Le cas d'étude à construire}
+\section{Le cas d'étude~: ce que la mesure a donné}
 \label{sec:rag-programme}
 
-Les autres chapitres tiennent par leurs cas réels. Celui-ci
-n'a pas encore le sien ; le programme suivant le définit, et le dépôt contient
-déjà tout ce qu'il faut pour l'exécuter --- c'est l'intérêt d'avoir documenté
-la standardisation \emph{avant} d'en avoir besoin.
+Le plan de l'essai, ses seuils et ses questions ont été écrits avant le premier résultat. Ce qui a été
+regardé après coup est signalé comme tel.
 
-\begin{enumerate}
-    \item \textbf{Le corpus} : les notes du dépôt et les mini-applications recensées
-    par le plan de conformité (\nolinkurl{CONFORMANCE-PLAN.md}, \S1), en deux
-    états --- en-têtes standardisés, et état antérieur reconstruit depuis les
-    écarts documentés (en-tête déplacé, dates libres, titres en doublon).
-    Le même contenu, deux niveaux de standardisation : la variable est isolée.
-    \item \textbf{Deux découpes} : par sections déclarées
-    (méthode~\ref{sec:rag-standard}) contre taille fixe avec chevauchement.
-    \item \textbf{Deux jeux de métadonnées} : héritées des en-têtes (titre,
-    version, date, rôle) contre aucune.
-    \item \textbf{Le jeu de questions-or} : de l'ordre de trente à cinquante
-    questions localisées à la main, écrites avant l'index.
-    \item \textbf{Les mesures} : rappel et rang (section précédente) sur les
-    quatre croisements ; puis le coût comparé, avec l'outil du
-    chapitre~\ref{chap:agent-monitoring}, d'une session d'agent qui consulte
-    l'index contre une session qui relit le corpus --- jetons, octets émis,
-    et la part du contexte occupée par les fragments.
-    \item \textbf{Le rejeu de péremption} de la
-    section~\ref{sec:rag-fraicheur} : modifier une application, incrémenter la version et
-    le journal des modifications, réinterroger sans réindexer.
-\end{enumerate}
+\subsection{Le plan}
+
+\begin{description}
+    \item[Le corpus.] Les documents d'un même dépôt, un peu moins de trois cents~: 60~\% d'en-têtes de programmes, 40~\% de notes. En tout,
+    environ 700\,000~jetons, trop pour une seule consigne. Il mêle l'anglais et le français.
+    \item[Les questions.] Soixante passages tirés au hasard, une question chacun, écrite par un agent qui ignorait tout de la suite.
+    Douze questions de plus, sans réponse dans le corpus.
+    \item[Les découpes.] Aux sections déclarées, ou à longueur fixe, celle du fragment déclaré moyen. Avec les
+    métadonnées en tête de chaque fragment (nom, titre, version, date, section), ou sans. Et un état non standardisé, refait par
+    programme~: titres de sections retirés, dates en toutes lettres.
+    \item[Les moteurs.] Une recherche par mots, qui pèse chaque mot par sa rareté (BM25). Une recherche par vecteurs calculés sur
+    le corpus lui-même (analyse sémantique latente). Aucun modèle de plongement n'était installé~: ces résultats ne disent rien d'eux.
+    \item[Le compte.] Une question est réussie quand l'extrait exact est dans les fragments lus, sans dépasser 8\,000~caractères,
+    environ 2\,000~jetons.
+\end{description}
+
+\subsection{Les résultats}
+
+Le tableau~\ref{tab:rag-programme} donne la part des questions réussies.
 
 \begin{table}[htbp]
-\centering\sffamily\footnotesize
-\begin{tabular}{@{}lll@{}}
+\centering
+\small
+\lignesalternees
+\begin{tabular}{@{}llrr@{}}
 \toprule
-& \textbf{Découpe déclarée} & \textbf{Découpe naïve} \\
+\textbf{Corpus et métadonnées} & \textbf{Découpe} & \textbf{Mots [\%]} & \textbf{Vecteurs [\%]} \\
 \midrule
-Corpus standardisé     & \textbf{[À MESURER]} & \textbf{[À MESURER]} \\
-Corpus non standardisé & --- (frontières indisponibles) & \textbf{[À MESURER]} \\
+Standardisé, avec métadonnées & sections déclarées & 55 & 57 \\
+Standardisé, avec métadonnées & longueur fixe & 55 & 47 \\
+Standardisé, sans métadonnées & sections déclarées & 47 & 47 \\
+Standardisé, sans métadonnées & longueur fixe & 50 & 38 \\
+Non standardisé & longueur fixe & 50 & 42 \\
 \bottomrule
 \end{tabular}
-\caption{Le plan d'expérience du cas d'étude. La case impossible est déjà un
-résultat : sans sections déclarées, la découpe déclarée n'existe pas.}
+\caption{Extraits retrouvés dans 2\,000~jetons de fragments, sur 60~questions. L'écart-type de chaque valeur est de 6~points~: seuls
+les écarts appariés du texte se lisent. Sans sections déclarées, la première découpe n'existe pas.}
 \label{tab:rag-programme}
 \end{table}
 
-Les étapes 1, 3 (métadonnées) et 4 ne demandent aucune brique d'intelligence
-artificielle : c'est du travail de corpus et de méthode, exécutable dès
-maintenant, et c'est lui qui conditionne la valeur de tout le reste.
+\begin{description}
+    \item[La découpe par sections] n'apporte rien de visible à une recherche par mots~: 0~point, et l'intervalle à 95~\% va de $-12$
+    à $+12$. Avec des vecteurs, elle gagne 10~points (de 2 à 20).
+    \item[Les métadonnées] gagnent 8~points avec des mots (de 0 à 17, à la limite de ce que l'on peut affirmer), et 10 avec des vecteurs (de 2 à 18).
+    \item[Un mot exact] de la question, le plus rare, mène au bon fichier dans 8~\% des cas. En essayer cinq, 23~\% (après
+    coup). Le seuil de 80~\% est loin~: chercher par le sens a donc sa place ici.
+    \item[Lire un champ] n'a rien réglé, parce qu'aucune question n'en demandait. Les passages tirés racontent des raisons et des
+    incidents, pas des versions. L'essai ne dit donc rien de ce geste.
+    \item[Le silence] se devine mal. Un seuil qui écarte dix des douze questions sans réponse écarte aussi un quart des bonnes.
+\end{description}
+
+Même la meilleure façon manque presque une question sur deux.
+
+\subsection{Ce que l'on ne cherchait pas~: la langue}
+
+Chaque question existait aussi en français. La figure~\ref{fig:rag-rappel} montre l'écart. Il dépasse tous les autres~:
+28~points de moins, et pas une question mieux servie. Deux passages sur trois étaient en anglais. Interrogée en français, la recherche
+par mots n'en retrouve \textbf{aucun} dans les cinq premiers fragments.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_rag/tikz/rappel_selon_k.tex}
+\caption{Part des extraits retrouvés selon le nombre de fragments lus. Recherche par mots, 60~questions, chacune dans la langue de son
+passage, sauf pour la troisième courbe. Zones claires~: plus ou moins un écart-type.}
+\label{fig:rag-rappel}
+\end{figure}
+
+\begin{avertissement}
+\regletag{decoupage}{Chercher dans la langue du corpus}
+\label{box:c5a2f9071be8}
+\begin{enumerate}
+    \item Chaque document déclare sa langue dans son en-tête.
+    \item Une question est traduite dans chaque langue du corpus avant une recherche par mots.
+    \item L'index s'éprouve avec des questions posées dans la langue de ses utilisateurs.
+\end{enumerate}
+\end{avertissement}
+
+\subsection{Ce que cela change}
+
+Un ordre des travaux se propose, sans être prouvé~: seul l'écart dû à la langue dépasse nettement le bruit. D'abord la langue de la
+question, qui ne coûte qu'une traduction. Ensuite les métadonnées, déjà écrites dans les en-têtes~; leur gain est à la limite de ce que
+l'on peut affirmer. La découpe par sections vient en dernier~: utile avec des vecteurs, sans effet montré avec des
+mots. Les études du tableau~\ref{tab:rag-etudes} lui donnaient plus.
 

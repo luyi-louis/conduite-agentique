@@ -1,9 +1,9 @@
 \begin{tikzpicture}
   \begin{axis}[graphetechnique,
       scale only axis, width=11.3cm, height=6.98cm,
-      xmin=0, xmax=21, ymin=0, ymax=140,
-      xtick={0,5,10,15,20}, ytick={0,20,40,60,80,100,120,140}, minor x tick num=4, minor y tick num=3,
-      xlabel={Nombre de prix connus du lecteur [--]}, ylabel={Prix retrouvés à 5~\% près [\%]}, legend columns=2]
+      xmin=0, xmax=21, ymin=0, ymax=110,
+      xtick={0,5,10,15,20}, ytick={0,20,40,60,80,100}, minor x tick num=4, minor y tick num=3,
+      xlabel={Nombre de prix connus du lecteur [--]}, ylabel={Prix retrouvés à 5~\% près [\%]}, legend style={at={(0.985,0.12)}, anchor=south east}]
     \addplot[courbe1, mark=*] coordinates {(1,100) (5,100) (20,100)};
     \addplot[courbe2, dash pattern=on 7pt off 4pt, mark=square*] coordinates {(1,72) (5,88) (20,90)};
     \addplot[courbe3, dash pattern=on 2pt off 3pt, mark=triangle*] coordinates {(1,28) (5,58) (20,89)};

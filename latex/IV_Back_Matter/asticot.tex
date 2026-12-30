@@ -1,0 +1,14 @@
+\newcommand{\pageasticot}[3]{%
+  \clearpage\thispagestyle{empty}\null
+  \begin{tikzpicture}[remember picture, overlay, x=1pt, y=1pt]
+    \node[inner sep=0] at (current page.north) {\hypersetup{pdfview=Fit}\hypertarget{asticot-#1}{}};
+    \begin{scope}[shift={(current page.center)}]#3\end{scope}
+    \node[inner sep=0] at (current page.center) {\hyperlink{#2}{\phantom{\rule{\paperwidth}{\paperheight}}}};
+  \end{tikzpicture}}
+\input{IV_Back_Matter/asticot-film.tex}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[inner sep=0, align=center, text=encre] at (current page.center)
+    {\large Rien ne retenait\\\large cet asticot.\\[1em]\large À force de gesticuler,\\\large il est sorti.\\[1em]\large Un agent ferait pareil.\\[1.6em]
+     \footnotesize\color{encregris}Règle~\ref{box:9b47e2d0c6a1}~: ce que l'agent ne doit surtout pas faire,\\
+     \footnotesize\color{encregris}il ne doit pas pouvoir le faire.};
+\end{tikzpicture}

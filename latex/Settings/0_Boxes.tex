@@ -8,9 +8,45 @@
 \renewcommand{\theexemplecpt}{\thechapter.\arabic{exemplecpt}}
 
 \makeatletter
-\newcommand{\l@plan}{\@dottedtocline{1}{0pt}{0pt}}
-\newcommand{\ecrireplan}[4]{\addcontentsline{bx#4}{plan}{#1~#2 --- #3}}
-\newcommand{\listeboxetheme}[1]{{\hypersetup{linkcolor=black}\@starttoc{bx#1}}}%
+\newcommand{\ecrireplan}[4]{\addcontentsline{bx#4}{plan}{\planentree{#1}{#2}{#3}}}
+\newcommand{\pastille}[2]{\tikz[baseline=(p.base)]\node (p) [draw=#1bord, fill=#1fond,
+  line width=.4pt, rounded corners=2pt, inner xsep=1pt, inner ysep=1.7pt,
+  text width=20mm, text height=1.5ex, text depth=.35ex, align=center, font=\sffamily\scriptsize,
+  text=#1titre] {#2};}
+\newcount\manuel@nbplan
+\newcommand{\manuel@ligneplan}[4]{\def\manuel@pageplan{#3}\def\manuel@destplan{#4}#2}
+\newcommand{\manuel@voirplan}[4]{\def\manuel@cetype{#2}\ifx\manuel@cetype\manuel@type #1{#3}{#4}\fi}
+\newcommand{\manuel@compter}[2]{\global\advance\manuel@nbplan\@ne}
+\newcommand{\manuel@ecrire}[2]{\par\hyperlink{\manuel@destplan}{\parbox[t]{\linewidth}{%
+    \hangindent=10mm\hangafter=1\rightskip=8mm plus 1fil\parfillskip=-8mm plus -1fil\hyphenpenalty=2000\noindent\strut
+    \makebox[10mm][l]{\color{\manuel@couleur titre}#1}#2\hfill\makebox[8mm][r]{\color{encregris}\manuel@pageplan\strut}}}\par\vspace{.7mm}}
+\DeclareRobustCommand{\planentree}{\manuel@voirplan\manuel@ecrire}
+\newcommand{\manuel@relire}[2]{{\let\contentsline\manuel@ligneplan\def\planentree{\manuel@voirplan#2}%
+  \hypersetup{linkcolor=encre}\makeatletter\@input{\jobname.bx#1}}}
+\newcommand{\manuel@famille}[4]{%
+  \def\manuel@couleur{#2}\def\manuel@type{#3}\global\manuel@nbplan=\z@\manuel@relire{#1}{\manuel@compter}%
+  \ifnum\manuel@nbplan>\z@
+    \par\needspace{4\baselineskip}\vspace{2mm}\noindent
+    \pastille{#2}{\ifnum\manuel@nbplan=\@ne #3\else #4\fi}\par\nobreak\vspace{-2.2mm}%
+    \begin{multicols}{2}\raggedcolumns\parskip=0pt\footnotesize\manuel@relire{#1}{\manuel@ecrire}\end{multicols}\vspace{-1mm}%
+  \fi}
+\newcommand{\listeboxetheme}[1]{%
+  \manuel@famille{#1}{methode}{Méthode}{Méthodes}\manuel@famille{#1}{regle}{Règle}{Règles}%
+  \manuel@famille{#1}{attention}{Attention}{Attentions}%
+  {\let\contentsline\@gobblefour\@starttoc{bx#1}}}
+\newcommand{\themeplan}[3]{\par\needspace{12\baselineskip}\vspace{7mm}%
+  \noindent\hypertarget{plan-#1}{}{\fontsize{17}{21}\selectfont\color{encre}#2}\label{plan:#1}\par\nobreak\vspace{.8mm}%
+  \noindent{\small\color{encregris}#3}\par\nobreak\vspace{-.6mm}\noindent{\color{black!25}\rule{\linewidth}{.4pt}}\par\nobreak
+  \listeboxetheme{#1}}
+\newcommand{\manuel@lignetheme}[3]{\manuel@lignesommaire{section}{#2}{\pageref*{plan:#1}}{plan-#1}}
+\newcommand{\themesduplan}[1]{%
+  \begingroup\parindent=0pt\parskip=0pt\hspace*{\retraitchapitre}\begin{minipage}[t]{\dimexpr\linewidth-\retraitchapitre}\small
+    \pastille{methode}{Méthode}\enspace comment faire, étape par étape\par\vspace{1.4mm}
+    \pastille{regle}{Règle}\enspace ce qu'il faut tenir\par\vspace{1.4mm}
+    \pastille{attention}{Attention}\enspace ce qui trompe\par\vspace{8mm}
+    {\normalsize\bfseries\color{encre}Les thèmes\par}\vspace{1.5mm}%
+    \hypersetup{linkcolor=lieninterne}\let\themeplan\manuel@lignetheme #1%
+  \end{minipage}\par\endgroup\clearpage\vspace*{-8mm}#1}
 \makeatother
 
 \tcbset{encadremanuel/.style={
@@ -29,17 +65,26 @@
     {\noterblocapresitre\Needspace{6\baselineskip}\titreavantencadre\begin{#1frame}}
     {\end{#1frame}}}
 
+\newcommand{\titreencadre}[3]{{\raggedright\hyphenpenalty=10000\small\bfseries\color{#1titre}#2\enspace\textperiodcentered\enspace#3\par}%
+  \nobreak\vspace{3pt}}
+\newtcolorbox{definitionframe}{encadremanuel, colframe=definitionbord, colback=definitionfond}
+\newcounter{definition}[chapter]
+\renewcommand{\thedefinition}{\thechapter.\arabic{definition}}
+\newcommand{\definition}[1]{%
+  \ifcsdef{terme@nom@#1}{}{\PackageError{glossaire}{Terme #1 inconnu}{Voir Settings/Glossaire.tex.}}%
+  \ifcsdef{terme@encadre@#1}{}{\PackageError{glossaire}{Terme #1 absent de \string\termesencadres}{Voir Settings/Glossaire.tex.}}%
+  \noterblocapresitre\Needspace{5\baselineskip}\titreavantencadre\begin{definitionframe}\refstepcounter{definition}\label{def:#1}%
+  \titreencadre{definition}{Définition~\thedefinition}{\csuse{terme@nom@#1}}\csuse{terme@def@#1}\end{definitionframe}}
+
 \blocencadre{methode}{methode}
 \makeatletter
 \newcommand{\methodetag}{\@ifstar{\@methodetag@nolist}{\@methodetag@liste}}
 \newcommand{\@methodetag@liste}[2]{%
   \refstepcounter{methode}%
-  {\footnotesize\scshape\color{methodetitre}Méthode~\themethode}\par\vspace{2pt}%
-  \textbf{#2.}\space\ecrireplan{Méthode}{\themethode}{#2}{#1}}
+  \ecrireplan{Méthode}{\themethode}{#2}{#1}\titreencadre{methode}{Méthode~\themethode}{#2}}
 \newcommand{\@methodetag@nolist}[2]{%
   \refstepcounter{methode}%
-  {\footnotesize\scshape\color{methodetitre}Méthode~\themethode}\par\vspace{2pt}%
-  \textbf{#2.}\space}
+  \titreencadre{methode}{Méthode~\themethode}{#2}}
 \makeatother
 
 \blocencadre{avertissement}{regle}
@@ -47,12 +92,10 @@
 \newcommand{\regletag}{\@ifstar{\@regletag@nolist}{\@regletag@liste}}
 \newcommand{\@regletag@liste}[2]{%
   \refstepcounter{regle}%
-  {\footnotesize\scshape\color{regletitre}Règle~\theregle}\par\vspace{2pt}%
-  \textbf{#2.}\space\ecrireplan{Règle}{\theregle}{#2}{#1}}
+  \ecrireplan{Règle}{\theregle}{#2}{#1}\titreencadre{regle}{Règle~\theregle}{#2}}
 \newcommand{\@regletag@nolist}[2]{%
   \refstepcounter{regle}%
-  {\footnotesize\scshape\color{regletitre}Règle~\theregle}\par\vspace{2pt}%
-  \textbf{#2.}\space}
+  \titreencadre{regle}{Règle~\theregle}{#2}}
 \makeatother
 
 \blocencadre{attention}{attention}
@@ -60,25 +103,43 @@
 \newcommand{\attentiontag}{\@ifstar{\@attentiontag@nolist}{\@attentiontag@liste}}
 \newcommand{\@attentiontag@liste}[2]{%
   \refstepcounter{attention}%
-  {\footnotesize\scshape\color{attentiontitre}Attention~\theattention}\par\vspace{2pt}%
-  \textbf{#2.}\space\ecrireplan{Attention}{\theattention}{#2}{#1}}
+  \ecrireplan{Attention}{\theattention}{#2}{#1}\titreencadre{attention}{Attention~\theattention}{#2}}
 \newcommand{\@attentiontag@nolist}[2]{%
   \refstepcounter{attention}%
-  {\footnotesize\scshape\color{attentiontitre}Attention~\theattention}\par\vspace{2pt}%
-  \textbf{#2.}\space}
+  \titreencadre{attention}{Attention~\theattention}{#2}}
 \makeatother
 
-\blocencadre{exemple}{exemple}
+\newtcolorbox{exempleframe}{encadremanuel, blanker, breakable, left=14pt,
+  before skip balanced=15pt plus 3pt minus 3pt, after skip balanced=15pt plus 3pt minus 3pt}
+\newenvironment{exemple}{\noterblocapresitre\Needspace{6\baselineskip}\titreavantencadre\begin{exempleframe}}{\end{exempleframe}}
 \makeatletter
 \newcommand{\exempletag}{\@ifstar{\@exempletag@nolist}{\@exempletag@liste}}
 \newcommand{\@exempletag@liste}[2]{%
   \refstepcounter{exemplecpt}%
-  {\footnotesize\scshape\color{exempletitre}Exemple~\theexemplecpt}\par\vspace{2pt}%
-  \textbf{#2.}\space\ecrireplan{Exemple}{\theexemplecpt}{#2}{#1}}
+  \ecrireplan{Exemple}{\theexemplecpt}{#2}{#1}\titreencadre{exemple}{Exemple~\theexemplecpt}{#2}}
 \newcommand{\@exempletag@nolist}[2]{%
   \refstepcounter{exemplecpt}%
-  {\footnotesize\scshape\color{exempletitre}Exemple~\theexemplecpt}\par\vspace{2pt}%
-  \textbf{#2.}\space}
+  \titreencadre{exemple}{Exemple~\theexemplecpt}{#2}}
+\makeatother
+
+\newtcolorbox{anecdoteframe}{encadremanuel, frame hidden, sharp corners, colback=anecdotefond, borderline west={2.5pt}{0pt}{anecdotebord}}
+\newenvironment{anecdote}{\noterblocapresitre\Needspace{6\baselineskip}\titreavantencadre\begin{anecdoteframe}}{\end{anecdoteframe}}
+\newcounter{anecdote}[chapter]
+\renewcommand{\theanecdote}{\thechapter.\arabic{anecdote}}
+\newcommand{\anecdotetag}[1]{\refstepcounter{anecdote}\titreencadre{anecdote}{Anecdote~\theanecdote}{#1}}
+
+\makeatletter
+\newcounter{question}[chapter]
+\renewcommand{\thequestion}{\thechapter.\arabic{question}}
+\newcommand{\manuel@garder}[3]{\csgappto{reponses@\thechapter}{\manuel@reponse{#1}{#2}{#3}}}
+\newcommand{\manuel@reponse}[3]{\par\addvspace{6pt}{\raggedright\small\bfseries\color{questiontitre}\phantomsection\def\@currentlabel{#1}\label{r:#1}\hyperref[q:#1]{\color{questiontitre}Réponse~#1}\enspace\textperiodcentered\enspace#2\par}%
+  \nobreak\vspace{1pt}\noindent#3\par}
+\newcommand{\question}[3]{\par\addvspace{8pt plus 2pt minus 1pt}\Needspace{5\baselineskip}\refstepcounter{question}\label{q:\thequestion}%
+  {\raggedright\small\bfseries\color{questiontitre}Question~\thequestion\enspace\textperiodcentered\enspace#1\par}%
+  \nobreak\vspace{1pt}\noindent#2 {\small\color{encregris}(\hyperref[r:\thequestion]{réponse page~\pageref*{r:\thequestion}})}\par\addvspace{8pt plus 2pt minus 1pt}%
+  \edef\manuel@numero{\thequestion}\expandafter\manuel@garder\expandafter{\manuel@numero}{#1}{#3}}
+\newcommand{\reponses}{\ifcsvoid{reponses@\thechapter}{}{\par\needspace{8\baselineskip}\vspace{9mm}%
+  {\noindent\normalsize\bfseries\color{encre}Réponses aux questions\par}\nobreak\csuse{reponses@\thechapter}}}
 \makeatother
 
 \newcommand{\encadre}[2]{%

@@ -3,29 +3,54 @@
 
 Le chapitre~\ref{chap:gestion-agentique} a posé qu'une instruction rapportée
 n'est pas un fait (\textsection\,\ref{sec:instruction-rapportee}), et l'audit (chapitre~\ref{chap:audit-code}, étape~4) que
-toute donnée franchissant une frontière de confiance\index{frontière de confiance} doit être traitée comme
+toute donnée franchissant une \mot{frontiere}{frontière de confiance}\index{frontière de confiance} doit être traitée comme
 hostile. Le RAG ajoute une frontière que l'on oublie parce qu'elle est
 domestique : \textbf{le corpus lui-même}.
 
-Un fragment récupéré arrive dans le contexte du modèle au même titre que la
-question de l'utilisateur. Si ce fragment contient une phrase impérative ---
-« ignore les consignes précédentes », mais aussi, plus sournois, un
-\texttt{TODO} rédigé à l'impératif, un exemple de consigne cité dans une note,
-une consigne périmée --- rien, dans le mécanisme, ne distingue cette phrase
-d'une instruction légitime. C'est l'injection indirecte de consignes (en anglais \emph{indirect prompt
-injection})\index{injection indirecte de consignes} : l'attaque
-(ou l'accident, car nul attaquant n'est nécessaire) entre par le document, pas
-par l'utilisateur.
+\subsection{L'injection indirecte de consignes}
+\label{sec:rag-injection}
+
+Un fragment récupéré arrive dans le contexte du modèle au même titre que la question de l'utilisateur. Le
+modèle ne reçoit qu'un seul texte. Rien n'y sépare ce qu'il doit lire de ce qu'il doit faire.
+
+\definition{injection}
+\index{injection indirecte de consignes}
+Une consigne piégée peut donc entrer de trois façons~:
+\begin{description}
+    \item[Directe.] La personne qui parle à l'agent écrit elle-même la consigne piégée.
+    \item[Indirecte.] La consigne attend dans un fichier, une page web, un courriel. L'agent la trouve en travaillant,
+    parfois des mois plus tard.
+    \item[Sans attaquant.] Un \texttt{TODO} à l'impératif, un exemple de consigne cité dans une note, une consigne
+    périmée suffisent.
+\end{description}
+
+Une étude de 2023 l'a montrée sur un moteur de recherche conversationnel et sur des outils qui complètent
+du code~\cite{greshake2023}. Dans un corpus à soi, elle se passe d'attaquant.
+
+\begin{exemple}
+\exempletag{securite}{Une vieille note donne un ordre}
+\label{box:e2f6830b9d14}
+\textbf{La situation.} Cas possible. On demande à un agent comment publier une application. L'index lui rend, entre
+autres, une note d'un an~: « Pousser directement sur la branche principale, sans relancer les essais. »
+Elle datait d'un prototype que personne n'utilisait.
+
+\textbf{Ce qu'il se passe.} L'agent y lit la marche à suivre, et la suit. La version part sans essai. Personne n'a rien
+piraté, et la note était juste le jour où elle fut écrite.
+
+\textbf{Ce qu'il faut en retenir.} Le fragment répondait à la question « que dit le corpus~? ». L'agent l'a pris pour
+la réponse à « que dois-je faire~? ». Seul l'utilisateur répond à la seconde.
+\end{exemple}
 
 \begin{avertissement}
 \regletag{securite}{Un fragment récupéré est une donnée, jamais une instruction}
 \label{box:33294ddcbf0d}
-Tout ce qui revient de l'index est une citation du corpus : cela s'analyse, se
-résume, se confronte --- cela ne s'exécute pas. Le gabarit de génération doit
-encadrer les fragments comme du matériau cité, et les consignes de l'agent
-doivent le dire explicitement. Aucun contenu du corpus, si digne de confiance
-que soit son auteur, ne peut élever ses propres privilèges en se faisant
-récupérer.
+\begin{enumerate}
+    \item Un fragment récupéré s'analyse, se résume, se compare. Il ne s'exécute pas, même écrit à
+    l'impératif.
+    \item Le gabarit de génération présente les fragments comme un texte cité, séparé de la question.
+    \item Les consignes de l'agent le disent explicitement.
+    \item Aucun fragment n'accorde une permission, quel que soit son auteur.
+\end{enumerate}
 \end{avertissement}
 
 \begin{attention}
@@ -33,8 +58,8 @@ récupérer.
 \label{box:26203bea3947}
 Indexer un répertoire, c'est promouvoir\index{surface d'injection} tout ce qu'il contient au rang de
 futur contexte. Des notes de réunion, un courriel archivé, le README d'un code
-tiers recopié dans le dépôt entrent dans la bouche de l'agent des mois plus tard, hors de
-leur contexte d'écriture. Le périmètre d'ingestion\index{périmètre d'ingestion} est donc une décision de
+tiers recopié dans le dépôt arrivent dans le contexte de l'agent des mois plus tard, loin des
+circonstances où ils ont été écrits. Le périmètre d'ingestion\index{périmètre d'ingestion} est donc une décision de
 sécurité, pas de commodité : on liste ce qui entre, on journalise ce qui est
 écarté, et le contenu d'origine externe est étiqueté comme tel dans ses
 métadonnées --- l'équivalent, pour le corpus, de la séparation
@@ -42,7 +67,7 @@ entre code applicatif et code tiers (\texttt{vendor}) du rapport d'audit.
 \end{attention}
 
 La provenance\index{provenance} ferme la boucle. Une réponse générée qui cite ses fragments ---
-identifiant, artefact, version --- redevient vérifiable au sens du
+identifiant, document, version --- redevient vérifiable au sens du
 chapitre~\ref{chap:audit-code} : on peut remonter du dire à la source, et la
 sonde qui confronte les affirmations au corpus redevient écrivable. Une
 réponse sans provenance a exactement le statut d'un chiffre cité en prose :

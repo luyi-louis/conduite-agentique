@@ -9,7 +9,7 @@ hors de ce projet.
 
 Les quatre manuels lus ont chacun invalidé une hypothèse~: liaison
 par le réseau au lieu du câble prévu (oscilloscope), réglage imprévu (multimètre),
-aucun protocole texte documenté (balance), mauvais modèle et mauvais
+aucun protocole texte documenté (alimentation de laboratoire), mauvais modèle et mauvais
 dialecte (analyseur). \textbf{Leçon}~: donner à chaque document son agent,
 avec l'obligation de \emph{citer la preuve} (page, section) et de marquer
 \texttt{UNVERIFIED} tout le reste. Le coût d'un agent-lecteur est
@@ -31,7 +31,7 @@ Le serveur (P2-serve) rapporte trois états de détection~: présent, absent,
 \emph{inconnu} (les appareils en liaison série, jamais sondés). Le client
 (P2-overview), écrit en parallèle, testait la présence par simple véracité
 JavaScript --- or la chaîne « unknown » est \emph{vraie} en JavaScript~:
-l'alimentation se serait affichée « détectée » sans avoir jamais été interrogée.
+l'alimentation haute tension se serait affichée « détectée » sans avoir jamais été interrogée.
 Les deux agents avaient raison dans leur périmètre~; le mensonge naissait
 à la couture. Attrapé en phase 3 parce que (i) les deux notes décrivaient
 leur contrat, (ii) P2-serve avait explicitement signalé la divergence,
@@ -64,7 +64,7 @@ Corollaire agentique~: l'intégrateur doit savoir distinguer « cassé par
 la campagne » de « découvert par la campagne » --- et documenter le second
 sans le « réparer ».
 
-\subsection{Ce que les agents ont trouvé qu'on ne leur demandait pas}
+\subsection{Ce que les agents ont trouvé que l'on ne leur demandait pas}
 
 Un agent chargé d'une spécification a exhumé, dans une autre application du
 dépôt, la note d'un essai ancien, avec des \textbf{seuils déjà mesurés} --- et a
@@ -83,7 +83,7 @@ Trois pratiques, peu coûteuses pendant, précieuses après\index{honnêteté do
           code a été livré avant d'être consigné, l'écrire tel quel ---
           un historique embelli est un historique faux~;
     \item les décisions \emph{négatives} consignées~: « pas de fake pour
-          la balance --- un dialecte inventé serait de la fiction »~;
+          l'alimentation de laboratoire --- un dialecte inventé serait de la fiction »~;
           « les jobs ne sont PAS journalisés, exprès »~; sans trace, la
           campagne suivante « corrige » ces choix~;
     \item le rapport final par point du plan initial (fait / corrigé /
@@ -168,14 +168,15 @@ Surveiller une flotte, c'est regarder six signaux~:
 \end{itemize}
 Six erreurs reviennent~: rendre le travail dans le rapport au lieu de
 l'écrire sur le disque, ce qui sature l'orchestrateur~; des consignes qui ne se
-suffisent pas (« continue ce qu'on disait »)~; deux agents sur un même
+suffisent pas (« continue ce que l'on disait »)~; deux agents sur un même
 fichier, en parallèle~; une barrière entre étapes par réflexe, quand une
 chaîne de traitement suffit~; compter sur une interdiction écrite dans la consigne
 pour empêcher une action dangereuse, au lieu de retirer l'outil
 (\textsection\,\ref{sec:securite})~; et des arbres de travail « au cas où » sur des
 fichiers déjà disjoints.
 
-\subsection{Bilan chiffré, en une phrase}
+\subsection{Bilan chiffré, et ce qu'il ne prouve pas}
+\label{sec:bilan-campagne}
 
 Onze agents, trois phases, environ 1,3~million de jetons de sous-agents et
 une heure et demie de mur d'horloge ont produit 36~fichiers (13 modules et
@@ -183,6 +184,10 @@ scripts Python neufs, 9 notes, 2 rapports d'étude, le reste en
 modifications), vérifiés par 54~tests automatiques plus cinq suites de
 régression --- zéro contact matériel, et une liste de vérification de banc explicite
 pour tout ce qui en dépend (détail en annexe~\ref{chap:annexecampagne}).
+
+C'est un volume livré, pas un gain. Un agent unique n'a pas refait le même travail~: rien ne dit qu'il aurait
+coûté plus cher, ni pris plus de temps. Et rien n'a été confirmé sur les appareils~: tout a été vérifié en simulation et dans un
+navigateur.
 
 Pour reconnaître plus vite la prochaine défaillance de flotte --- avant
 qu'elle ne coûte le temps qu'a coûté chacune de celles listées ici --- la

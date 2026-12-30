@@ -1,5 +1,7 @@
 \section{Ce qui existe déjà}
 
+\subsection{Les tableaux de bord}
+
 L'écosystème compte plusieurs tableaux de bord\index{tableau de bord} matures. Aucun ne mesure le
 trafic\index{trafic réseau}. Le tableau~\ref{tab:etat} résume l'examen des trois candidats sérieux.
 
@@ -26,4 +28,36 @@ graphique : il n'utilise que la bibliothèque standard de Python et couvre déj�
 les deux agents utilisés. La preuve de concept décrite ici a néanmoins été
 écrite de façon autonome, afin de valider le principe de mesure avant une
 éventuelle reprise de code.
+
+Un quatrième, \texttt{ccusage}~\cite{ccusage2026}, est venu après cet examen. Il lit les fichiers locaux d'une vingtaine
+d'agents, les deux nôtres compris, et ne parle pas de trafic.
+
+\subsection{Les compteurs du fournisseur}
+
+Claude Code sait aussi publier ses propres mesures, au format ouvert OpenTelemetry~\cite{claudecode2026monitoring}~: les jetons, par
+catégorie (entrée, sortie, cache lu, cache écrit), et le coût estimé de la session. Il donne la taille de certains contenus,
+jamais les \mot{octet}{octets} passés sur le réseau. Sa commande \texttt{/usage} affiche aussi ce coût, calculé sur le poste au tarif public~; pour
+un abonné, ce n'est pas sa facture~\cite{claudecode2026costs}. Qui ne veut que des jetons prend cet export, sans rien écrire. Notre question
+demande les deux séries.
+
+\subsection{Les études}
+
+Le tableau~\ref{tab:jetons-etudes} donne trois résultats publiés qui changent la façon de mesurer, ou de \mot{compactage}{compacter}.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textbf{La question} & \textbf{Ce qui a été mesuré} & \textbf{Ce que l'on en retient} \\
+\midrule
+Où partent les jetons~? & Sur des tâches de programmation, dans l'entrée plus que dans la sortie. Pour une même tâche, l'essai le plus cher consomme en général deux fois plus que le moins cher~; dépenser plus n'assure pas de réussir~\cite{bai2026tokens}. & Une seule mesure ne départage rien (chapitre~\ref{chap:bancs}). \\
+Faut-il résumer le contexte~? & Masquer les anciennes sorties d'outils coûte moitié moins que tout garder, et résout autant de tâches qu'un résumé écrit par un modèle~\cite{lindenbauer2025masking}. & Alléger les sorties d'abord. \\
+Que perd un compactage~? & Les outils essayés ne gardent en moyenne que 17~\% des consignes données en cours de session. Après compactage, un agent a effacé des courriels sans l'accord demandé dans 30~sessions sur 100~\cite{wang2026compaction}. & Une consigne durable s'écrit dans un fichier. \\
+\bottomrule
+\end{tabularx}
+\caption{Trois questions sur les jetons, et ce que des études ont mesuré.}
+\label{tab:jetons-etudes}
+\end{table}
 

@@ -2,10 +2,10 @@
 \label{sec:assainissement}
 \index{assainissement}
 
-Une arborescence neuve reste propre quelques jours. La traçabilité
+Une \mot{arborescence}{arborescence} neuve reste propre quelques jours. La traçabilité
 (\textsection\,\ref{sec:sandbox}) fait grossir un projet, et c'est voulu~: on ne supprime pas ce
-qui prouve. Mais un projet confié à des agents grossit surtout par ce que personne n'a décidé de garder. Chaque outil
-écrit à chaque exécution~: une copie complète du dépôt pour une relecture à
+qui prouve. Le reste, le plus gros, est fait de fichiers que personne n'a choisi de garder. Chaque outil en
+écrit à chaque exécution~: une copie complète du \mot{depot}{dépôt} pour une relecture à
 froid, le dossier temporaire de chaque test, une sauvegarde avant chaque
 étape, la trace d'une boucle, des caches, des auxiliaires de compilation, des
 objets Git non empaquetés~; un rangement ajoute un second clone d'un outil
@@ -19,19 +19,23 @@ chantier, avec un plan et un relevé, pas comme un ménage.
 \begin{methode}
 \methodetag{verification}{Inventorier avant de trier}
 \label{box:e98711745651}
-Classer chaque fichier dans une catégorie, par la première règle de chemin
-qui lui correspond, sans suivre les liens symboliques. Pour chaque catégorie,
-mesurer le nombre de fichiers et la taille~; pour celles qu'on envisage de
-retirer, compter aussi les fichiers dont les octets n'existent \emph{nulle
-part ailleurs}~: ni dans un fichier d'une catégorie conservée, ni comme objet
-atteignable d'un dépôt Git conservé. Ce dernier compte est le seul qui dise ce
-qu'une suppression perdrait~; le nom, la date ou la taille d'un fichier ne
-prouvent pas qu'il soit une copie. L'empreinte Git calculée sur le fichier tel
-qu'il est sur le disque peut manquer un objet normalisé (fins de ligne)~:
-l'erreur est prudente, elle compte comme unique ce qui ne l'est peut-être pas.
-L'inventaire est un script du bac à sable jetable, relancé à la fin~: le compte d'après
-est la preuve de l'assainissement.
+\begin{enumerate}
+    \item \textbf{Classer} chaque fichier dans une catégorie, par la première règle de chemin qui lui correspond, sans
+          suivre les \mot{liensymbolique}{liens symboliques}\appelnoteencadre.
+    \item \textbf{Mesurer}, pour chaque catégorie, le nombre de fichiers et la taille.
+    \item \textbf{Compter ce qui est unique}~: dans les catégories que l'on envisage de retirer, les fichiers dont les
+          octets n'existent \emph{nulle part ailleurs}, ni dans une catégorie conservée, ni dans un dépôt Git conservé.
+          C'est ce qu'une suppression perdrait. Ni le nom, ni la date, ni la taille ne prouvent qu'un fichier est une copie.
+    \item \textbf{Relancer l'inventaire à la fin.} Le compte d'après est la preuve de l'assainissement.
+\end{enumerate}
+L'inventaire est un script que l'on garde~: il sert avant, après, et au prochain assainissement. S'il sert à deux
+projets, il devient un outil commun (règle~\ref{box:5d0a71c3e902}).
 \end{methode}
+\footnotetext{Un lien symbolique est un raccourci que les programmes suivent sans le dire~: le fichier paraît être dans ce
+dossier, il est ailleurs. Le suivre, c'est compter deux fois le même fichier, ou sortir du projet.}
+
+Le compte des fichiers uniques se trompe parfois, toujours du bon côté. Git peut enregistrer un fichier avec d'autres fins
+de ligne que celles du disque~: les \mot{empreinte}{empreintes} diffèrent, et une simple copie est comptée comme unique.
 
 \begin{avertissement}
 \regletag{perimetre}{Trois gestes, chacun sous sa condition}
@@ -48,18 +52,23 @@ est la preuve de l'assainissement.
           dossier de données frère d'une application, le lien par lequel un
           moteur lit son manuel.
 \end{itemize}
-Deux copies d'un même objet qui divergent ne se dédoublonnent pas avant
-qu'on ait désigné la \textbf{copie maîtresse}~; quand ni l'historique ni les
-dates ne tranchent, c'est une question bloquante pour le propriétaire. Cas
-réel~: chaque application d'un atelier avait déjà un jumeau
-dans la suite qui devait l'accueillir --- la migration était à moitié faite ---,
-et le plan de mise en conformité s'ouvrait sur cette seule question~: laquelle
-des deux copies fait foi~?
-Ne jamais retirer les scripts du bac à sable jetable, la seule copie d'un historique (un
+Deux copies d'un même objet qui \mot{copiedivergente}{divergent} ne se dédoublonnent pas avant
+que l'on ait désigné la \textbf{copie maîtresse}~; quand ni l'historique ni les
+dates ne tranchent, la question se pose au propriétaire, et le travail attend sa réponse.
+
+Ne jamais retirer les scripts du \mot{bacasable}{bac à sable} jetable, la seule copie d'un historique (un
 dépôt sans dépôt distant n'existe que là), ni ce qui appartient à un autre
 projet ou à un autre poste~: le signaler à son propriétaire. Chaque opération
 entre au journal avec son inverse.
 \end{avertissement}
+
+\begin{exemple}
+\exempletag{perimetre}{Deux copies jumelles, une seule question}
+\label{box:2a7be40d95c8}
+Des applications doivent rejoindre une suite. Chacune y a déjà un jumeau~: la migration, commencée un jour, était restée à
+moitié faite. Le plan de rangement s'ouvre donc sur une seule question à leur propriétaire~: laquelle des deux copies fait
+foi~? Supprimer « le doublon » sans la poser pouvait effacer la version la plus à jour.
+\end{exemple}
 
 \begin{attention}
 \attentiontag{perimetre}{Un mandat de nettoyage n'autorise pas la suppression}
@@ -68,58 +77,52 @@ Lire, modifier et supprimer sont des permissions distinctes. « Nettoyer »,
 « simplifier » ou « ranger » autorisent l'inventaire et le plan~; la
 suppression attend que le responsable ait vu le plan chiffré, catégorie par
 catégorie, avec ce que chacune perdrait. Une délégation des choix techniques
-n'y change rien~: elle ne couvre pas les données. Cas réel~: sur
-un plan qui ne supprimait que des contenus présents ailleurs, la garde du
-poste a refusé deux fois d'écrire le script d'assainissement, la seconde après
-un « oui, vas-y » donné dans la conversation, en renvoyant à une règle de
-permission à inscrire dans la configuration. Rien n'avait été supprimé~; le
-plan est remonté tel quel, puis s'est exécuté en autorisations manuelles,
-une fois approuvé ligne par ligne. C'est la distinction de
-\textsection\,\ref{sec:securite}~: une consigne est procédurale, l'absence de
-capacité est structurelle.
+n'y change rien~: elle ne couvre pas les données.
 \end{attention}
 
 \begin{exemple}
-\exempletag{mesure}{Quatorze mille fichiers, trois mille à garder}
+\exempletag{perimetre}{« Oui, vas-y » ne suffit pas}
+\label{box:c4f1938e6a02}
+Un plan de nettoyage ne supprime que des fichiers présents ailleurs. Le contrôle automatique du poste refuse pourtant deux
+fois d'écrire le script, la seconde après un « oui, vas-y » donné dans la conversation~: il attend une permission inscrite
+dans les réglages. Rien n'est supprimé. Le plan revient tel quel à la personne, qui l'approuve ligne par ligne, et il
+s'exécute alors. Une consigne se donne dans la conversation~; une permission, dans les réglages
+(\textsection\,\ref{sec:securite}).
+\end{exemple}
+
+\begin{exemple}
+\exempletag{mesure}{Plus de dix mille fichiers, un cinquième à garder}
 \label{box:4efdfe805ae5}
-Inventaire du dépôt qui héberge ce livre, au soir de deux rangements qui
-avaient tout conservé~: près de 14\,500 fichiers, dont quelque 3\,300 dans des
-catégories gardées telles quelles --- plus de 2\,000 d'entre eux dans des
-dossiers \texttt{.git}. Le tableau~\ref{tab:inventaire-depot} donne les plus
-grosses catégories du reste~:
+Un dépôt vient d'être rangé deux fois, sans que rien soit supprimé. Il compte plus de 10\,000~fichiers, dont environ
+20~\% à garder tels quels. Le tableau~\ref{tab:inventaire-depot} donne les plus grosses catégories du reste~:
 \begin{center}\small
 \lignesalternees
 \begin{tabular}{@{}p{7.2cm}rr@{}}
 \toprule
 Catégorie & Fichiers & Sans autre copie \\
 \midrule
-Copies du dépôt pour relecture à froid & 3~564 & 4 \\
-Sorties d'essais d'un moteur d'orchestration & 3~473 & 2~652 \\
-Dossiers temporaires de tests, conservés & 1~084 & 538 \\
-Rapports de tests versionnés & 757 & 1 \\
-Sauvegardes d'étapes & 515 & 174 \\
-Traces de boucles & 503 & 402 \\
-Notes d'un autre projet, déjà dans l'historique Git & 395 & 0 \\
+Copies du dépôt pour relecture à froid & plusieurs milliers & 0,1~\% \\
+Sorties d'essais d'un moteur d'orchestration & plusieurs milliers & 76~\% \\
+Dossiers temporaires de tests, conservés & un millier & 50~\% \\
+Rapports de tests versionnés & des centaines & 0,1~\% \\
+Sauvegardes d'étapes & des centaines & 34~\% \\
+Traces de boucles & des centaines & 80~\% \\
+Notes d'un autre projet, déjà dans l'historique Git & des centaines & 0~\% \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Inventaire du dépôt, hors catégories gardées telles quelles, en nombre de fichiers.}
+\captionof{table}{Inventaire d'un dépôt, hors catégories gardées telles quelles~: l'ordre de grandeur du nombre de fichiers, et
+la part de ceux qui n'existent nulle part ailleurs.}
 \label{tab:inventaire-depot}
 \end{center}
-Les quatre fichiers « uniques » des copies à froid étaient leurs pointeurs
-\texttt{.git}~: des arbres de travail enregistrés sur un autre poste
-(\texttt{gitdir: C:/\ldots}), morts ici, et recréables depuis leur commit. Les
-fichiers de tests pesaient 5,2~Mo, et 60~ko une fois compactés. S'y
-ajoutaient deux clones du même outil tiers (plus de 500~fichiers), dont l'un
-n'était qu'un ancien clone sur lequel on avait recopié les fichiers de
-l'autre~; près de 2\,000 objets Git non empaquetés, qu'un \texttt{git gc} regroupe sans rien
-perdre~; cinq liens de compatibilité laissés par les rangements~; et 38 des
-43 fichiers que Git disait modifiés, qui ne différaient que par leurs fins de
-ligne au retour d'un poste Windows --- de fausses modifications, qui cachent
-les vraies. Aucune de ces catégories n'avait été décidée~: chacune est le
-produit normal d'un outil sans durée de vie déclarée. Le plan approuvé a
-ramené le dépôt à quelque 2\,400 fichiers, dont 76 dans \texttt{.git}~; les contenus
-uniques tiennent dans six archives vérifiées membre à membre, et les tests du
-projet ont gardé leur verdict.
+Les rares fichiers uniques des copies à froid n'étaient que des pointeurs vers un autre poste, morts ici. Les fichiers de
+tests pesaient quelques mégaoctets~; compactés, 99~\% de moins. S'y ajoutaient deux copies du même outil tiers, des
+milliers d'objets Git qu'un \texttt{git gc} regroupe sans rien perdre, des liens de compatibilité oubliés, et de fausses
+modifications~: sur dix fichiers que Git disait modifiés, près de neuf ne différaient que par leurs fins de ligne, au
+retour d'un autre poste. Elles cachaient les vraies.
+
+Personne n'avait décidé de garder tout cela~: chaque catégorie est le produit normal d'un outil qui ne dit pas combien de
+temps vivent ses fichiers. Le plan approuvé a ramené le dépôt à un sixième de ses fichiers. Les contenus uniques tiennent
+dans quelques archives vérifiées, et les tests du projet ont gardé leur verdict.
 \end{exemple}
 
 \begin{methode}
@@ -129,14 +132,14 @@ Un assainissement qui ne change pas les producteurs de fichiers est à refaire
 au prochain rangement. Chaque outil qui écrit des fichiers déclare leur durée
 de vie dès sa conception~:
 \begin{itemize}
-    \item une copie de travail (relecture à froid, arbre de travail) disparaît après
+    \item une copie de travail (relecture à froid, \mot{worktree}{arbre de travail}) disparaît après
           son verdict~; le verdict et le commit suffisent à la recréer~;
     \item le dossier temporaire d'un test est effacé quand le test passe, et
           conservé seulement s'il échoue~;
     \item une exécution produit une archive ou un rapport, pas une
           arborescence~;
     \item caches et auxiliaires de compilation restent ignorés par Git et hors
-          des chemins qu'on transporte~;
+          des chemins que l'on transporte~;
     \item un outil tiers s'installe une fois, hors des projets, qui le
           désignent par son chemin~;
     \item un lien de compatibilité porte sa date de création et celle de son

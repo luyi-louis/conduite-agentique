@@ -2,7 +2,7 @@
 \addcontentsline{toc}{chapter}{Résumé}
 \label{chap:resume}
 \adjustmtc
-\noindent\small
+\begin{resumechapitre}
 Un agent de code lit des fichiers, lance des commandes et modifie un projet tout seul. Trois questions
 se posent alors~: ce que cela coûte, ce que vaut le résultat, et comment en faire travailler plusieurs
 sans perdre le contrôle. Ce livre y répond dans l'ordre d'un travail, à partir de cas mesurés, audités
@@ -22,19 +22,17 @@ protocole~; on voit alors pourquoi trois se conduisent moins bien que deux
 (chapitre~\ref{chap:sessions-couplees}).
 
 \textbf{Vérifier.} L'audit transforme les hypothèses métier, les sorties générées et les frontières de
-confiance en contrôles rejouables (chapitre~\ref{chap:audit-code}). La mesure met en regard les jetons,
-qui sont facturés, et les octets transmis, que les tableaux de bord ignorent
-(chapitre~\ref{chap:agent-monitoring}). Le banc d'essai départage deux façons de faire
+confiance en contrôles rejouables (chapitre~\ref{chap:audit-code}). La mesure rapproche deux
+grandeurs~: les jetons, dont l'agent affiche lui-même le compte et le prix, et les octets passés sur le
+réseau, qu'aucun des tableaux de bord examinés ne montre (chapitre~\ref{chap:agent-monitoring}). Le banc d'essai départage deux façons de faire
 (chapitre~\ref{chap:bancs}).
 
 \textbf{Améliorer.} Le harnais, tout ce qui entoure l'agent, se construit pièce par pièce et se dégraisse
-de même, en partant ou non d'un cadre public (chapitre~\ref{chap:harnais}). Le dernier chapitre, seul
-à n'avoir rien mesuré et annoncé comme tel, dit à quelles conditions un agent retrouverait seul ce
-qu'il ignore dans un corpus (chapitre~\ref{chap:rag}).
+de même, en partant ou non d'un cadre public (chapitre~\ref{chap:harnais}). Le dernier chapitre dit à quelles
+conditions un agent retrouve seul ce qu'il ignore dans un corpus, et le mesure une première fois (chapitre~\ref{chap:rag}).
 
 Les \textbf{annexes} donnent les dossiers complets~: la campagne, ses consignes, sa table de
 traçabilité, ses patrons et ses défaillances~; l'audit traduit en outil, avec les façons dont cet
 outil s'est trompé, et une seconde campagne chargée de contredire la première~; ce que la mesure a
-d'abord donné de faux. Un glossaire et une liste d'anglicismes les suivent.
-\normalsize
-
+d'abord donné de faux~; et la liste de ce qui reste à mesurer. Un glossaire et une liste d'anglicismes les suivent.
+\end{resumechapitre}

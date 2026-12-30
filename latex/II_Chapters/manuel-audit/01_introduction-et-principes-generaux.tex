@@ -1,14 +1,14 @@
-\section{Introduction et principes généraux}
+\section{Principes généraux}
 
 \subsection{Objet et principe}
 
 Ce manuel formalise une démarche générale pour vérifier l'architecture d'un
 code avant d'entrer dans l'audit détaillé de son implémentation. L'objectif est
 de produire une méthode réutilisable : comprendre la structure d'un système,
-identifier ses frontières de confiance, vérifier ses règles centrales et
+identifier ses \mot{frontiere}{frontières de confiance}, vérifier ses règles centrales et
 préparer la recherche de failles.
 
-Le cas \texttt{transporteurs.html} sert ici de premier exemple concret. Il ne
+L'audit d'une application réelle sert ici de premier exemple concret. Il ne
 définit pas la méthode à lui seul : il illustre comment appliquer la démarche à
 une application réelle, avec données générées, chaîne de traitement amont, calcul métier et
 interface hors ligne (\emph{offline}).
@@ -44,7 +44,7 @@ mélangées, lorsque les données sensibles suivent les mêmes chemins que le co
 ou lorsque plusieurs modules appliquent la même règle sans preuve qu'ils restent
 synchronisés.
 
-La méthode va du périmètre au rapport, en quatre phases (figure~\ref{fig:audit-phases}).
+La méthode va du \mot{perimetre}{périmètre} au rapport, en quatre phases (figure~\ref{fig:audit-phases}).
 
 \begin{figure}[htbp]
 \centering
@@ -82,16 +82,16 @@ les chemins cités dans ce chapitre partent de sa racine. Les éléments suivant
 ont été lus ou inspectés :
 
 \begin{itemize}
-    \item \texttt{transporteurs.html}, application hors ligne de consultation ;
+    \item \texttt{application.html}, l'application hors ligne de consultation ;
     \item \texttt{data\_extraite/}, fichiers générés consommés par la page ;
     \item \texttt{scripts/extract\_a.py}, extraction du PDF du transporteur A ;
     \item \texttt{scripts/extract\_b.py}, extraction des classeurs du transporteur B ;
-    \item \texttt{scripts/build\_correspondance.py}, rapprochement pays et zones ;
-    \item \texttt{scripts/build\_carte\_data.py}, génération des données carte ;
-    \item \texttt{scripts/comparer.py}, règles de comparaison tarifaire ;
-    \item \texttt{scripts/build\_tarifs\_data.py}, génération de \texttt{tarifs.js} ;
-    \item \texttt{scripts/verifier\_csv.py} et \texttt{scripts/verifier\_comparaison.py} ;
-    \item \texttt{sandbox/tester\_page.py}, test prévu pour rejouer le JavaScript ;
+    \item \texttt{scripts/build\_mapping.py}, rapprochement pays et zones ;
+    \item \texttt{scripts/build\_map\_data.py}, génération des données carte ;
+    \item \texttt{scripts/compare.py}, règles de comparaison tarifaire ;
+    \item \texttt{scripts/build\_rates\_data.py}, génération de \texttt{rates.js} ;
+    \item \texttt{scripts/check\_csv.py} et \texttt{scripts/check\_comparison.py} ;
+    \item \texttt{sandbox/test\_page.py}, test prévu pour rejouer le JavaScript ;
     \item \texttt{MIGRATION.md}, cadrage des conventions et du risque de fuite ;
     \item le \texttt{.gitignore} du dossier parent, règles de protection des
     données générées.
@@ -111,7 +111,7 @@ catégorie :
     \item extraction ;
     \item normalisation ;
     \item calcul ou décision ;
-    \item génération d'artefact ;
+    \item génération de fichiers ;
     \item interface utilisateur ;
     \item vérification ;
     \item documentation ou migration.
@@ -119,19 +119,19 @@ catégorie :
 
 Ce classement permet de détecter rapidement les mélanges dangereux : une
 interface qui contient une règle métier complète, un générateur qui incorpore
-des secrets, un test qui dépend d'un artefact déjà faux, ou une donnée sensible
+des secrets, un test qui dépend d'un fichier déjà faux, ou une donnée sensible
 stockée sous une extension considérée comme du code.
 \end{methode}
 
 \paragraph{Application au cas d'étude.}
 
 La première étape a consisté à identifier les composants et leurs responsabilités.
-La page HTML a été lue comme l'interface finale, puis les scripts Python ont été
+La page \mot{html}{HTML} a été lue comme l'interface finale, puis les scripts Python ont été
 lus comme chaîne de traitement amont. L'attention a porté sur la séparation entre :
 
 \begin{itemize}
     \item les sources contractuelles PDF et XLSX ;
-    \item les CSV figés issus de l'extraction ;
+    \item les \mot{csv}{CSV} figés issus de l'extraction ;
     \item les fichiers JavaScript générés et chargés par la page ;
     \item le code de calcul et de rendu ;
     \item les contrôles automatiques.

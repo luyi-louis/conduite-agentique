@@ -101,7 +101,7 @@ l'avis du juge, pas vers la vérité. Toujours borner le nombre de tours.
 \begin{avertissement}
 \regletag{verification}{Geler ce qui décide, ne bouger que les préconditions}
 \label{box:cff67dcb27bf}
-L'auto-réparation dit quand reboucler~; elle ne dit pas ce qu'on a le
+L'auto-réparation dit quand reboucler~; elle ne dit pas ce que l'on a le
 \emph{droit} de changer d'un tour à l'autre. C'est pourtant là que loge la
 façon la plus naturelle de se mentir~: ajuster l'oracle jusqu'à ce qu'il
 passe. La discipline tient en une phrase~: entre deux essais, \textbf{la formule
@@ -113,14 +113,6 @@ appliqué par programme à de nombreux fichiers --- écrit de même, avant son
 lancement, son contrôle indépendant, sa condition d'arrêt et son angle
 mort, c'est-à-dire ce que ce contrôle ne peut pas voir\appelnoteencadre.
 
-Cas réel~: un oracle a demandé \emph{quatre} soumissions --- une exigence de
-protocole du navigateur, un fichier parasite qu'il déposait lui-même, une
-limite d'un téléchargement automatique par page, et un facteur de confusion
-où l'évènement mesuré tombait au bord d'une fenêtre temporelle qui s'allonge à
-chaque relevé. Quatre essais, quatre \emph{préconditions} corrigées, pas une
-tolérance touchée --- et c'est le guichet (\S\ref{sec:guichet}) qui l'a
-vérifié, pas l'auteur.
-
 Corollaire pour le seuil de bascule (\S\ref{sec:collaboration})~: on compte
 les relances \textbf{sans progrès mesurable}, pas les relances. Quatre essais
 qui nomment et retirent chacun un facteur de confusion sont une convergence~;
@@ -128,6 +120,15 @@ seul le journal les distingue de l'entêtement, jamais le compteur.
 \end{avertissement}
 \footnotetext{Analogie~: chez la souris, une reprogrammation cellulaire
 induite dans tout l'organisme a produit des tératomes~\cite{abad2013}.}
+
+\begin{exemple}
+\exempletag{verification}{Quatre essais, aucune tolérance touchée}
+\label{box:1430a29e11a3}
+Un oracle ne passe qu'au quatrième essai. Chaque fois, une \emph{précondition} est corrigée~: une exigence du
+navigateur, un fichier parasite qu'il déposait lui-même, une limite d'un téléchargement par page, un évènement mesuré
+au bord d'une fenêtre de temps. La formule et les tolérances n'ont pas bougé, et c'est le guichet
+(\S\ref{sec:guichet}) qui l'a vérifié, pas l'auteur.
+\end{exemple}
 
 \subsection{Jury et tournoi}
 

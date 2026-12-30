@@ -5,7 +5,7 @@
 \index{dashboard|see{tableau de bord}}
 \index{suivi des demandes|see{ticket}}
 
-Une demande faite dans une conversation disparaît avec elle. Écrite dans un ticket, elle
+Une demande faite dans une conversation disparaît avec elle. Écrite dans un \mot{ticket}{ticket}, elle
 attend la session qui la traitera, puis celle qui voudra savoir pourquoi le code est ainsi.
 Pour un agent, le ticket est la mémoire du projet. Il porte sept choses
 (tableau~\ref{tab:champs-ticket}).
@@ -76,7 +76,7 @@ utilisées.
 
 \subsection{Le tableau de bord}
 
-Le ticket est la vue de près. Le tableau de bord est la vue d'ensemble~: tous les projets, une
+Le ticket est la vue de près. Le \mot{tableaudebord}{tableau de bord} est la vue d'ensemble~: tous les projets, une
 ligne chacun, avec ses tickets ouverts, l'âge du plus ancien, sa version, son niveau de
 standard et le résultat de ses derniers essais. On passe de l'une à l'autre d'un clic.
 
@@ -94,4 +94,42 @@ Il montre aussitôt celui qui s'écarte.
 Le ticket ne remplace pas les autres écrits. Il dit \emph{ce qui est demandé}. Le plan dit
 dans quel ordre, le journal ce qui a été fait, et la navette (\textsection\,\ref{sec:navettes})
 ce que deux sessions se transmettent.
+
+\subsection{Une preuve pour un tiers}
+\label{sec:tickets-certification}
+\index{certification}\index{Critères communs}
+
+Un client exigeant, la défense par exemple, n'achète pas un logiciel sur parole. Il demande souvent un certificat, délivré
+après examen par un tiers. En France, un centre d'évaluation agréé examine le produit, et l'agence nationale de cybersécurité (ANSSI)
+délivre le certificat~\cite{decret2002certification}. L'évaluateur ne regarde pas seulement le code~: il demande comment on le fabrique, et ce que l'on
+fait d'un défaut signalé.
+
+Les Critères communs, la norme internationale de ces évaluations, le disent en toutes lettres. Le fabricant qui s'engage à
+corriger les défauts décrit par écrit comment il suit \emph{tous} les défauts de sécurité signalés, dans chaque version du
+produit~; pour chacun, il donne sa nature, son effet, et où en est la correction~\cite{cc2022part3}. C'est ce que
+porte un ticket (tableau~\ref{tab:champs-ticket}). Encore faut-il les avoir tenus depuis le début~: un historique ne s'écrit pas la veille
+de l'examen.
+
+\subsection{Lire tous les tickets ensemble}
+\label{sec:tickets-synthese}
+\index{télémétrie}\index{amélioration continue}
+
+Un ticket corrige un défaut. Cent tickets lus ensemble disent pourquoi les défauts reviennent. C'est une télémétrie modeste~:
+elle montre ce que l'usage révèle, sans rien enregistrer à l'insu de personne.
+
+\begin{methode}
+\methodetag{detection}{Faire la synthèse des tickets}
+\label{box:d97e24b1f6a0}
+\begin{enumerate}
+    \item \textbf{Réunir}, à intervalle fixe, tous les tickets d'une application, puis ceux de toutes les applications.
+    \item \textbf{Classer par cause}, pas par symptôme~: le même module, le même oubli, la même consigne mal comprise.
+    \item \textbf{Séparer} ce qui est propre à un projet de ce qui revient dans plusieurs.
+    \item \textbf{Corriger à la bonne hauteur}~: dans le projet~; dans le noyau commun~; dans le harnais, par une règle, un
+          essai ou un contrôle, quand le même défaut revient partout.
+    \item \textbf{Vérifier à la synthèse suivante} que la cause a reculé. Sinon, retirer ce que l'on avait ajouté.
+\end{enumerate}
+\end{methode}
+
+La boucle se referme alors sur elle-même~: les défauts d'hier améliorent le harnais qui conduira le travail de demain, et ce
+harnais produit les tickets de la synthèse suivante. Le chapitre~\ref{chap:harnais} dit comment n'y ajouter que ce qui sert.
 

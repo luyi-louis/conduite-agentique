@@ -27,7 +27,7 @@ On garde un code quand le lecteur doit reconnaître la même chose à deux endro
 texte~: « la pompe~A a remplacé la pompe~B », en page~2, puis « la pompe~A fuit », en
 page~9. Le code doit alors être le même partout, et ne rien dire de la valeur. Le
 fabriquer est l'objet de cette section. Les nombres et les dates suivent
-(\textsection\,\ref{sec:anon-nombres}), les chiffres agrégés plus loin
+(\textsection\,\ref{sec:anon-nombres}), les chiffres \mot{agrege}{agrégés} plus loin
 (\textsection\,\ref{sec:anon-chiffre}).
 
 \subsection{Pourquoi une empreinte simple ne cache rien}
@@ -38,16 +38,16 @@ demande adressée à la maison départementale des personnes handicapées~\cite{
 le 15692, c'est dire quelque chose de sa santé. Une association qui aide aux démarches, et qui veut
 publier la liste de ses dossiers, cachera donc ce numéro.
 
-Un hachage semble fait pour cela. Il donne toujours la même empreinte pour le même
+Un \mot{hachage}{hachage} semble fait pour cela. Il donne toujours la même \mot{empreinte}{empreinte} pour le même
 texte, et aucune formule ne remonte de l'empreinte au texte. Mais le lecteur n'a pas
 besoin de remonter~: il lui suffit de calculer l'empreinte de tous les numéros possibles, et de regarder laquelle
 est dans la copie. Quatre lignes de Python y suffisent (extrait~\ref{lst:essais}), et un dixième de seconde.
 
 \begin{lstlisting}[style=py, label={lst:essais}, caption={Retrouver un numéro à cinq chiffres à partir de son empreinte.}]
 import hashlib
-empreinte = lambda texte: hashlib.sha256(texte.encode()).hexdigest()
-table = {empreinte(f"{n:05d}"): f"{n:05d}" for n in range(100_000)}     # tous les numéros possibles
-table[empreinte_lue_dans_la_copie]                                      # rend le vrai numéro
+fingerprint = lambda text: hashlib.sha256(text.encode()).hexdigest()
+table = {fingerprint(f"{n:05d}"): f"{n:05d}" for n in range(100_000)}   # tous les numéros possibles
+table[fingerprint_read_in_the_copy]                                     # rend le vrai numéro
 \end{lstlisting}
 
 \begin{attention}
@@ -78,7 +78,8 @@ Trois choses s'y lisent.
     \item \textbf{La longueur compte plus que les signes.} À huit caractères, il faut 55~secondes si ce sont des chiffres,
           32~heures si ce sont des lettres, 18~jours si les deux sont mêlés. Permettre en plus le tiret et le trait de
           soulignement ne porte ce temps qu'à 28~jours.
-    \item \textbf{Une machine plus rapide abaisse toutes les courbes, sans changer leur pente.} Sur le même cœur, un
+    \item \textbf{Une machine plus rapide abaisse toutes les courbes de la même hauteur.} L'échelle des temps est logarithmique~: diviser
+          tous les temps par quatre, c'est descendre partout d'autant. Chaque caractère de plus multiplie toujours le temps par le nombre de signes permis. Sur le même cœur, un
           programme en C va quatre fois plus vite. Avec ce programme et dix machines, un mois devient un jour.
     \item \textbf{Ces temps sont les plus favorables à celui qui cache.} Le lecteur n'essaie pas tout quand il a une liste. Un
           nom de famille de huit lettres semble demander 32~heures. Mais l'Insee publie les
@@ -88,7 +89,7 @@ Trois choses s'y lisent.
 \end{itemize}
 
 La parade est d'ajouter au calcul une chose que le lecteur n'a pas~: une clé. C'est ce
-que fait HMAC~\cite{rfc2104}. Sans la clé, le lecteur ne peut plus remplir sa table
+que fait \mot{hmac}{HMAC}~\cite{rfc2104}. Sans la clé, le lecteur ne peut plus remplir sa table
 (figure~\ref{fig:empreinte-simple-ou-a-cle}).
 
 \begin{figure}[htbp]
@@ -108,18 +109,20 @@ deux fichiers sont identiques, quand leur contenu n'est pas à cacher.
 \end{avertissement}
 
 \begin{exemple}
-\exempletag{securite}{Vingt formulaires, puis tous les taxis d'une ville}
+\exempletag{securite}{Vingt formulaires retrouvés}
 \label{box:8e52b0d7f61c}
-\textbf{L'essai, sur des valeurs inventées.} On a tiré au hasard vingt numéros à cinq chiffres, et remplacé chacun par
-son empreinte SHA-256. Avec la table de l'extrait~\ref{lst:essais}, les vingt ont été retrouvés. Ils l'ont été aussi avec des
-empreintes coupées à huit caractères, qui paraissent plus discrètes. Avec une empreinte à clé, aucun.
-
-\textbf{La même erreur, en vrai.} En 2014, un fichier de toutes les courses de taxi de New York est rendu public.
-Pour protéger les chauffeurs, on y a remplacé les numéros de licence et de voiture par une empreinte
-simple. Or ces numéros suivent quelques formats courts et connus. Un lecteur a calculé toutes les empreintes possibles, et réidentifié
-le fichier en moins de deux heures~\cite{pandurangan2014}. La même année, l'avis européen décrivait ce
-défaut~\cite[p.~20]{wp216}.
+On a tiré au hasard vingt numéros à cinq chiffres, et remplacé chacun par son empreinte \mot{sha}{SHA-256}. Avec la table de
+l'extrait~\ref{lst:essais}, les vingt ont été retrouvés. Ils l'ont été aussi avec des empreintes coupées à huit
+caractères, qui paraissent plus discrètes. Avec une empreinte à clé, aucun.
 \end{exemple}
+
+\begin{anecdote}
+\anecdotetag{Tous les taxis d'une ville}
+En 2014, un fichier de toutes les courses de taxi de New York est rendu public. Pour protéger les chauffeurs, on y a
+remplacé les numéros de licence et de voiture par une empreinte simple. Or ces numéros suivent quelques formats courts
+et connus. Un lecteur a calculé toutes les empreintes possibles, et réidentifié le fichier en moins de deux
+heures~\cite{pandurangan2014}. La même année, l'avis européen décrivait ce défaut~\cite[p.~20]{wp216}.
+\end{anecdote}
 
 \subsection{Fabriquer un bon code}
 
@@ -132,7 +135,7 @@ défaut~\cite[p.~20]{wp216}.
           (personne, client, produit) et sa \emph{forme principale}, l'écriture de
           référence que donne le dictionnaire. Aucune table de correspondance n'est à
           garder~: la clé et le dictionnaire la recalculent.
-    \item \textbf{Visible.} Un code se reconnaît comme un code. Il s'écrit avec le genre,
+    \item \textbf{Visible.} Un code se reconnaît comme un code. Il s'écrit avec le \mot{genre}{genre},
           puis des caractères sans signification. Un faux nom plausible tromperait le
           lecteur, qui le croirait vrai, et le contrôle, qui ne saurait plus distinguer.
     \item \textbf{Assez long.} Deux valeurs ne doivent jamais recevoir le même code.
