@@ -14,7 +14,10 @@ permissions, notifications, persistance et reprise. Ne pas les supposer.
 \paragraph{ORC-02 --- Attribuer toutes les ressources.}
 Avant le lancement, établir une matrice : ressource, propriétaire par phase,
 lecteurs, dépendances. Inclure fichiers existants et nouveaux, ports, profils
-de navigateur, téléchargements, processus et configuration partagée.
+de navigateur, téléchargements, processus et configuration partagée. Y inscrire
+aussi la machine : programmes lourds permis à chaque agent, un seul verrou pour
+toutes les sessions, mémoire disponible et température lues avant de lancer,
+durée maximale pour chaque commande.
 L'orchestrateur y inscrit aussi ses sauvegardes et contrôles négatifs.
 Un seul écrivain par ressource pendant une même phase ; fusionner ou ordonner
 les lots en conflit. Réserver des chemins distincts aux preuves et aux

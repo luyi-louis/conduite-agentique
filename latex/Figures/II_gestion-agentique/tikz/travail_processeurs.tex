@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+  \begin{axis}[graphetechnique, scale only axis, width=8.9cm, height=5.5cm, xmin=0, xmax=8.4, ymin=0, ymax=8.4,
+      xtick={0,2,4,6,8}, minor x tick num=1, ytick={0,2,4,6,8}, minor y tick num=3,
+      xlabel={Processeurs logiques occupés [--]}, ylabel={Travail fait [$\times$]}]
+    \addplot[courbe1, mark=*] table[x=n, y=travail] {Figures/II_gestion-agentique/data/travail_processeurs.dat};
+    \addplot[black!60, dash pattern=on 7pt off 4pt, mark=none, domain=0:8.4, samples=2] {x};
+    \legend{mesuré, sans aucune perte}
+  \end{axis}
+\end{tikzpicture}

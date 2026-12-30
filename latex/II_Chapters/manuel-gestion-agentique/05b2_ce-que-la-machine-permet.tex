@@ -1,0 +1,241 @@
+\section{Ce que la machine permet\etoilemath}
+\label{sec:machine}
+\index{machine!ressources}
+
+Le \mot{modele}{modèle} calcule chez son fournisseur. Sur le poste, un agent lit, écrit et attend~: presque rien. Ce sont les
+programmes qu'il lance qui prennent la machine, un navigateur d'essai, une construction, un calcul, un appareil simulé.
+La question n'est donc pas « combien d'agents~? », mais « combien de programmes à la fois~? ». Quatre limites y répondent~: la
+mémoire, les cœurs, la chaleur et le disque (tableau~\ref{tab:quatre-limites}).
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\toprule
+\textbf{Limite} & \textbf{Quand elle est atteinte} & \textbf{Le signe à lire} & \textbf{Ce qui la recule} \\
+\midrule
+Mémoire & Le système range des programmes sur le disque, puis en ferme un & Mémoire \emph{disponible}, débordement, temps d'attente & Fermer un programme \\
+Cœurs & Tout ralentit~; un essai à durée limitée échoue & Processeurs occupés & Attendre son tour \\
+Chaleur & Le processeur baisse sa vitesse, sans rien dire & Température, temps bridé & Une pause, de l'air \\
+Disque & Une écriture échoue, dans n'importe quel programme & Place libre & Purger les sorties d'essai (méthode~\ref{box:f4a1c86e0d25}) \\
+\bottomrule
+\end{tabularx}
+\caption{Les quatre limites d'un poste. Aucune ne prévient l'agent.}
+\label{tab:quatre-limites}
+\end{table}
+
+Les mesures qui suivent viennent d'un seul poste~: un ordinateur portable à quatre cœurs, huit
+\mot{coeur}{processeurs logiques}, 16~Go de mémoire. Les nombres changent d'une machine à l'autre~; la façon de les
+obtenir, non.
+
+\subsection{La mémoire}
+\index{mémoire vive}
+
+Un système d'exploitation remplit la mémoire inutilisée avec les fichiers lus récemment, et la rend dès qu'un programme en a besoin. La
+mémoire \emph{libre} est donc toujours petite, et ne dit rien. C'est la mémoire \emph{disponible} qui compte~: ce
+qu'un nouveau programme peut prendre sans \mot{debordement}{débordement sur le disque}. Le débordement lui-même n'est pas
+un mal, tant que ce qui est rangé dort. Le mal commence quand les programmes attendent leur mémoire~; Linux donne cette
+part du temps perdu~\cite{linux2026pressure}.
+
+\begin{anecdote}
+\anecdotetag{Des géants réduits à des nains}
+\label{box:c36e19f0a7d5}
+En 1968, les plus gros ordinateurs partagent leur mémoire entre plusieurs programmes, et s'effondrent sans prévenir~: ils passent leur
+temps à relire ce qu'ils viennent de ranger. Peter Denning explique pourquoi. Le manque de mémoire, écrit-il, se change en
+un surplus de processeur~: la machine a l'air de ne rien faire~\cite{denning1968thrashing}.
+\end{anecdote}
+
+Le tableau~\ref{tab:memoire-programmes} donne ce que chaque genre de programme a tenu au plus haut, en une nuit et une
+matinée de travail. Un sous-agent de plus ne se voit pas~: il vit dans le programme de sa session. Un calcul et
+un appareil simulé, ensemble, prennent plus de la moitié de la machine.
+
+\begin{table}[htbp]
+\centering
+\small
+\lignesalternees
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Programme} & \textbf{Au plus haut [Go]} \\
+\midrule
+Calcul d'images & 4,7 \\
+Téléphone simulé & 4,6 \\
+Navigateurs d'essai, ensemble & 2,8 \\
+Construction d'une application & 2,7 \\
+Une session d'agent & 0,6 \\
+Compilation d'un livre comme celui-ci & 0,3 \\
+Un sous-agent de plus & moins de 0,03 \\
+\bottomrule
+\end{tabular}
+\caption{Mémoire tenue par genre de programme, débordement compris. Relevé toutes les dix secondes~; la mémoire partagée
+entre plusieurs programmes est répartie entre eux. De un à huit sous-agents.}
+\label{tab:memoire-programmes}
+\end{table}
+
+\begin{exemple}
+\exempletag{perimetre}{L'outil qui reste ouvert}
+\label{box:e80b5c2d94f7}
+Un outil de construction a fini son travail. Il ne s'arrête pas~: il garde la mémoire en réserve, pour aller plus vite la fois suivante.
+Il tient 2,7~Go sans rien faire. Trois heures et demie plus tard, il en garde encore un, quand un téléphone simulé démarre~: la place de
+débordement se remplit. Finir n'est pas fermer.
+\end{exemple}
+
+\subsection{Les cœurs}
+\index{processeur}
+
+Occuper deux fois plus de processeurs ne fait pas deux fois plus de travail. La figure~\ref{fig:travail-processeurs} le mesure sur
+un même calcul, qui ne demande que du processeur. Deux pertes s'ajoutent.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/travail_processeurs.tex}
+\caption{Travail fait selon le nombre de processeurs occupés, un seul valant~1. Portable à quatre cœurs et huit
+processeurs logiques~; même calcul pendant 25~secondes, moyenne de deux essais, qui diffèrent de 5~\% au plus.}
+\label{fig:travail-processeurs}
+\end{figure}
+
+\begin{description}
+    \item[La vitesse.] Quatre cœurs font 3,2~fois le travail d'un seul, et non quatre fois~: ils chauffent, et leur vitesse
+          tombe de 22~\%. Cette baisse explique toute la perte~: $4 \times 0{,}78 = 3{,}1$.
+    \item[Le partage.] De quatre à huit processeurs logiques, il n'y a pas un cœur de plus. Le travail n'augmente que de
+          37~\%. Les ingénieurs qui ont conçu ce partage annonçaient de 16 à 28~\% sur des serveurs~\cite{marr2002hyperthreading}.
+\end{description}
+
+Deux calculs de quatre processeurs lancés ensemble finissent donc plus tôt que l'un après l'autre~: une fois et demie la
+durée d'un seul, au lieu de deux. Mais chacun a duré une fois et demie plus longtemps. Un essai à durée limitée échoue alors
+sans qu'aucun code soit faux, et la personne au clavier attend. Un calcul que rien ne presse peut se partager la machine, si
+la mémoire suit~; un essai qui rend un verdict passe seul.
+
+\subsection{La chaleur et la ventilation}
+\index{température du processeur}
+\index{ventilation}
+
+Tout ce qu'un processeur consomme devient de la chaleur, et cette chaleur doit sortir. En régime établi, la puissance qu'il peut
+tenir est l'écart entre la température qu'il supporte et celle de l'air, divisé par la difficulté de la chaleur à passer de
+l'un à l'autre~:
+\begin{equation}
+  P \;=\; \frac{T_{\max} - T_{\text{air}}}{R} ,
+  \label{eq:puissance-tenue}
+\end{equation}
+où $P$ est en watts, les températures en degrés, et $R$, la \emph{résistance thermique}, en degrés par watt. Au-delà de
+cette puissance (équation~\ref{eq:puissance-tenue}), c'est le \mot{bridage}{bridage thermique}. Un cas inventé~: 100~\textdegree C supportés, de l'air à 20~\textdegree C,
+$R = 4$~degrés par watt. Le poste tient 20~watts. Dans une pièce à 30~\textdegree C, il n'en tient plus que 17,5. Avec des grilles encrassées
+qui portent $R$ à~5, 16. Aucun réglage du logiciel ne rend ces watts.
+
+La chaleur a deux horloges. La puce s'échauffe en une seconde~: un seul processeur occupé suffit pour passer de 55 à 94~\textdegree C. Le métal et
+la coque, eux, mettent plusieurs minutes~\cite{skadron2004temperature}. La figure~\ref{fig:refroidissement} montre les deux à la
+descente~: vingt degrés en une minute, puis une quinzaine d'autres en vingt-cinq. Une pause d'une minute refroidit la
+puce~; elle ne vide pas le radiateur.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/II_gestion-agentique/tikz/refroidissement.tex}
+\caption{Température du processeur après l'arrêt des programmes. (a)~Les cent premières secondes, moyenne de quatre
+arrêts~; en gris, plus et moins un écart-type. (b)~La demi-heure qui suit un seul arrêt, le poste au repos. Même portable.}
+\label{fig:refroidissement}
+\end{figure}
+
+\begin{methode}
+\methodetag{perimetre}{Donner de l'air au poste}
+\label{box:71d4f8a2c60e}
+\begin{enumerate}
+    \item Poser le portable sur une surface dure. Laisser libres les grilles du dessous, des côtés et de l'arrière.
+    \item Relever l'arrière de deux ou trois centimètres.
+    \item Tenir le poste loin du soleil et d'un radiateur~: chaque degré de l'air se retrouve sur la puce.
+    \item Garder un calcul d'étalonnage de trente secondes. Le lancer poste froid~; noter le travail fait et le temps bridé.
+    \item Le relancer après chaque changement, et tous les trois mois. Le travail baisse à conditions égales~: dépoussiérer les
+          grilles et le ventilateur.
+    \item Pour une longue course, choisir le profil d'énergie équilibré, et comparer par le même calcul.
+\end{enumerate}
+\end{methode}
+
+Aucun de ces gestes n'a été mesuré ici (annexe~\ref{chap:mesures})~: le calcul d'étalonnage dit lequel sert, poste par poste.
+
+\subsection{Compter ce qui tient}
+\label{sec:budget-machine}
+
+Le nombre de programmes à lancer ensemble est le plus petit de deux nombres~: ce que la mémoire contient, et ce que les
+cœurs servent.
+\begin{equation}
+  N \;=\; \min\!\left( \left\lfloor \frac{M - M_{\text{repos}} - M_{\text{réserve}}}{m} \right\rfloor ,\;
+                       \left\lfloor \frac{C}{c} \right\rfloor \right) ,
+  \label{eq:courses-ensemble}
+\end{equation}
+où $M$ est la mémoire du poste, $M_{\text{repos}}$ ce qu'il occupe sans travail en cours, $M_{\text{réserve}}$ ce que
+l'on garde pour la personne et l'imprévu, $m$ le plus haut d'un programme, $C$ le nombre de cœurs et $c$ ceux
+qu'un programme occupe~; $\lfloor\ \rfloor$ garde la partie entière. Avec 16~Go, 4 au repos, 3 de réserve et
+des programmes de 4~Go, la mémoire en admet deux. Avec quatre cœurs et trois cœurs par programme, les cœurs n'en servent qu'un~:
+$N = 1$. La chaleur n'entre pas dans l'équation~\ref{eq:courses-ensemble}~: elle ne dit pas combien de programmes tiennent, mais à quelle vitesse ils iront.
+
+\begin{methode}
+\methodetag{mesure}{Connaître le besoin d'un programme}
+\label{box:3b6e90d7f15a}
+\begin{enumerate}
+    \item \textbf{Relever} toutes les dix secondes~: mémoire disponible, débordement, temps d'attente, processeurs
+          occupés, température, temps bridé.
+    \item \textbf{Noter} l'heure de début et de fin de chaque programme lourd, avec son nom. Sans ces deux heures, un pic n'est à
+          personne.
+    \item \textbf{Comparer} au plus calme des deux moments voisins, avant ou après, et non au poste idéal.
+    \item \textbf{Répéter} chaque cas cinq fois au moins, dans un ordre tiré au sort. Donner la moyenne et l'écart-type.
+    \item \textbf{Écrire} le résultat dans les consignes du projet~: mémoire au plus haut, cœurs, durée. L'agent le lit avant
+          de lancer.
+    \item \textbf{Refaire} la mesure quand le programme ou la machine change.
+\end{enumerate}
+\end{methode}
+
+L'extrait~\ref{lst:machine} lit ces grandeurs sous Linux, sans droits d'administrateur, et décide si un programme de
+\texttt{need\_gb}~Go peut partir. Les autres systèmes les donnent aussi, par d'autres chemins.
+
+\begin{lstlisting}[style=py, label={lst:machine}, caption={L'état de la machine, et la place pour un programme de plus. Les seuils, 3~Go, 5~\% et 90~degrés, sont à régler sur son poste.}]
+import os
+from pathlib import Path
+
+def machine():
+    """En Go, en % et en degrés ; waiting : temps perdu à attendre la mémoire."""
+    memory = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        name, value = line.split(":")
+        memory[name] = int(value.split()[0]) / 1024**2
+    full = Path("/proc/pressure/memory").read_text().splitlines()[1]
+    zones = Path("/sys/class/thermal").glob("thermal_zone*/temp")
+    return {
+        "available": memory["MemAvailable"],
+        "swap_used": memory["SwapTotal"] - memory["SwapFree"],
+        "waiting": float(full.split("avg60=")[1].split()[0]),
+        "load": 100 * os.getloadavg()[0] / os.cpu_count(),
+        "hottest": max(int(zone.read_text()) for zone in zones) / 1000,
+    }
+
+def room_for(need_gb, reserve_gb=3, too_hot=90):
+    now = machine()
+    return (now["available"] - need_gb >= reserve_gb
+            and now["waiting"] < 5 and now["hottest"] < too_hot)
+\end{lstlisting}
+
+\begin{avertissement}
+\regletag{perimetre}{La machine s'attribue comme un fichier}
+\label{box:a94c0e5b7d23}
+\begin{enumerate}
+    \item La consigne d'un agent nomme les programmes lourds qu'il a le droit de lancer. Sans cette mention, il n'en lance aucun.
+    \item Un seul \mot{verrou}{verrou}, commun à toutes les sessions et à tous les projets. Qui le tient lance~; les autres attendent.
+    \item Avant de lancer, lire la mémoire disponible, le temps d'attente et la température. Si le programme entame la réserve,
+          attendre.
+    \item Chaque commande et chaque essai ont une durée maximale. À l'échéance, le programme s'arrête et rend le verrou.
+    \item Fermer ce que l'on a ouvert~: outil de construction, navigateur, appareil simulé. Ne jamais arrêter le programme d'une autre
+          session~: la prévenir.
+\end{enumerate}
+\end{avertissement}
+
+\begin{exemple}
+\exempletag{perimetre}{Le verrou tenu par un programme qui ne fait plus rien}
+\label{box:d2f7618ce0b9}
+Trois travaux partagent un verrou. Le premier interroge un téléphone simulé qui vient de s'arrêter~: la réponse ne viendra
+jamais, et il l'attend, le verrou en main. Les deux autres patientent trente-huit minutes. La mémoire est libre, les processeurs au repos, la
+température descend~: aucun signe de la machine ne dit que quelque chose ne va pas. Il manquait une durée maximale à une
+seule commande.
+\end{exemple}
+
+\paragraph{Et un modèle sur le poste~?} Tout change si le modèle ne tourne plus chez un fournisseur. La mémoire doit alors le
+contenir~: huit milliards de paramètres d'un demi-octet font 4~Go, sans compter le contexte. Et chaque \mot{jeton}{jeton} écrit
+relit presque tout le modèle~: à 40~Go lus par seconde, dix jetons par seconde au plus, quel que soit le nombre de cœurs. C'est le débit de la mémoire, et non le calcul, qui
+borne l'écriture~\cite{yuan2024unveiled}. Ces nombres sont des ordres de grandeur calculés, pas des mesures.

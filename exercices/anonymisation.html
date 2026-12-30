@@ -992,7 +992,7 @@ const dateLue = s => { const m = String(s).trim().match(/^(\d{1,2})[\/.\- ](\d{1
 const pc = x => fr(100 * x, 0) + ' %';
 const theme = id => THEMES.find(t => t.id === id);
 const exo = id => EX.find(e => e.id === id);
-const LIVRE = 'https://github.com/luyi-louis/conduite-agentique/releases/download/v2.10.1/Conduite-agentique.pdf';
+const LIVRE = 'https://github.com/luyi-louis/conduite-agentique/releases/download/v2.11.0/Conduite-agentique.pdf';
 /* Lue seule sur une tablette, la page n’a pas le livre à côté d’elle : la section est donnée sans lien. */
 const relire = t => RECUL || /^http/.test(LIVRE) ? el('a', {href: `${LIVRE}#s-${t.sec}`, target: '_blank', rel: 'noopener'}, `§ ${t.sec}, p. ${t.page}`) : `§ ${t.sec}, p. ${t.page}`;
 

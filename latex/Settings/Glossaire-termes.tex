@@ -26,15 +26,18 @@
 \nouveauterme{api}{programmes}{API}{\sigle{Application Programming Interface} Les fonctions qu'un programme offre aux autres programmes. Pour un serveur, ce sont des adresses que l'on appelle comme des fonctions.}
 \nouveauterme{worktree}{programmes}{Arbre de travail}{Le dossier où Git pose les fichiers d'une version pour qu'on les modifie. Un second arbre, détaché, donne à un agent sa propre copie.}
 \nouveauterme{ast}{programmes}{AST}{\sigle{Abstract Syntax Tree} Un code lu comme un arbre d'instructions, et non comme du texte~: un mot dans un commentaire ne s'y confond plus avec un appel.}
+\nouveauterme{bridage}{programmes}{Bridage thermique}{Le processeur baisse lui-même sa vitesse pour ne pas dépasser la température qu'il supporte. Rien ne s'arrête, rien ne prévient~: tout est plus lent.}
 \nouveauterme{cdp}{programmes}{CDP}{\sigle{Chrome DevTools Protocol} Ce qui permet à un programme de piloter un navigateur sans l'afficher.}
 \nouveauterme{ci}{programmes}{CI}{\sigle{Continuous Integration} Intégration continue~: un serveur relance tous les essais à chaque envoi du code.}
 \nouveauterme{codesortie}{programmes}{Code de sortie}{Le nombre qu'un programme rend en se terminant. Par usage, 0~veut dire « tout va bien »~; les autres nombres nomment un échec. Un autre programme peut le lire et décider.}
 \nouveauterme{catalogue}{programmes}{Catalogue}{La liste des composants communs~: à quel besoin chacun répond, et comment l'appeler.}
+\nouveauterme{coeur}{programmes}{Cœur, processeur logique}{Un cœur est une unité de calcul du processeur~; il en a plusieurs, qui travaillent en même temps. Beaucoup de cœurs se présentent au système comme deux processeurs \emph{logiques}, qui se partagent ses circuits~: quatre cœurs, huit processeurs logiques.}
 \nouveauterme{commit}{programmes}{Commit}{Un état du projet enregistré dans Git, avec son auteur, sa date et un message. L'historique est la suite des commits.}
 \nouveauterme{concurrence}{programmes}{Concurrence}{Deux programmes qui travaillent en même temps sur la même chose. S'ils écrivent le même fichier, le dernier efface l'autre.}
 \nouveauterme{conteneur}{programmes}{Conteneur}{Un petit système isolé du reste de la machine~: le programme qui y tourne ne voit que les fichiers et le réseau qu'on lui a donnés. Docker est le logiciel le plus connu pour en fabriquer.}
 \nouveauterme{copiedivergente}{programmes}{Copie divergente}{Un morceau de code recopié, puis modifié d'un côté et pas de l'autre.}
 \nouveauterme{cors}{programmes}{CORS}{\sigle{Cross-Origin Resource Sharing} Règle des navigateurs~: une page ne lit les données d'un autre site que si ce site l'accepte.}
+\nouveauterme{debordement}{programmes}{Débordement sur le disque}{En anglais \emph{swap}. Quand la mémoire manque, le système range sur le disque des morceaux de programmes dont personne ne se sert, et les relit au besoin. Le disque est bien plus lent que la mémoire.}
 \nouveauterme{depot}{programmes}{Dépôt}{Un projet suivi par Git, avec tout son historique. Un fichier retiré aujourd'hui reste lisible dans les anciens commits.}
 \nouveauterme{deterministe}{programmes}{Déterministe}{Se dit d'un programme qui, pour les mêmes entrées, rend toujours exactement le même résultat, à l'octet près. Une fonction sans tirage au hasard et sans lecture de l'heure l'est.}
 \nouveauterme{echappement}{programmes}{Échappement}{Écrire un texte dans une page de façon qu'il s'y affiche, au lieu d'être exécuté comme du code.}
@@ -66,6 +69,7 @@
 \nouveauterme{ui}{programmes}{UI}{\sigle{User Interface} L'interface~: ce que l'utilisateur voit et manipule.}
 \nouveauterme{url}{programmes}{URL}{\sigle{Uniform Resource Locator} L'adresse d'une page ou d'un fichier sur un réseau.}
 \nouveauterme{utc}{programmes}{UTC}{Temps universel coordonné, l'heure de référence commune, sans heure d'été.}
+\nouveauterme{verrou}{programmes}{Verrou}{Une réservation qu'un seul programme tient à la fois. Les autres attendent qu'il la rende~; le système la rend lui-même si le programme s'arrête.}
 
 \nouveauterme{essais}{empreintes}{Attaque par essais}{Essayer toutes les valeurs possibles jusqu'à trouver la bonne. Un numéro à cinq chiffres n'a que cent mille valeurs~: un ordinateur les passe toutes en un dixième de seconde.}
 \nouveauterme{cle}{empreintes}{Clé}{Une longue suite d'octets tirée au hasard, gardée secrète, qu'un calcul prend en entrée. Qui n'a pas la clé ne peut pas refaire le calcul.}
@@ -297,6 +301,10 @@
 \indexterme{serialiser}{sérialiser}
 \indexterme{worktree}{arbre de travail}
 \indexterme{catalogue}{catalogue}
+\indexterme{verrou}{verrou}
+\indexterme{debordement}{débordement sur le disque}
+\indexterme{coeur}{processeur logique}
+\indexterme{bridage}{bridage thermique}
 \indexterme{conteneur}{conteneur}
 \indexterme{copiedivergente}{copie divergente}
 \indexterme{deterministe}{déterministe}

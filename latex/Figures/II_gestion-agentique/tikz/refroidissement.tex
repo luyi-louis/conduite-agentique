@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+  \begin{axis}[name=debut, graphetechnique, scale only axis, width=6.1cm, height=3.77cm, xmin=0, xmax=100, ymin=50, ymax=105,
+      xtick={0,20,...,100}, minor x tick num=3, ytick={50,60,...,100}, minor y tick num=1, title={(a)},
+      xlabel={Temps depuis l'arrêt [s]}, ylabel={Température [\textdegree C]}]
+    \addplot[draw=none, fill=black, fill opacity=0.15, mark=none, forget plot] table[x=s, y=p] {Figures/II_gestion-agentique/data/refroidissement_bande.dat} -- cycle;
+    \addplot[black, mark=*] table[x=s, y=moyenne] {Figures/II_gestion-agentique/data/refroidissement_debut.dat};
+  \end{axis}
+  \begin{axis}[at={($(debut.south east)+(1.75cm,0)$)}, anchor=south west, graphetechnique, scale only axis, width=6.1cm, height=3.77cm,
+      xmin=0, xmax=30, ymin=50, ymax=105, xtick={0,5,...,30}, minor x tick num=4, ytick={50,60,...,100}, minor y tick num=1, title={(b)},
+      xlabel={Temps depuis l'arrêt [min]}, ylabel={Température [\textdegree C]}]
+    \addplot[black, mark=none] table[x=min, y=chaleur] {Figures/II_gestion-agentique/data/refroidissement_long.dat};
+  \end{axis}
+\end{tikzpicture}
