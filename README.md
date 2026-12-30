@@ -15,6 +15,19 @@ Un livre gratuit, en français, avec son édition courte pour les agents, sa ver
 | **Le programme d'anonymisation** | qui doit transmettre un tableau sans tout dire | [outils/](outils/README.md) |
 | **Les diaporamas** | qui veut présenter le livre, en entier ou par chapitre | [Conduite-agentique-diaporamas.zip](https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique-diaporamas.zip), en PDF |
 
+## Le livre en six pages
+
+La couverture et cinq pages de la version 2.11.0, sur 360. Toucher une page ouvre le livre.
+
+<p align="center">
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-cover.png" width="32%" alt="Couverture de Conduite agentique"></a>
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-p63.png" width="32%" alt="Ouverture du chapitre 3 : anonymiser par un programme déterministe"></a>
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-p65.png" width="32%" alt="Page 27 : la chaîne qui cherche, réécrit et relit"></a>
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-p75.png" width="32%" alt="Page 37 : temps pour essayer toutes les valeurs d'un format"></a>
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-p86.png" width="32%" alt="Page 48 : mesurer ce qui reste reconnaissable"></a>
+  <a href="https://github.com/luyi-louis/conduite-agentique/releases/latest/download/Conduite-agentique.pdf"><img src="images/conduite-agentique-p108.png" width="32%" alt="Page 70 : un orchestrateur et ses agents"></a>
+</p>
+
 ## Ce qu'il y a dedans
 
 Le livre suit la vie d'un travail.
