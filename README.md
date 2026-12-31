@@ -59,7 +59,7 @@ Ce manuel s'est écrit au fur et à mesure, en montant de vrais projets avec des
 | [Nonlinear fibre simulator](https://github.com/luyi-louis/nonlinear-fibre-simulator) | neuf simulateurs libres réécrits en Python et comparés à des solutions exactes (GPL 3.0) | Python, en anglais |
 | [Literature Search](https://github.com/luyi-louis/literature-search) | chercher dans tous ses PDF à la fois, avec les pages | ordinateur, en anglais |
 | [TikZ drawing bank](https://github.com/luyi-louis/tikz-drawing-bank) | près de 3 000 dessins en LaTeX : optique, physique, électronique, maths, chimie | LaTeX, en anglais |
-| [Tracassin](https://github.com/luyi-louis/tracassin) | les cours de l'or, de l'argent, du cuivre et du pétrole, en graphes (CC BY-SA 4.0) | navigateur |
+| [Tracassin](https://github.com/luyi-louis/tracassin) | les cours de l'or, de l'argent, du cuivre et du pétrole, en graphes | navigateur |
 
 ## S'en servir avec son agent
 
